@@ -39,6 +39,7 @@ const icons = {
   Desktop: Monitor,
 };
 type Props = {
+  converted: boolean;
   edited: boolean;
   book: Book;
   file: File;
@@ -53,6 +54,7 @@ type Props = {
   reset: () => void;
 };
 export function DevicePreview({
+  converted,
   edited,
   book,
   file,
@@ -191,12 +193,26 @@ export function DevicePreview({
     <div className="preview" data-paper={session.settings.appearance}>
       <header className="preview-head">
         <Link
-          href={edited ? "/edit-epub-metadata/" : "/"}
+          href={
+            converted
+              ? "/epub-to-kepub/"
+              : edited
+                ? "/edit-epub-metadata/"
+                : "/"
+          }
           prefetch={false}
-          aria-label={edited ? "Return to edits" : "Back to workshop"}
+          aria-label={
+            converted
+              ? "Back to converter"
+              : edited
+                ? "Return to edits"
+                : "Back to workshop"
+          }
         >
           <ArrowLeft />
-          <span>{edited ? "Editor" : "Workshop"}</span>
+          <span>
+            {converted ? "Converter" : edited ? "Editor" : "Workshop"}
+          </span>
         </Link>
         <div>
           <h2>{book.title}</h2>
@@ -204,9 +220,11 @@ export function DevicePreview({
         </div>
         <Link
           href={
-            /\.kepub(\.epub)?$/i.test(file.name)
-              ? "/kepub-reader/"
-              : "/epub-reader/"
+            converted
+              ? "/kepub-reader/?converted=1"
+              : /\.kepub(\.epub)?$/i.test(file.name)
+                ? "/kepub-reader/"
+                : "/epub-reader/"
           }
           prefetch={false}
           aria-label="Read book"

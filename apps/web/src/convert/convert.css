@@ -1,0 +1,122 @@
+.converter {
+  overflow-wrap: anywhere;
+}
+.converter h1 {
+  margin-top: 10px;
+}
+.conversion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.converter .source,
+.convert-actions {
+  padding: clamp(20px, 3vw, 46px);
+}
+.converter .source {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.converter .source > div {
+  min-width: 0;
+}
+.converter .source img,
+.converter .noart {
+  width: 37%;
+  max-height: 270px;
+  object-fit: contain;
+  flex: none;
+}
+.converter .noart {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  aspect-ratio: 2/3;
+  display: grid;
+  place-items: center;
+}
+.converter .noart svg {
+  width: 40%;
+  height: auto;
+  color: var(--action);
+}
+.converter h2 {
+  font-size: clamp(24px, 2.2vw, 32px);
+  margin: 10px 0;
+}
+.converter .source a,
+.convert-foot button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 18px;
+}
+.convert-actions {
+  border-left: 1px solid var(--rule);
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+}
+.convert-actions h2,
+.convert-actions p,
+.convert-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.converter p,
+.converter [role="status"]:not(h2) {
+  color: var(--muted);
+  margin-top: 7px;
+}
+.converter .error {
+  color: var(--rust);
+}
+.convert-actions .secondary,
+.convert-actions .primary {
+  padding-inline: 16px;
+}
+.convert-foot {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.convert-foot a {
+  text-decoration: underline;
+}
+@media (max-width: 1100px) {
+  .conversion {
+    grid-template-columns: 1fr;
+  }
+  .convert-actions {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .converter .source img,
+  .converter .noart {
+    max-width: 144px;
+  }
+}
+@media (max-width: 520px) {
+  .converter .source {
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .converter .source img,
+  .converter .noart {
+    width: 28%;
+  }
+  .converter .source h2 {
+    font-size: 23px;
+  }
+  .converter .eyebrow {
+    letter-spacing: 0.08em;
+  }
+  .convert-actions .secondary,
+  .convert-actions .primary {
+    width: 100%;
+    justify-content: center;
+  }
+}

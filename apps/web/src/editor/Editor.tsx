@@ -462,6 +462,11 @@ function Desk({
             <MonitorSmartphone />
             Device preview
           </Link>
+          {selection.format === "EPUB" && (
+            <Link prefetch={false} href="/epub-to-kepub/">
+              Convert to KEPUB
+            </Link>
+          )}
           <Link href={read} prefetch={false}>
             <BookOpen />
             Read book

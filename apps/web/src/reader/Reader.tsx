@@ -2,6 +2,7 @@
 import { Workspace } from "../shell";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   MonitorSmartphone,
@@ -37,7 +38,7 @@ import { beginning, mount, type Location } from "./layout";
 import "./reader.css";
 
 export default function Reader({
-  file,
+  file: source,
   preview = false,
   clear,
 }: {
@@ -45,12 +46,18 @@ export default function Reader({
   preview?: boolean;
   clear: () => void;
 }) {
-  const { edit, book: selection } = useContext(Workspace);
+  const { edit, book: selection, converted: output } = useContext(Workspace);
+  const requested = useSearchParams().get("converted") === "1";
+  const converted = requested && !!output;
+  const stale = requested && !output;
+  const file = converted ? output : source;
   const format = selection?.format;
-  const edited = edit && edit.current !== edit.initial ? edit : undefined;
+  const edited =
+    !converted && edit && edit.current !== edit.initial ? edit : undefined;
   const [book, setBook] = useState<Book>(),
     [error, fail] = useState("");
   useEffect(() => {
+    if (stale) return;
     const controller = new AbortController();
     record("tool_entry");
     if (!preview) record("reader_started");
@@ -91,7 +98,16 @@ export default function Reader({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [file, preview, edited, format]);
+  }, [file, preview, edited, format, stale]);
+  if (stale)
+    return (
+      <section className="notice">
+        <h2>This conversion is no longer available.</h2>
+        <Link href="/epub-to-kepub/" className="primary">
+          Convert current book
+        </Link>
+      </section>
+    );
   if (!book || error)
     return (
       <section className="notice">
@@ -99,7 +115,11 @@ export default function Reader({
         <p role={error ? "alert" : "status"}>
           {error || "Checking the archive on this device."}
         </p>
-        {edited ? (
+        {converted ? (
+          <Link className="primary" href="/epub-to-kepub/">
+            Back to converter
+          </Link>
+        ) : edited ? (
           <Link className="primary" href="/edit-epub-metadata/">
             Return to edits
           </Link>
@@ -112,6 +132,7 @@ export default function Reader({
     );
   return (
     <ReadingDesk
+      converted={converted}
       original={edited?.source}
       preview={preview ? previewFor(file) : undefined}
       file={file}
@@ -122,12 +143,14 @@ export default function Reader({
 }
 
 function ReadingDesk({
+  converted,
   original,
   preview,
   file,
   book,
   onError,
 }: {
+  converted: boolean;
   original?: Book;
   book: Book;
   preview?: PreviewSession;
@@ -353,6 +376,7 @@ function ReadingDesk({
   if (preview)
     return (
       <DevicePreview
+        converted={converted}
         edited={!!original}
         book={book}
         file={file}
@@ -374,12 +398,26 @@ function ReadingDesk({
     >
       <div className="readerbar">
         <Link
-          href={original ? "/edit-epub-metadata/" : "/"}
+          href={
+            converted
+              ? "/epub-to-kepub/"
+              : original
+                ? "/edit-epub-metadata/"
+                : "/"
+          }
           prefetch={false}
-          aria-label={original ? "Return to edits" : "Back to workshop"}
+          aria-label={
+            converted
+              ? "Back to converter"
+              : original
+                ? "Return to edits"
+                : "Back to workshop"
+          }
         >
           <ArrowLeft />
-          <span>{original ? "Editor" : "Workshop"}</span>
+          <span>
+            {converted ? "Converter" : original ? "Editor" : "Workshop"}
+          </span>
         </Link>
         <div className="identity">
           <h2>{book.title}</h2>
@@ -389,7 +427,7 @@ function ReadingDesk({
           <Link
             className="to-preview"
             prefetch={false}
-            href="/ebook-preview/"
+            href={converted ? "/ebook-preview/?converted=1" : "/ebook-preview/"}
             aria-label="Device preview"
             title="Device preview"
           >

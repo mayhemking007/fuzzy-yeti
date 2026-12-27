@@ -1,6 +1,6 @@
 # Fuzzy Yeti
 
-Phase 04 adds local metadata, cover and chapter editing. The reader and device preview can open the edited copy in the same tab. Conversion and creation remain planned.
+Phase 05 adds browser-based EPUB to KEPUB conversion for original and edited books. Physical Kobo verification remains open.
 
 ## Try the workshop
 
@@ -26,6 +26,21 @@ Edits stay in this tab. **Undo** reverses a change and **Reset** discards all ed
 
 Cover replacement accepts a static JPEG or PNG up to 10 MiB, 25 megapixels and 8,192 pixels per side. Images over 8 megapixels are resized locally. Cover edits change the declared image. Separate illustrated pages and potentially shared artwork can remain in the archive. This tool does not redact book content.
 
+## Convert an EPUB
+
+Open [EPUB to KEPUB](http://127.0.0.1:3000/epub-to-kepub/) and choose **Convert sample** or select a DRM-free EPUB. In the editor, **Convert to KEPUB** uses the current revision. Select **Convert to KEPUB** on the conversion screen to start the local worker. You can cancel and retry without losing the original or edits.
+
+**Preview on Kobo** shows the generated file in an approximate Kobo viewport. **Download KEPUB** saves a separate `.kepub.epub` copy. Download before reloading or changing the draft. Downloading a conversion does not mark the EPUB draft as exported. Existing KEPUBs can go directly to the reader.
+
+Books must meet the reader limits and have a complete local manifest and linked table of contents. Conversion loads [Kepubify](https://github.com/pgaskin/kepubify/tree/v5.1.0/js) from this app only when requested. No book upload or remote converter is used. Output is checked and reopened locally. Hardware compatibility is pending the checks below.
+
+### Physical Kobo checklist
+
+1. Run the Chromium conversion tests with `EPUBCHECK_JAR` set after building. Locate `Forest.kepub.epub` and `Pines.kepub.epub` under the Playwright output directory. Download the workshop sample as well.
+2. Copy the files to a Kobo over USB, eject safely and wait for import. Record model, firmware, app commit and filenames.
+3. Confirm library recognition, title and cover. Check the opening page for missing or clipped text. The sample starts with “Every morning”. Forest should start with Pine, Pines with Oak.
+4. Check all contents links, images, chapter turns, font resizing and pagination. Close midway and reopen to verify progress. Record failures by fixture and keep the release gate open until verified.
+
 ## Local setup
 
 Use Node 22.14.0 (`.node-version`) and pnpm 10.17.1 (`packageManager`). With Corepack available, run `corepack enable pnpm` if pnpm is missing.
@@ -45,7 +60,7 @@ The synthetic books in `apps/web/tests/fixtures` cover EPUB 2 NCX, EPUB 3 nested
 
 To repeat cross-browser checks, install Firefox and WebKit using `pnpm exec playwright install firefox webkit` in addition to Chromium, then run `pnpm exec playwright test apps/web/tests/browser --browser=all` after building.
 
-The editor tests generate synthetic EPUB 2, EPUB 3 and Kobo-style books. Set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR path with Java 21 on PATH to validate the Chromium downloads locally. The single CI workflow sets this up automatically. Without the variable, local tests still verify the contents and reopen the downloads.
+The editor and conversion tests generate synthetic EPUB 2, EPUB 3 and Kobo-style books. Set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR path with Java 21 on PATH to validate the Chromium downloads locally. The single CI workflow sets this up automatically. Without the variable, local tests still verify the contents and reopen the downloads.
 
 For Chromium checks, install the test browser once with `pnpm exec playwright install chromium --only-shell`. Run `pnpm build` followed by `pnpm test:e2e`. Playwright serves files from the static export through request interception. No development server is required.
 

@@ -1,6 +1,14 @@
 import ts from "typescript-eslint";
 export default [
-  { ignores: ["**/dist/**", "**/out/**", "**/.next/**", "**/next-env.d.ts"] },
+  {
+    ignores: [
+      "apps/web/public/kepubify/**",
+      "**/dist/**",
+      "**/out/**",
+      "**/.next/**",
+      "**/next-env.d.ts",
+    ],
+  },
   ...ts.configs.recommended,
   {
     rules: {

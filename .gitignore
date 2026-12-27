@@ -11,3 +11,4 @@ next-env.d.ts
 .verification/
 test-results/
 playwright-report/
+apps/web/public/kepubify/

@@ -7,9 +7,10 @@
     "build": "next build"
   },
   "dependencies": {
-    "@fuzzy-yeti/epub-core": "workspace:*",
     "@fontsource-variable/fraunces": "^6.0.1",
     "@fontsource-variable/inter": "^6.0.1",
+    "@fuzzy-yeti/epub-core": "workspace:*",
+    "kepubify": "5.1.0",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "react": "^19.2.0",

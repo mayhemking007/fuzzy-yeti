@@ -21,6 +21,10 @@ const Reader = dynamic(() => import("./reader/Reader"), {
   loading: () => <p role="status">Loading reader…</p>,
 });
 
+const Converter = dynamic(() => import("./convert/Converter"), {
+  ssr: false,
+  loading: () => <p role="status">Opening converter…</p>,
+});
 const Editor = dynamic(() => import("./editor/Editor"), {
   ssr: false,
   loading: () => <p role="status">Opening editor…</p>,
@@ -118,10 +122,12 @@ function Selected() {
 }
 
 function Entry({
+  converting = false,
   editing = false,
   reading = false,
   preview = false,
 }: {
+  converting?: boolean;
   editing?: boolean;
   reading?: boolean;
   preview?: boolean;
@@ -289,13 +295,15 @@ function Entry({
             onClick={() => void choose()}
           >
             <BookOpen />
-            {editing
-              ? "Edit sample"
-              : preview
-                ? "Preview sample"
-                : reading
-                  ? "Read sample"
-                  : "Select sample"}
+            {converting
+              ? "Convert sample"
+              : editing
+                ? "Edit sample"
+                : preview
+                  ? "Preview sample"
+                  : reading
+                    ? "Read sample"
+                    : "Select sample"}
           </button>
         </section>
       </div>
@@ -333,6 +341,19 @@ export function Workshop({ slug }: { slug: string }) {
   const { book, setBook } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
   const preview = slug === "ebook-preview";
+  if (tool?.group === "Convert")
+    return book ? (
+      <Converter selection={book} />
+    ) : (
+      <>
+        <h1>{tool.title}</h1>
+        <p className="intro">
+          Prepare a copy for Kobo. Conversion runs in this browser and your
+          original stays on this device.
+        </p>
+        <Entry reading converting />
+      </>
+    );
   if (tool?.group === "Edit")
     return book ? (
       <Editor slug={slug} selection={book} />
@@ -370,7 +391,7 @@ export function Workshop({ slug }: { slug: string }) {
       <>
         <h1>All tools</h1>
         <p className="intro">
-          Read, edit and preview books locally. Creation and conversion are in
+          Read, edit, preview and convert books locally. Creation is in
           development.
         </p>
         <Selected />

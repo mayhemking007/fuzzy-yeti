@@ -1,6 +1,6 @@
 # Fuzzy Yeti — Architecture
 
-**Status:** Local workshop, reader, device preview and editor implemented through Phase 04. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
+**Status:** Phase 05 browser conversion implemented. Physical Kobo verification remains pending. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
 
 ## System boundaries
 Browser handles reading, editing, generation, preview and preferred KEPUB conversion. Static Next.js frontend served by CDN; Express API handles public article retrieval, feedback and optional aggregate stats. PostgreSQL stores limited server records. PostHog receives explicitly allowed analytics/error events. No accounts, book storage, queues or Redis in V1. Native conversion is a conditional alternative, never an automatic upload fallback.
@@ -97,3 +97,13 @@ The browser-only epub-core edit entry uses the existing bounded Saxes pass befor
 Cover edits change OPF declarations. Separate cover pages stay intact. Original artwork is retained when another reference or opaque resource could use it. Exports preserve unmodified resource bytes, including Kobo spans, and use zip.js with the uncompressed mimetype first. The editor verifies the new archive, metadata, reading order and changed labels before download. Preview and reader reuse the latest validated archive for that draft. Structural edits can invalidate positions. Local checks do not replace EPUBCheck, verify all possible extensions or certify physical device compatibility.
 
 The Chromium export tests run EPUBCheck 5.2.1 with Java 21 when EPUBCHECK_JAR is set. CI downloads the pinned validator and verifies its checksum. Java and EPUBCheck are development tools only.
+
+### Phase 05 conversion decision (R-05, R-03, R-08, R-09)
+
+Use [Kepubify 5.1.0](https://github.com/pgaskin/kepubify/tree/v5.1.0/js) locally. The MIT license accompanies the package files. Next configuration copies the ES modules, WASM and license into an ignored public directory for development and static builds. The dedicated module worker loads these same-origin files on demand. Serve WASM as application/wasm. The 1,190,586-byte module (658,831 bytes gzip in a local test) fits the [Cloudflare Pages 25 MiB asset limit](https://developers.cloudflare.com/pages/platform/limits/). Hosting remains unprovisioned. There is no native fallback or upload endpoint.
+
+The reader validates the input archive first. The converter requires one unsigned rendition, local manifest entries and linked navigation. Existing Kobo markup or a KEPUB filename prevents repeat conversion. Active edits use the editor’s validated archive. One conversion runs at a time with a provisional 60-second timeout. Termination on cancel, navigation or worker completion releases WASM memory. Warnings abort conversion. Raw paths, book data and engine messages stay out of event counters. The latest verified File lives in the tab until replacement, clearing, draft change or reload. Reader and preview open that exact File with a separate fingerprint and device session.
+
+Kepubify's automatic dummy page caused an empty-title EPUBCheck error. Disable it and verify first-page rendering on hardware. For EPUB 2 only, translate the generated UTF-8 declaration to http-equiv, remove the injected style class while retaining its CSS, and remove the EPUB 3 cover-image property while retaining the legacy cover metadata. Repack with the existing ZIP writer. These adjustments resolved seven EPUBCheck errors in the three-chapter NCX fixture. Reopen the final output and compare title, author, language, cover, spine, navigation, normalized body text, manifest resources and non-XHTML bytes. Require Kobo reading spans. These checks cover the supported subset, not every possible extension.
+
+In local desktop Chromium, isolated worker runs on the sample, a nested navigation fixture and edited EPUB 2 and 3 fixtures took about 41–121 ms and reported 3.5 MiB WASM memory. A synthetic 31,374,381-byte EPUB with repeated image assets took about 209 ms and reported 7 MiB. Measurements exclude application validation, repacking, preview, browser memory and physical mobile testing. Both input and output must fit existing 32 MiB archive and reader limits. Repeat on target hardware before launch.

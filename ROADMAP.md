@@ -38,7 +38,8 @@ Gate: representative books open and resume without upload; hostile fixtures cann
 - [x] Kobo, Kindle, mobile, tablet, desktop presets; grayscale and cover preview.
 - [x] Reuse reader, preserve state, label approximate rendering and independent settings.
 - [x] Reopen actual Phase 04 editor output in preview.
-- [ ] Reopen converted and created output when available in Phases 05–06.
+- [x] Reopen the converted Phase 05 file in preview and reader.
+- [ ] Reopen created output when available in Phase 06.
 
 Local evidence includes preview unit tests and all 42 browser checks across Chromium, Firefox and WebKit. Physical devices remain unverified.
 
@@ -54,9 +55,12 @@ Local evidence on `feature/book-editor` includes 31 Vitest checks and 20 Playwri
 Gate: supported edits survive export; originals unchanged; unsupported mappings fail safely.
 
 ## 05 — Conversion (R-05)
-- [ ] Test Kepubify WASM, worker memory and static asset limits; record decision.
-- [ ] Implement conversion, preview and download; if native backend needed, obtain approval and explicit upload consent, retention/limits.
-- [ ] Verify output on physical Kobo.
+- [x] Test Kepubify WASM, worker memory and static asset limits; record decision.
+- [x] Implement local conversion, preview and download. No native backend needed.
+- [ ] Verify output on physical Kobo using the [hardware checklist](README.md#physical-kobo-checklist).
+
+Local evidence on `feature/epub-to-kepub` includes 35 Vitest checks and 24 scenarios each on Chromium, Firefox and WebKit. EPUBCheck 5.2.1 reported zero errors and warnings on the EPUB 2 conversion, edited EPUB 3 conversion and converted sample. The local development server also converted and previewed the sample. See ARCHITECTURE.md for resource measurements, validation findings and limitations. Hosted CI and physical Kobo behavior are unverified.
+
 Gate: representative output works on Kobo and failure recovery is clear.
 
 ## 06 — Creation and article conversion (R-06, R-07)

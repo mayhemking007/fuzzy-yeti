@@ -1,6 +1,7 @@
 "use client";
 import {
   createContext,
+  useCallback,
   useState,
   useRef,
   useEffect,
@@ -29,14 +30,34 @@ import { clearEvents, record } from "./events";
 import { clearReader } from "./reader/preferences";
 
 export const Workspace = createContext<{
+  converted?: File;
+  setConverted: (f?: File) => void;
   edit?: Session;
   setEdit: (s?: Session) => void;
   book: Selection | null;
   setBook: (value: Selection | null) => void;
-}>({ setEdit: () => {}, book: null, setBook: () => {} });
+}>({
+  setConverted: () => {},
+  setEdit: () => {},
+  book: null,
+  setBook: () => {},
+});
 export function Shell({ children }: { children: ReactNode }) {
   const [book, select] = useState<Selection | null>(null);
-  const [edit, setEdit] = useState<Session>();
+  const [edit, updateEdit] = useState<Session>();
+  const [converted, setConverted] = useState<File>();
+  const current = edit?.current === edit?.initial ? undefined : edit?.current;
+  const setEdit = useCallback(
+    (next?: Session) => {
+      if (
+        (next?.current !== next?.initial ? next?.current : undefined) !==
+        current
+      )
+        setConverted(undefined);
+      updateEdit(next);
+    },
+    [current],
+  );
   const dirty = edit?.current !== edit?.saved;
   function setBook(next: Selection | null) {
     if (
@@ -45,6 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
     )
       return;
     setEdit(undefined);
+    setConverted(undefined);
     select(next);
   }
   useEffect(() => {
@@ -174,7 +196,9 @@ export function Shell({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <Workspace.Provider value={{ book, setBook, edit, setEdit }}>
+    <Workspace.Provider
+      value={{ book, setBook, edit, setEdit, converted, setConverted }}
+    >
       <div
         className={"shell" + (collapsed ? " slim" : "")}
         data-theme={dark ? "dark" : "light"}
@@ -255,6 +279,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     )
                   )
                     return;
+                  setConverted(undefined);
                   select(null);
                   setEdit(undefined);
                   clearEvents();
