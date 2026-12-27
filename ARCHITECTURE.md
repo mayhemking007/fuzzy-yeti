@@ -1,6 +1,6 @@
 # Fuzzy Yeti — Architecture
 
-**Status:** proposed implementation baseline; no feasibility tests completed. REQUIREMENTS.md governs scope.
+**Status:** Local static Next.js export and Express health endpoint verified in Phase 00. Product libraries and hosting remain subject to feasibility testing. REQUIREMENTS.md governs scope.
 
 ## System boundaries
 Browser handles reading, editing, generation, preview and preferred KEPUB conversion. Static Next.js frontend served by CDN; Express API handles public article retrieval, feedback and optional aggregate stats. PostgreSQL stores limited server records. PostHog receives explicitly allowed analytics/error events. No accounts, book storage, queues or Redis in V1. Native conversion is a conditional alternative, never an automatic upload fallback.

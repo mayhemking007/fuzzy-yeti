@@ -1,12 +1,16 @@
 # Fuzzy Yeti — Roadmap
 
-All tasks below are planned, not completed. No implementation or feasibility tests have been performed. REQUIREMENTS.md defines mandatory scope; phases are sequencing, not deadlines.
+Track completion against recorded evidence. REQUIREMENTS.md defines mandatory scope. Phases describe sequencing, not deadlines.
 
 ## 00 — Foundation (R-11)
-- [ ] Initialize Git with stable `main`, a pnpm workspace, pinned runtime and lockfile, strict TypeScript, minimal Next.js static page and Express API.
-- [ ] Add validated local configuration, secret handling, safe logs and errors, `GET /health` and README setup instructions.
-- [ ] Add lint, formatting, type checks, automated tests and build scripts. Configure only `ci.yml` for checks against `main`.
-- [ ] Reproduce setup from a clean checkout and manually verify the exported page and API locally. Record automated results and CI evidence.
+- [x] Initialize Git with stable `main`, a pnpm workspace, pinned runtime and lockfile, strict TypeScript, minimal Next.js static page and Express API.
+- [x] Add validated local configuration, secret handling, safe logs and errors, `GET /health` and README setup instructions.
+- [x] Add lint, formatting, type checks, automated tests and build scripts. Configure only `ci.yml` for checks against `main`.
+- [x] Reproduce setup from a clean checkout and manually verify the exported page and API locally.
+- [ ] Record a passing GitHub Actions run before merging.
+
+Local evidence for `144a382` on Windows with Node 22.14.0 and pnpm 10.17.1: offline frozen install, lint, formatting, type checks, 10 tests and both builds passed in a clean clone. HTTP checks returned the exported heading, health 200 and JSON 404 with a request ID. No Git remote configured.
+
 Gate: local setup, checks and builds are reproducible and CI passes. No deployment or hosted application infrastructure.
 
 For Phases 00–07, follow the local verification and merge process in ENGINEERING.md. Keep all feature gates, including physical device verification where required.
