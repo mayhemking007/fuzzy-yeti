@@ -16,9 +16,12 @@ Gate: local setup, checks and builds are reproducible and CI passes. No deployme
 For Phases 00–07, follow the local verification and merge process in ENGINEERING.md. Keep all feature gates, including physical device verification where required.
 
 ## 01 — Application shell (R-01, R-08, R-09, R-10)
-- [ ] Semantic tokens, light/dark app, sidebar/drawer, homepage and tool routes.
-- [ ] Universal upload, format checks, action chooser, sample book entry and shared workspace state.
-- [ ] Processing disclosure, feedback entry, accessible states and explicit analytics baseline with isolated local tests and Playwright browser checks.
+- [x] Semantic tokens, light/dark app, sidebar/drawer, homepage and tool routes.
+- [x] Local file picker and drop zone, preliminary format checks, planned action chooser, sample selection and shared in-memory workspace state.
+- [x] Processing disclosure, local feedback draft, accessible states and explicit analytics baseline with isolated local tests and Playwright browser checks.
+
+Local evidence on `feature/application-shell`: frozen install, lint, formatting, type checks, 15 Vitest tests, both builds and 3 Chromium tests passed. Reviewed desktop and mobile layouts and dark selection state. The browser suite covers nine tool routes, keyboard drawer dismissal, selection continuity, error recovery and local request checks. Hosted CI is pending. Phase 02 owns archive validation and reading. Feedback delivery and external analytics remain pending.
+
 Gate: desktop/mobile navigation and clear first action; no dead-end placeholder presented as working tool.
 
 ## 02 — Engine and reader (R-02)

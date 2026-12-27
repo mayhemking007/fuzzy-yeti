@@ -1,10 +1,20 @@
 import type { ReactNode } from "react";
-export const metadata = { title: "Fuzzy Yeti" };
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
+import "./globals.css";
+import { Shell } from "../shell";
+export const metadata = {
+  title: {
+    default: "Fuzzy Yeti | Reading workshop",
+    template: "%s | Fuzzy Yeti",
+  },
+};
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ background: "#F2EFE5", color: "#25372D", margin: "10vw" }}>
-        {children}
+      <body>
+        <Shell>{children}</Shell>
       </body>
     </html>
   );

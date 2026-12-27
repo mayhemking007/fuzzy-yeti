@@ -54,4 +54,8 @@ Develop and test locally. Use validated configuration to separate local and prod
 Cloudflare Pages static export, Render for the Express API and Neon for PostgreSQL are candidates pending eligibility, cost, quota, backup and WASM checks. Static export precludes server actions and SSR. Use the API for server work. Evaluate backend Docker packaging during launch preparation. No paid AI or speculative infrastructure.
 
 ## Decision gates
+Phase 01 keeps one browser File in the shared layout across client-side navigation. Selection reads at most 58 header bytes and 65,557 trailing bytes. KEPUB is inferred from the filename. ZIP64 and non-standard archives can fail these preliminary checks. A selection grants no permission to render or unpack content. Phase 02 must independently validate archive limits, resources and content isolation.
+
+Explicit events increment allowlisted in-memory counts only. The theme preference uses localStorage when available. No external telemetry or feedback delivery is configured. Review consent, retention, event fields and hosting before enabling delivery.
+
 Record renderer, archive safety, WASM, static hosting, clipboard compatibility, processing limits, database retention and analytics choices with evidence in this document. No tests or provider provisioning have been performed by this specification.

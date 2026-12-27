@@ -1,0 +1,20 @@
+// Session-only counters. No payloads, identifiers, persistence or network transport.
+export const eventNames = [
+  "tool_entry",
+  "local_selection_started",
+  "local_selection_succeeded",
+  "local_selection_failed",
+  "sample_selected",
+  "feedback_opened",
+] as const;
+type EventName = (typeof eventNames)[number];
+const counts = new Map<EventName, number>();
+export function record(name: EventName) {
+  if (eventNames.includes(name)) counts.set(name, (counts.get(name) ?? 0) + 1);
+}
+export function eventCounts() {
+  return Object.fromEntries(counts);
+}
+export function clearEvents() {
+  counts.clear();
+}

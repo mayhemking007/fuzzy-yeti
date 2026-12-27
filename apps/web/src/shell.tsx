@@ -1,0 +1,265 @@
+"use client";
+import {
+  createContext,
+  useState,
+  useRef,
+  useEffect,
+  type ReactNode,
+} from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  House,
+  LayoutGrid,
+  Settings,
+  MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Menu,
+  X,
+  Sun,
+  Moon,
+  BookOpen,
+  type LucideIcon,
+} from "lucide-react";
+import { tools } from "./catalogue";
+import type { Selection } from "./book";
+import { clearEvents, record } from "./events";
+
+export const Workspace = createContext<{
+  book: Selection | null;
+  setBook: (value: Selection | null) => void;
+}>({ book: null, setBook: () => {} });
+export function Shell({ children }: { children: ReactNode }) {
+  const [book, setBook] = useState<Selection | null>(null);
+  const [dark, setDark] = useState(false),
+    [collapsed, collapse] = useState(false),
+    [memoryOnly, memory] = useState(false);
+  const [panel, show] = useState("Settings"),
+    [copied, copy] = useState("");
+  const drawer = useRef<HTMLDialogElement>(null),
+    modal = useRef<HTMLDialogElement>(null);
+  const path = usePathname().replace(/\/$/, "");
+  useEffect(() => {
+    try {
+      setDark(localStorage.getItem("fy-theme") === "dark");
+    } catch {
+      memory(true);
+    }
+    const wide = matchMedia("(min-width: 961px)");
+    const close = () => drawer.current?.close();
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+  function change(value: boolean, reset = false) {
+    setDark(value);
+    try {
+      if (reset) localStorage.removeItem("fy-theme");
+      else localStorage.setItem("fy-theme", value ? "dark" : "light");
+      memory(false);
+    } catch {
+      memory(true);
+    }
+  }
+  function open(name: string) {
+    drawer.current?.close();
+    show(name);
+    copy("");
+    if (name === "Feedback") record("feedback_opened");
+    modal.current?.showModal();
+  }
+  function item(title: string, Icon: LucideIcon, id: string) {
+    return (
+      <Link
+        prefetch={false}
+        key={id}
+        href={"/" + id}
+        aria-current={path === (id ? "/" + id : "") ? "page" : undefined}
+        title={title}
+        aria-label={title}
+        onClick={() => drawer.current?.close()}
+      >
+        <Icon />
+        <span>{title}</span>
+      </Link>
+    );
+  }
+  function navigation(mobile = false) {
+    return (
+      <>
+        <div className="brand">
+          <Link
+            prefetch={false}
+            href="/"
+            onClick={() => drawer.current?.close()}
+            aria-label="Fuzzy Yeti home"
+          >
+            <BookOpen />
+            <span>Fuzzy Yeti</span>
+          </Link>
+          {mobile ? (
+            <button
+              aria-label="Close navigation"
+              onClick={() => drawer.current?.close()}
+            >
+              <X />
+            </button>
+          ) : (
+            <button
+              title={collapsed ? "Expand navigation" : "Collapse navigation"}
+              aria-label={
+                collapsed ? "Expand navigation" : "Collapse navigation"
+              }
+              onClick={() => collapse(!collapsed)}
+            >
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </button>
+          )}
+        </div>
+        <nav aria-label="Workshop">
+          {item("Home", House, "")}
+          {item("All tools", LayoutGrid, "tools")}
+          {["Read", "Edit", "Create", "Convert"].map((group) => (
+            <div key={group}>
+              <h2>{group}</h2>
+              {tools
+                .filter((t) => t.group === group)
+                .map((t) => item(t.title, t.Icon, t.id))}
+            </div>
+          ))}
+        </nav>
+        <footer>
+          {(
+            [
+              ["Feedback", MessageSquare],
+              ["Settings", Settings],
+            ] as const
+          ).map(([label, Icon]) => (
+            <button
+              key={label}
+              title={label}
+              aria-label={label}
+              onClick={() => open(label)}
+            >
+              <Icon />
+              <span>{label}</span>
+            </button>
+          ))}
+        </footer>
+      </>
+    );
+  }
+  return (
+    <Workspace.Provider value={{ book, setBook }}>
+      <div
+        className={"shell" + (collapsed ? " slim" : "")}
+        data-theme={dark ? "dark" : "light"}
+      >
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <aside>{navigation()}</aside>
+        <dialog className="drawer" ref={drawer} aria-label="Navigation">
+          {navigation(true)}
+        </dialog>
+        <div className="content">
+          <div className="mobilebar">
+            <button
+              aria-label="Open navigation"
+              onClick={() => drawer.current?.showModal()}
+            >
+              <Menu />
+            </button>
+            <Link prefetch={false} href="/">
+              Fuzzy Yeti
+            </Link>
+          </div>
+          <div
+            className="switcher"
+            role="group"
+            aria-label="Application appearance"
+          >
+            {[false, true].map((value) => (
+              <button
+                key={String(value)}
+                aria-label={value ? "Dark theme" : "Light theme"}
+                aria-pressed={dark === value}
+                onClick={() => change(value)}
+              >
+                {value ? <Moon /> : <Sun />}
+              </button>
+            ))}
+          </div>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+        </div>
+        <dialog ref={modal} className="modal" aria-labelledby="dialog-title">
+          <div className="flex items-center justify-between">
+            <h2 id="dialog-title">{panel}</h2>
+            <button
+              aria-label="Close dialog"
+              onClick={() => modal.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          {panel === "Settings" ? (
+            <>
+              <p>
+                Appearance: {dark ? "Dark" : "Light"}.{" "}
+                {memoryOnly
+                  ? "Preferences cannot be saved in this browser."
+                  : "Only your theme is saved on this device."}
+              </p>
+              <p>
+                Books and anonymous event counts stay in this tab until you
+                reload or clear them. Nothing is sent to analytics services.
+              </p>
+              <button
+                className="primary"
+                onClick={() => {
+                  if (
+                    book &&
+                    !confirm("Clear your book selection and preferences?")
+                  )
+                    return;
+                  setBook(null);
+                  clearEvents();
+                  change(false, true);
+                  modal.current?.close();
+                }}
+              >
+                Clear local data
+              </button>
+            </>
+          ) : (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const text = new FormData(e.currentTarget).get("message");
+                try {
+                  await navigator.clipboard.writeText(String(text));
+                  copy("Copied. No feedback was sent.");
+                } catch {
+                  copy("Select your text and copy it manually.");
+                }
+              }}
+            >
+              <p>
+                Feedback delivery is coming later. Draft a note here and copy it
+                for yourself. Nothing is sent.
+              </p>
+              <label>
+                Your feedback
+                <textarea required name="message" rows={4} maxLength={2000} />
+              </label>
+              <button className="primary">Copy note</button>
+              <p role="status">{copied}</p>
+            </form>
+          )}
+        </dialog>
+      </div>
+    </Workspace.Provider>
+  );
+}

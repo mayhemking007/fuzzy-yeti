@@ -1,8 +1,4 @@
+import { Workshop } from "../workshop";
 export default function Home() {
-  return (
-    <main>
-      <h1>Fuzzy Yeti</h1>
-      <p>A digital reading workshop in development.</p>
-    </main>
-  );
+  return <Workshop slug="" />;
 }
