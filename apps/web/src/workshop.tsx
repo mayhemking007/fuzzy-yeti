@@ -21,6 +21,10 @@ const Reader = dynamic(() => import("./reader/Reader"), {
   loading: () => <p role="status">Loading reader…</p>,
 });
 
+const Editor = dynamic(() => import("./editor/Editor"), {
+  ssr: false,
+  loading: () => <p role="status">Opening editor…</p>,
+});
 function Catalogue({ all = false }: { all?: boolean }) {
   return (
     <section className="catalogue">
@@ -55,17 +59,21 @@ function Catalogue({ all = false }: { all?: boolean }) {
   );
 }
 function Selected() {
-  const { book, setBook } = useContext(Workspace);
+  const { book, setBook, edit } = useContext(Workspace);
   if (!book) return null;
   return (
     <section className="selected">
       <div className="flex items-center gap-3">
         <BookCheck />
-        <strong className="min-w-0 flex-1">{book.file.name}</strong>
+        <strong className="min-w-0 flex-1">
+          {edit?.current.title || book.file.name}
+          {edit && edit.saved !== edit.current ? " · Unsaved edits" : ""}
+        </strong>
         <button
           aria-label="Clear selection"
           onClick={() => {
             if (
+              edit?.current !== edit?.saved ||
               confirm(
                 "Clear this selection? The original file will stay on your device.",
               )
@@ -89,7 +97,7 @@ function Selected() {
       <Link prefetch={false} href="/ebook-preview/">
         Device preview <MonitorSmartphone />
       </Link>
-      <p>Other tools in development</p>
+      <p>Book tools</p>
       <div className="flex flex-wrap gap-2">
         {tools
           .filter(
@@ -110,13 +118,15 @@ function Selected() {
 }
 
 function Entry({
+  editing = false,
   reading = false,
   preview = false,
 }: {
+  editing?: boolean;
   reading?: boolean;
   preview?: boolean;
 }) {
-  const { book, setBook } = useContext(Workspace);
+  const { book, setBook, edit } = useContext(Workspace);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [drag, hover] = useState(false);
@@ -158,6 +168,7 @@ function Entry({
       const next = await inspect(file);
       if (
         book &&
+        edit?.current === edit?.saved &&
         !confirm(
           "Replace your current selection? Your original file will stay on this device.",
         )
@@ -278,11 +289,13 @@ function Entry({
             onClick={() => void choose()}
           >
             <BookOpen />
-            {preview
-              ? "Preview sample"
-              : reading
-                ? "Read sample"
-                : "Select sample"}
+            {editing
+              ? "Edit sample"
+              : preview
+                ? "Preview sample"
+                : reading
+                  ? "Read sample"
+                  : "Select sample"}
           </button>
         </section>
       </div>
@@ -320,6 +333,18 @@ export function Workshop({ slug }: { slug: string }) {
   const { book, setBook } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
   const preview = slug === "ebook-preview";
+  if (tool?.group === "Edit")
+    return book ? (
+      <Editor slug={slug} selection={book} />
+    ) : (
+      <>
+        <h1>{tool.title}</h1>
+        <p className="intro">
+          {tool.detail} Edit a local copy. Your original stays unchanged.
+        </p>
+        <Entry reading editing />
+      </>
+    );
   if (tool && (preview || tool.id.endsWith("-reader")))
     return book ? (
       <Reader
@@ -345,8 +370,8 @@ export function Workshop({ slug }: { slug: string }) {
       <>
         <h1>All tools</h1>
         <p className="intro">
-          Read and preview EPUB and KEPUB books now. Editing, creation and
-          conversion are in development.
+          Read, edit and preview books locally. Creation and conversion are in
+          development.
         </p>
         <Selected />
         <Catalogue all />

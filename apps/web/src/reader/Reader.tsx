@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Workspace } from "../shell";
+import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -44,6 +45,9 @@ export default function Reader({
   preview?: boolean;
   clear: () => void;
 }) {
+  const { edit, book: selection } = useContext(Workspace);
+  const format = selection?.format;
+  const edited = edit && edit.current !== edit.initial ? edit : undefined;
   const [book, setBook] = useState<Book>(),
     [error, fail] = useState("");
   useEffect(() => {
@@ -55,7 +59,20 @@ export default function Reader({
       fail("Opening took too long. Try a smaller book.");
       record(preview ? "preview_failed" : "reader_failed");
     }, 20000);
-    openBook(file, controller.signal)
+    const opening = edited
+      ? import("@fuzzy-yeti/epub-core/edit").then(
+          async ({ editedFile }) =>
+            (
+              await editedFile(
+                edited.source,
+                edited.current,
+                format === "KEPUB",
+                controller.signal,
+              )
+            ).result,
+        )
+      : openBook(file, controller.signal);
+    opening
       .then((result) => {
         if (!controller.signal.aborted) setBook(result);
       })
@@ -74,7 +91,7 @@ export default function Reader({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [file, preview]);
+  }, [file, preview, edited, format]);
   if (!book || error)
     return (
       <section className="notice">
@@ -82,13 +99,20 @@ export default function Reader({
         <p role={error ? "alert" : "status"}>
           {error || "Checking the archive on this device."}
         </p>
-        <button className="primary" onClick={clear}>
-          {error ? "Choose another book" : "Cancel"}
-        </button>
+        {edited ? (
+          <Link className="primary" href="/edit-epub-metadata/">
+            Return to edits
+          </Link>
+        ) : (
+          <button className="primary" onClick={clear}>
+            {error ? "Choose another book" : "Cancel"}
+          </button>
+        )}
       </section>
     );
   return (
     <ReadingDesk
+      original={edited?.source}
       preview={preview ? previewFor(file) : undefined}
       file={file}
       book={book}
@@ -98,11 +122,13 @@ export default function Reader({
 }
 
 function ReadingDesk({
+  original,
   preview,
   file,
   book,
   onError,
 }: {
+  original?: Book;
   book: Book;
   preview?: PreviewSession;
   file: File;
@@ -134,7 +160,17 @@ function ReadingDesk({
         doc,
         prefs,
         setPlace,
-        preview?.mark ?? restore(book.id, beginning),
+        preview?.mark ??
+          restore(
+            book.id,
+            original &&
+              original.sections.length === book.sections.length &&
+              original.sections.every(
+                (c, i) => book.sections[i].path === c.path,
+              )
+              ? restore(original.id, beginning)
+              : beginning,
+          ),
         (mark) => {
           if (preview) preview.mark = mark;
           else if (!save(book.id, mark)) storageError(true);
@@ -317,6 +353,7 @@ function ReadingDesk({
   if (preview)
     return (
       <DevicePreview
+        edited={!!original}
         book={book}
         file={file}
         session={preview}
@@ -336,9 +373,13 @@ function ReadingDesk({
       data-paper={prefs.appearance}
     >
       <div className="readerbar">
-        <Link href="/" prefetch={false} aria-label="Back to workshop">
+        <Link
+          href={original ? "/edit-epub-metadata/" : "/"}
+          prefetch={false}
+          aria-label={original ? "Return to edits" : "Back to workshop"}
+        >
           <ArrowLeft />
-          <span>Workshop</span>
+          <span>{original ? "Editor" : "Workshop"}</span>
         </Link>
         <div className="identity">
           <h2>{book.title}</h2>

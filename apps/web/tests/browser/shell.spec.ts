@@ -97,7 +97,9 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
           ? "Read sample"
           : href?.includes("ebook-preview")
             ? "Preview sample"
-            : "Coming later",
+            : /edit-epub|change-epub|manage-epub/.test(href ?? "")
+              ? "Edit sample"
+              : "Coming later",
       ),
     ).toBeVisible();
   }

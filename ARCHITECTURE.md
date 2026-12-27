@@ -1,6 +1,6 @@
 # Fuzzy Yeti — Architecture
 
-**Status:** Local workshop, reader and device preview implemented through Phase 03. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
+**Status:** Local workshop, reader, device preview and editor implemented through Phase 04. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
 
 ## System boundaries
 Browser handles reading, editing, generation, preview and preferred KEPUB conversion. Static Next.js frontend served by CDN; Express API handles public article retrieval, feedback and optional aggregate stats. PostgreSQL stores limited server records. PostHog receives explicitly allowed analytics/error events. No accounts, book storage, queues or Redis in V1. Native conversion is a conditional alternative, never an automatic upload fallback.
@@ -87,3 +87,13 @@ Reference sizes are portrait panel pixels. Use half of each e-reader dimension f
 Kindle references use [Amazon’s 2024 model announcement](https://press.aboutamazon.com/canada-press-center/2024/10/amazon-launches-entirely-new-kindle-lineup-including-reimagined-kindle-scribe) and [ComparisonTables for panel pixels](https://comparisontabl.es/kindle-e-readers/). Phone, tablet and desktop are generic CSS viewports. The iframe gets fixed logical dimensions, including on narrow screens. A ResizeObserver fits the bezel to the workspace. Manual zoom adjusts the outer transform only. Grayscale filters only the visible screen. All device frames and orientations are illustrative.
 
 The current input is the active file. Wire real edits and generated output into preview as Phases 04–06 introduce them. Verify actual exports by reopening the output at those gates. Record WASM, hosting, clipboard, database retention and external analytics decisions at their respective gates.
+
+### Phase 04 editor decision (R-04, R-08, R-03)
+
+The shared layout holds the original File, parsed book, draft, last exported revision and undo history in tab memory. Consecutive typing in a field is grouped. Undo keeps up to 50 changes with a 32 MiB budget for distinct historical replacement images. The editor accepts static JPEG and PNG input up to 10 MiB, 25 million pixels and 8,192 pixels per side. Browser decoding verifies dimensions. Canvas resizes replacements above the reader’s 8 million pixel ceiling. Physical mobile memory limits still need verification.
+
+The browser-only epub-core edit entry uses the existing bounded Saxes pass before parsing detached XML documents. It edits the first Dublin Core value for each supported field and preserves other metadata. A draft identifies each spine document by its normalized path. Unambiguous top-level labels and matching plain headings can be renamed. Moving and removing require flat navigation matching the linear spine in all TOCs. Nested or ambiguous mappings, media overlays and retained links can prevent operations. Signed books, multiple renditions, missing navigation and remote manifest resources are outside the supported editing subset.
+
+Cover edits change OPF declarations. Separate cover pages stay intact. Original artwork is retained when another reference or opaque resource could use it. Exports preserve unmodified resource bytes, including Kobo spans, and use zip.js with the uncompressed mimetype first. The editor verifies the new archive, metadata, reading order and changed labels before download. Preview and reader reuse the latest validated archive for that draft. Structural edits can invalidate positions. Local checks do not replace EPUBCheck, verify all possible extensions or certify physical device compatibility.
+
+The Chromium export tests run EPUBCheck 5.2.1 with Java 21 when EPUBCHECK_JAR is set. CI downloads the pinned validator and verifies its checksum. Java and EPUBCheck are development tools only.

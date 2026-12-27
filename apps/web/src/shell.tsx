@@ -23,16 +23,39 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { tools } from "./catalogue";
+import type { Session } from "./editor/session";
 import type { Selection } from "./book";
 import { clearEvents, record } from "./events";
 import { clearReader } from "./reader/preferences";
 
 export const Workspace = createContext<{
+  edit?: Session;
+  setEdit: (s?: Session) => void;
   book: Selection | null;
   setBook: (value: Selection | null) => void;
-}>({ book: null, setBook: () => {} });
+}>({ setEdit: () => {}, book: null, setBook: () => {} });
 export function Shell({ children }: { children: ReactNode }) {
-  const [book, setBook] = useState<Selection | null>(null);
+  const [book, select] = useState<Selection | null>(null);
+  const [edit, setEdit] = useState<Session>();
+  const dirty = edit?.current !== edit?.saved;
+  function setBook(next: Selection | null) {
+    if (
+      dirty &&
+      !confirm("Discard unsaved book edits? Export a copy first to keep them.")
+    )
+      return;
+    setEdit(undefined);
+    select(next);
+  }
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(e: BeforeUnloadEvent) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const [dark, setDark] = useState(false),
     [collapsed, collapse] = useState(false),
     [memoryOnly, memory] = useState(false);
@@ -151,7 +174,7 @@ export function Shell({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <Workspace.Provider value={{ book, setBook }}>
+    <Workspace.Provider value={{ book, setBook, edit, setEdit }}>
       <div
         className={"shell" + (collapsed ? " slim" : "")}
         data-theme={dark ? "dark" : "light"}
@@ -225,10 +248,15 @@ export function Shell({ children }: { children: ReactNode }) {
                 onClick={() => {
                   if (
                     book &&
-                    !confirm("Clear your book selection and preferences?")
+                    !confirm(
+                      dirty
+                        ? "Discard unsaved edits and clear your book and preferences?"
+                        : "Clear your book selection and preferences?",
+                    )
                   )
                     return;
-                  setBook(null);
+                  select(null);
+                  setEdit(undefined);
                   clearEvents();
                   try {
                     clearReader();

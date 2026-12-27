@@ -1,0 +1,201 @@
+.editor {
+  max-width: 1120px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.editor header,
+.editor .actions,
+.editor .edittabs,
+.editor li,
+.editor li span,
+.editor li div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.editor header {
+  justify-content: space-between;
+  gap: 20px;
+}
+.editor header > div {
+  min-width: 0;
+}
+.editor h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  margin: 8px 0;
+}
+.editor p,
+.editor details {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.editor .edittabs {
+  margin: 26px 0 20px;
+  border-block: 1px solid var(--rule);
+  gap: 8px 22px;
+  padding: 7px 0;
+}
+.editor .edittabs a,
+.editor button,
+.editor .editproof a {
+  font-size: 14px;
+  padding: 8px;
+  min-height: 42px;
+  border-radius: 5px;
+}
+.editor .primary,
+.editor .secondary {
+  margin: 0;
+  padding: 10px 16px;
+}
+.editor [aria-current],
+.editor [aria-pressed="true"] {
+  background: var(--action);
+  color: var(--contrast);
+}
+.editor button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.editor button:enabled:hover,
+.editor a:hover {
+  text-decoration: underline;
+}
+.editgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 32%);
+  gap: 24px;
+  margin-top: 14px;
+  align-items: start;
+}
+.editor fieldset,
+.editor .editproof {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: clamp(16px, 2vw, 30px);
+  min-width: 0;
+}
+.editor h2 {
+  font: 500 26px/1.2 var(--serif);
+  margin-bottom: 15px;
+}
+.editor label {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  margin: 16px 0;
+}
+.editor input:not([hidden]),
+.editor textarea {
+  display: block;
+  padding: 10px 12px;
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+  border: 1px solid var(--muted);
+  border-radius: 5px;
+  margin-top: 6px;
+  background: var(--paper);
+}
+.editor input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.editor li {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+  gap: 5px;
+}
+.editor li span[draggable="true"] {
+  cursor: grab;
+}
+.editor li input:not([hidden]) {
+  flex: 1 1 145px;
+  margin: 0;
+}
+.editor li div {
+  gap: 0;
+  margin-left: auto;
+}
+.editor .editproof {
+  text-align: center;
+}
+.editor .editproof img,
+.editor .blank-art {
+  width: 150px;
+  max-width: 100%;
+  height: 208px;
+  object-fit: contain;
+  margin: 16px auto 4px;
+}
+.editor .blank-art {
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--rule);
+  color: var(--muted);
+}
+.editor .editproof h2 {
+  margin: 12px 0;
+}
+.editor .summary,
+.editor details {
+  white-space: pre-wrap;
+  max-height: 200px;
+  overflow: auto;
+  text-align: left;
+}
+.editor details {
+  border-block: 1px solid var(--rule);
+  padding: 10px 0;
+  margin: 18px 0;
+}
+.editor summary {
+  cursor: pointer;
+}
+.editor .editproof a {
+  display: flex;
+  justify-content: center;
+}
+.editor .error {
+  color: var(--rust);
+}
+@media (max-width: 800px) {
+  .editgrid {
+    grid-template-columns: 1fr;
+  }
+  .editor .edittabs {
+    gap: 4px;
+  }
+  .editor .edittabs a {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .editor .actions {
+    gap: 4px;
+  }
+}
+@media (min-width: 961px) {
+  .editor .actions {
+    align-self: flex-end;
+    margin-top: 48px;
+  }
+}
+.editor .edittabs a {
+  flex-shrink: 0;
+}
+.editor h1 {
+  padding-right: 0;
+}
+.editor header > div:first-child {
+  max-width: 100%;
+}
+@media (min-width: 961px) {
+  .editor header > div:first-child {
+    max-width: calc(100% - 90px);
+  }
+}

@@ -9,7 +9,7 @@ import {
   type ElementNode,
 } from "./xml";
 export { BookError, resolvePath };
-export { raster } from "./images";
+export { raster, coverPixels } from "./images";
 export type { ElementNode };
 export type Target = { index: number; fragment?: string };
 export type Heading = Target & { label: string; depth: number };
@@ -164,6 +164,7 @@ export async function openBook(file: File, signal: AbortSignal) {
   ).join("");
   return {
     id,
+    packagePath,
     title,
     author,
     language,

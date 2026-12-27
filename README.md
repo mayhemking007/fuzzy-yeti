@@ -1,6 +1,6 @@
 # Fuzzy Yeti
 
-Phase 03 adds local device previews to the workshop. Both reader routes and the preview use the same browser engine. Editing, conversion and creation remain planned.
+Phase 04 adds local metadata, cover and chapter editing. The reader and device preview can open the edited copy in the same tab. Conversion and creation remain planned.
 
 ## Try the workshop
 
@@ -17,6 +17,14 @@ Zoom percentages are relative to **Fit**. Zoom scales the picture. Changing view
 Preview starts from the saved reading location if available. Its settings and subsequent position stay in memory with the active selection. **Read** returns to your saved reader preferences and position. Reloading or replacing the selection discards preview state. The sample now includes the workshop cover illustration, so positions saved for the old sample use a different fingerprint.
 
 The reader supports a subset of DRM-free, reflowable EPUB 2, EPUB 3 and KEPUB with UTF-8 XHTML. Reading uses simplified styles, local PNG/JPEG images and an optional embedded WOFF2 face. Publisher CSS, external links and remote resources are disabled. Fixed-layout, encrypted or obfuscated resources and some non-standard archives are unsupported. Current ceilings are 32 MiB input, 2,000 entries, 12 MiB per entry, 96 MiB expanded and 500 spine documents. See [architecture](ARCHITECTURE.md) for additional limits.
+
+## Edit and export a copy
+
+Open [Edit metadata](http://127.0.0.1:3000/edit-epub-metadata/) and choose **Edit sample** or select a local book. Switch to **Change cover** or **Manage chapters** without reloading. The one-chapter sample supports renaming. Use a multi-chapter edition with a flat table of contents to try moving and removing chapters.
+
+Edits stay in this tab. **Undo** reverses a change and **Reset** discards all edits. **Device preview** and **Read book** open the generated copy. **Export copy** prepares a new download. Check your downloads before leaving. Closing or reloading can lose work even when the browser suppresses its warning.
+
+Cover replacement accepts a static JPEG or PNG up to 10 MiB, 25 megapixels and 8,192 pixels per side. Images over 8 megapixels are resized locally. Cover edits change the declared image. Separate illustrated pages and potentially shared artwork can remain in the archive. This tool does not redact book content.
 
 ## Local setup
 
@@ -36,6 +44,8 @@ No secrets or hosted services are required. To override the API port, copy `.env
 The synthetic books in `apps/web/tests/fixtures` cover EPUB 2 NCX, EPUB 3 nested navigation, Kobo-style spans, missing metadata, invalid markup, oversized content, encryption declarations and hostile content. Several contain an Inter font subset under the included OFL. The local Literata subset has its license in `apps/web/public`. Use only the isolated tests for deliberately malformed or hostile fixtures.
 
 To repeat cross-browser checks, install Firefox and WebKit using `pnpm exec playwright install firefox webkit` in addition to Chromium, then run `pnpm exec playwright test apps/web/tests/browser --browser=all` after building.
+
+The editor tests generate synthetic EPUB 2, EPUB 3 and Kobo-style books. Set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR path with Java 21 on PATH to validate the Chromium downloads locally. The single CI workflow sets this up automatically. Without the variable, local tests still verify the contents and reopen the downloads.
 
 For Chromium checks, install the test browser once with `pnpm exec playwright install chromium --only-shell`. Run `pnpm build` followed by `pnpm test:e2e`. Playwright serves files from the static export through request interception. No development server is required.
 

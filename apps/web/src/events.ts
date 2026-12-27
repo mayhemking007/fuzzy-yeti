@@ -1,6 +1,10 @@
 // Session-only counters. No payloads, identifiers, persistence or network transport.
 export const eventNames = [
   "tool_entry",
+  "editor_opened",
+  "export_started",
+  "export_ready",
+  "export_failed",
   "local_selection_started",
   "local_selection_succeeded",
   "local_selection_failed",

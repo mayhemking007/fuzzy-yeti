@@ -39,6 +39,7 @@ const icons = {
   Desktop: Monitor,
 };
 type Props = {
+  edited: boolean;
   book: Book;
   file: File;
   session: PreviewSession;
@@ -52,6 +53,7 @@ type Props = {
   reset: () => void;
 };
 export function DevicePreview({
+  edited,
   book,
   file,
   session,
@@ -188,9 +190,13 @@ export function DevicePreview({
   return (
     <div className="preview" data-paper={session.settings.appearance}>
       <header className="preview-head">
-        <Link href="/" prefetch={false} aria-label="Back to workshop">
+        <Link
+          href={edited ? "/edit-epub-metadata/" : "/"}
+          prefetch={false}
+          aria-label={edited ? "Return to edits" : "Back to workshop"}
+        >
           <ArrowLeft />
-          <span>Workshop</span>
+          <span>{edited ? "Editor" : "Workshop"}</span>
         </Link>
         <div>
           <h2>{book.title}</h2>

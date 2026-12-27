@@ -37,16 +37,20 @@ Gate: representative books open and resume without upload; hostile fixtures cann
 ## 03 — Device preview (R-03)
 - [x] Kobo, Kindle, mobile, tablet, desktop presets; grayscale and cover preview.
 - [x] Reuse reader, preserve state, label approximate rendering and independent settings.
-- [ ] Reopen actual generated books in preview when export becomes available in Phases 04–06.
+- [x] Reopen actual Phase 04 editor output in preview.
+- [ ] Reopen converted and created output when available in Phases 05–06.
 
 Local evidence includes preview unit tests and all 42 browser checks across Chromium, Firefox and WebKit. Physical devices remain unverified.
 
 Gate: preset switching works and actual output can be reopened; no exact emulator claim.
 
 ## 04 — Book editing (R-04, R-08)
-- [ ] Metadata, cover replace/remove, chapter rename/remove/reorder.
-- [ ] Consistent manifest/spine/nav updates, shared asset preservation, undo/reset and unsaved-work warning.
-- [ ] Export new file, validate via EPUBCheck and reopen fixtures.
+- [x] Metadata, cover replace/remove, chapter rename/remove/reorder.
+- [x] Consistent manifest/spine/nav updates, shared asset preservation, undo/reset and unsaved-work warning.
+- [x] Export new file, validate via EPUBCheck and reopen fixtures.
+
+Local evidence on `feature/book-editor` includes 31 Vitest checks and 20 Playwright scenarios in each of Chromium, Firefox and WebKit. EPUBCheck 5.2.1 reported no errors or warnings for edited EPUB 2, EPUB 3 and Kobo-style fixtures or the additional resized PNG sample. Local Chromium checks included dragging chapters, resizing a 9-megapixel cover and reviewing desktop and mobile layouts. See ARCHITECTURE.md for supported mappings. Hosted CI and physical devices remain unverified.
+
 Gate: supported edits survive export; originals unchanged; unsupported mappings fail safely.
 
 ## 05 — Conversion (R-05)

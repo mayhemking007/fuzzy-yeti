@@ -1,5 +1,5 @@
 // Restrict browser decoding to static PNG/JPEG resources with bounded dimensions.
-export function raster(data: Uint8Array<ArrayBuffer>, type: string) {
+export function coverPixels(data: Uint8Array<ArrayBuffer>, type: string) {
   const view = new DataView(data.buffer, data.byteOffset, data.length);
   if (
     type === "image/png" &&
@@ -30,5 +30,9 @@ export function raster(data: Uint8Array<ArrayBuffer>, type: string) {
   }
 }
 function dimensions(w: number, h: number) {
-  if (w && h && w <= 8192 && h <= 8192 && w * h <= 8000000) return w * h;
+  if (w && h && w <= 8192 && h <= 8192 && w * h <= 25000000) return w * h;
+}
+export function raster(data: Uint8Array<ArrayBuffer>, type: string) {
+  const pixels = coverPixels(data, type);
+  return pixels && pixels <= 8000000 ? pixels : undefined;
 }
