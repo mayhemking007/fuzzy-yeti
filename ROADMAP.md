@@ -35,8 +35,12 @@ Local evidence on `feature/engine-reader` for R-02 with R-01, R-08, R-09 and R-1
 Gate: representative books open and resume without upload; hostile fixtures cannot execute scripts or make unsolicited requests.
 
 ## 03 — Device preview (R-03)
-- [ ] Kobo, Kindle, mobile, tablet, desktop presets; grayscale and cover preview.
-- [ ] Reuse reader, preserve state, label approximate rendering and independent settings.
+- [x] Kobo, Kindle, mobile, tablet, desktop presets; grayscale and cover preview.
+- [x] Reuse reader, preserve state, label approximate rendering and independent settings.
+- [ ] Reopen actual generated books in preview when export becomes available in Phases 04–06.
+
+Local evidence includes preview unit tests and all 42 browser checks across Chromium, Firefox and WebKit. Physical devices remain unverified.
+
 Gate: preset switching works and actual output can be reopened; no exact emulator claim.
 
 ## 04 — Book editing (R-04, R-08)

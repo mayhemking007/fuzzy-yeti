@@ -9,6 +9,12 @@ export const eventNames = [
   "reader_started",
   "reader_opened",
   "reader_failed",
+  "preview_opened",
+  "preview_device_changed",
+  "preview_orientation_changed",
+  "preview_grayscale_toggled",
+  "preview_cover_opened",
+  "preview_failed",
 ] as const;
 type EventName = (typeof eventNames)[number];
 const counts = new Map<EventName, number>();

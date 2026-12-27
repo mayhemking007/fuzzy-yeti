@@ -1,6 +1,8 @@
 import type { Book, Target } from "@fuzzy-yeti/epub-core";
 import { gutter, populate } from "./content";
-import { restore, save, type Preferences } from "./preferences";
+import type { Preferences } from "./preferences";
+export type Mark = { block: number; part: number; end: number };
+export const beginning: Mark = { block: 0, part: 0, end: 0 };
 
 export type Location = {
   start: boolean;
@@ -15,7 +17,8 @@ export function mount(
   doc: Document,
   initial: Preferences,
   onLocation: (v: Location) => void,
-  onStorageError: () => void,
+  startMark: Mark,
+  remember: (mark: Mark) => void,
   onFocusExit: () => void,
 ) {
   const { main, anchors, articles, blocks, dispose, omitted } = populate(
@@ -27,7 +30,7 @@ export function mount(
   let paged = true,
     frame = 0,
     closed = false;
-  let mark = restore(book.id, { block: 0, part: 0, end: 0 });
+  let mark = startMark;
   if (
     !Number.isInteger(mark.block) ||
     !blocks[mark.block] ||
@@ -89,7 +92,7 @@ export function mount(
       chapter = Number(
         blocks[mark.block].closest("article")?.dataset.chapter ?? chapter,
       );
-    if (!save(book.id, mark)) onStorageError();
+    remember(mark);
     onLocation({
       start: start <= 1,
       end,
@@ -151,6 +154,11 @@ export function mount(
     move(offset() + direction * extent() * (paged ? 1 : 0.88));
   }
   function key(e: KeyboardEvent) {
+    if (
+      doc.defaultView?.frameElement?.closest("[inert]") ||
+      document.querySelector("dialog[open]")
+    )
+      return;
     if (e.key === "Escape") onFocusExit();
     if (
       e.altKey ||

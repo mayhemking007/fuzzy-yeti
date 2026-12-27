@@ -1,6 +1,6 @@
 # Fuzzy Yeti — Architecture
 
-**Status:** Local workshop and reader implemented through Phase 02. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
+**Status:** Local workshop, reader and device preview implemented through Phase 03. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
 
 ## System boundaries
 Browser handles reading, editing, generation, preview and preferred KEPUB conversion. Static Next.js frontend served by CDN; Express API handles public article retrieval, feedback and optional aggregate stats. PostgreSQL stores limited server records. PostHog receives explicitly allowed analytics/error events. No accounts, book storage, queues or Redis in V1. Native conversion is a conditional alternative, never an automatic upload fallback.
@@ -69,4 +69,21 @@ Both default book loaders perform their own archive and resource handling. Folia
 - Saxes parses XML without rendering. The reader rebuilds permitted elements and text in a script-disabled sandbox with a restrictive CSP. Internal links resolve against the spine. Only local JPEG and static PNG (8 megapixels each, 24 megapixels combined, 8,192px per dimension) and one optional WOFF2 (2 MiB file, 6 MiB declared expanded size) receive object URLs. URLs are revoked on disposal. Publisher CSS, scripts, external resources and active markup are omitted. SVG-only art, fixed layout, encrypted resources including font obfuscation and complex reading directions have limited or no support.
 - Positions use a local SHA-256 file fingerprint and a block anchor. Reflow can shift the precise line. Fonts, margins, mode, spacing and reader appearance are stored independently from the application theme. No book bytes, names or reading positions enter the event counters.
 
-Record WASM, hosting, clipboard, database retention and external analytics decisions at their respective gates.
+### Phase 03 preview decision (R-03)
+
+The reader passes a starting block and a progress callback into the shared layout engine. Preview reads the initial reader anchor once and keeps a separate anchor, typography and device state in a WeakMap keyed by the selected File. Returning to the reader restores its own saved position. The engine retains its sandbox and resource restrictions. Cover mode hides and disables the reading frame, uses the declared local cover after raster checks and revokes its object URL on disposal.
+
+Reference sizes are portrait panel pixels. Use half of each e-reader dimension for the logical viewport as an explicit approximation. This scaling is a design choice, independent of the host screen density.
+
+| Reference | Panel pixels | Logical viewport |
+| --- | --- | --- |
+| [Kobo Clara BW](https://uk.kobobooks.com/products/kobo-clara-bw) | 1072 × 1448 | 536 × 724 |
+| [Kobo Libra 2](https://gl.kobobooks.com/de/products/kobo-libra-2) | 1264 × 1680 | 632 × 840 |
+| [Kobo Sage](https://gl.kobobooks.com/es/products/kobo-sage) | 1440 × 1920 | 720 × 960 |
+| Kindle Basic (2024) | 1072 × 1448 | 536 × 724 |
+| Kindle Paperwhite (2024) | 1264 × 1680 | 632 × 840 |
+| Kindle Scribe (2024) | 1860 × 2480 | 930 × 1240 |
+
+Kindle references use [Amazon’s 2024 model announcement](https://press.aboutamazon.com/canada-press-center/2024/10/amazon-launches-entirely-new-kindle-lineup-including-reimagined-kindle-scribe) and [ComparisonTables for panel pixels](https://comparisontabl.es/kindle-e-readers/). Phone, tablet and desktop are generic CSS viewports. The iframe gets fixed logical dimensions, including on narrow screens. A ResizeObserver fits the bezel to the workspace. Manual zoom adjusts the outer transform only. Grayscale filters only the visible screen. All device frames and orientations are illustrative.
+
+The current input is the active file. Wire real edits and generated output into preview as Phases 04–06 introduce them. Verify actual exports by reopening the output at those gates. Record WASM, hosting, clipboard, database retention and external analytics decisions at their respective gates.

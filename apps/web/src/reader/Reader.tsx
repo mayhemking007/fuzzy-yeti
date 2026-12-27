@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  MonitorSmartphone,
   List,
   Minimize,
   Maximize,
@@ -21,6 +22,7 @@ import {
 import { record } from "../events";
 import {
   preferences,
+  restore,
   defaults,
   save,
   fonts,
@@ -28,14 +30,18 @@ import {
   type Preferences,
 } from "./preferences";
 import { template } from "./content";
-import { mount, type Location } from "./layout";
+import { DevicePreview } from "../preview/DevicePreview";
+import { previewFor, type PreviewSession } from "../preview/session";
+import { beginning, mount, type Location } from "./layout";
 import "./reader.css";
 
 export default function Reader({
   file,
+  preview = false,
   clear,
 }: {
   file: File;
+  preview?: boolean;
   clear: () => void;
 }) {
   const [book, setBook] = useState<Book>(),
@@ -43,11 +49,11 @@ export default function Reader({
   useEffect(() => {
     const controller = new AbortController();
     record("tool_entry");
-    record("reader_started");
+    if (!preview) record("reader_started");
     const timer = setTimeout(() => {
       controller.abort();
       fail("Opening took too long. Try a smaller book.");
-      record("reader_failed");
+      record(preview ? "preview_failed" : "reader_failed");
     }, 20000);
     openBook(file, controller.signal)
       .then((result) => {
@@ -55,7 +61,7 @@ export default function Reader({
       })
       .catch((reason) => {
         if (!controller.signal.aborted) {
-          record("reader_failed");
+          record(preview ? "preview_failed" : "reader_failed");
           fail(
             reason instanceof BookError
               ? reason.message
@@ -68,7 +74,7 @@ export default function Reader({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [file]);
+  }, [file, preview]);
   if (!book || error)
     return (
       <section className="notice">
@@ -81,18 +87,29 @@ export default function Reader({
         </button>
       </section>
     );
-  return <ReadingDesk book={book} onError={fail} />;
+  return (
+    <ReadingDesk
+      preview={preview ? previewFor(file) : undefined}
+      file={file}
+      book={book}
+      onError={fail}
+    />
+  );
 }
 
 function ReadingDesk({
+  preview,
+  file,
   book,
   onError,
 }: {
   book: Book;
+  preview?: PreviewSession;
+  file: File;
   onError: (error: string) => void;
 }) {
   const engine = useRef<ReturnType<typeof mount> | null>(null);
-  const [prefs, setPrefs] = useState(preferences);
+  const [prefs, setPrefs] = useState(() => preview?.settings ?? preferences());
   const [place, setPlace] = useState<Location>({
     start: true,
     end: true,
@@ -117,20 +134,25 @@ function ReadingDesk({
         doc,
         prefs,
         setPlace,
-        () => storageError(true),
+        preview?.mark ?? restore(book.id, beginning),
+        (mark) => {
+          if (preview) preview.mark = mark;
+          else if (!save(book.id, mark)) storageError(true);
+        },
         () => setFocus(false),
       );
       warn(engine.current.omitted);
-      record("reader_opened");
+      record(preview ? "preview_opened" : "reader_opened");
     } catch {
-      record("reader_failed");
+      record(preview ? "preview_failed" : "reader_failed");
       onError("This edition could not be displayed. Try another book.");
     }
   }
   function change(patch: Partial<Preferences>) {
     const next = { ...prefs, ...patch };
     setPrefs(next);
-    if (!save("settings", next)) storageError(true);
+    if (preview) preview.settings = next;
+    else if (!save("settings", next)) storageError(true);
     engine.current?.apply(next);
   }
   function jump(target: Target) {
@@ -142,6 +164,172 @@ function ReadingDesk({
   const title =
     book.toc.find((t) => t.index === chapter)?.label ||
     book.sections[chapter].title;
+  const surface = (
+    <iframe
+      title="Reading surface"
+      sandbox="allow-same-origin"
+      referrerPolicy="no-referrer"
+      srcDoc={template}
+      onLoad={(e) => ready(e.currentTarget)}
+    />
+  );
+  const turns = (
+    <div className="turns">
+      <button
+        aria-label="Previous chapter"
+        disabled={!chapter}
+        onClick={() => jump({ index: chapter - 1 })}
+      >
+        <ChevronsLeft />
+      </button>
+      <button
+        aria-label="Previous page"
+        disabled={place.start}
+        onClick={() => engine.current?.turn(-1)}
+      >
+        <ChevronLeft />
+      </button>
+      <div className="progress">
+        <span>
+          {paged
+            ? "Page " + place.page + " of " + place.pages
+            : "Chapter " + (chapter + 1) + " of " + book.sections.length}{" "}
+          · {place.percent}%
+        </span>
+        <progress
+          aria-label="Reading progress"
+          max={100}
+          value={place.percent}
+        />
+      </div>
+      <button
+        aria-label="Next page"
+        disabled={place.end}
+        onClick={() => engine.current?.turn(1)}
+      >
+        <ChevronRight />
+      </button>
+      <button
+        aria-label="Next chapter"
+        disabled={chapter >= book.sections.length - 1}
+        onClick={() => jump({ index: chapter + 1 })}
+      >
+        <ChevronsRight />
+      </button>
+    </div>
+  );
+  const contents = (
+    <dialog
+      className="modal contentsPanel"
+      aria-label="Table of contents"
+      ref={toc}
+    >
+      <div className="panelhead">
+        <h2>Contents</h2>
+        <button
+          aria-label="Close contents"
+          onClick={() => toc.current?.close()}
+        >
+          <X />
+        </button>
+      </div>
+      {book.toc.map((target, i) => (
+        <button
+          className="chapter"
+          aria-current={
+            chapter === target.index && !target.fragment
+              ? "location"
+              : undefined
+          }
+          style={{ paddingLeft: 12 + Math.min(5, target.depth) * 16 }}
+          key={i}
+          onClick={() => jump(target)}
+        >
+          {target.label}
+        </button>
+      ))}
+    </dialog>
+  );
+  const controls = (
+    <>
+      {" "}
+      {(["appearance", "mode"] as const).map((k) => (
+        <fieldset key={k}>
+          <legend>{k === "mode" ? "Reading mode" : "Appearance"}</legend>
+          <div className="choices">
+            {(k === "mode" ? ["Pages", "Scroll"] : appearances).map((value) => (
+              <button
+                key={value}
+                aria-pressed={prefs[k] === value}
+                onClick={() => change({ [k]: value })}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <label>
+        Typeface
+        <select
+          value={prefs.font}
+          onChange={(e) => change({ font: e.target.value })}
+        >
+          {fonts.map((f) => (
+            <option key={f} disabled={f === "Publisher" && !book.embedded}>
+              {f}
+            </option>
+          ))}
+        </select>
+      </label>
+      {(["size", "spacing", "margin"] as const).map((k) => {
+        const [min, max, step] = {
+          size: [14, 34, 1],
+          spacing: [1.2, 2.4, 0.1],
+          margin: [2, 18, 1],
+        }[k];
+        return (
+          <label key={k}>
+            {
+              {
+                size: "Font size",
+                spacing: "Line spacing",
+                margin: "Margins",
+              }[k]
+            }
+            <span>
+              {prefs[k]}
+              {k === "margin" ? "%" : k === "size" ? " px" : ""}
+            </span>
+            <input
+              type="range"
+              min={min}
+              max={max}
+              step={step}
+              value={prefs[k]}
+              onChange={(e) => change({ [k]: e.target.valueAsNumber })}
+            />
+          </label>
+        );
+      })}{" "}
+    </>
+  );
+  if (preview)
+    return (
+      <DevicePreview
+        book={book}
+        file={file}
+        session={preview}
+        surface={surface}
+        turns={turns}
+        contents={contents}
+        controls={controls}
+        chapter={title}
+        openContents={() => toc.current?.showModal()}
+        warning={warning}
+        reset={() => change(defaults)}
+      />
+    );
   return (
     <div
       className={"reader" + (focus ? " quiet" : "")}
@@ -157,6 +345,15 @@ function ReadingDesk({
           {book.author && <span>{book.author}</span>}
         </div>
         <div className="flex">
+          <Link
+            className="to-preview"
+            prefetch={false}
+            href="/ebook-preview/"
+            aria-label="Device preview"
+            title="Device preview"
+          >
+            <MonitorSmartphone />
+          </Link>
           <button
             title="Contents"
             aria-label="Contents"
@@ -197,87 +394,10 @@ function ReadingDesk({
       )}
       <div className="leaf">
         <div className="running">{title}</div>
-        <iframe
-          title="Reading surface"
-          sandbox="allow-same-origin"
-          referrerPolicy="no-referrer"
-          srcDoc={template}
-          onLoad={(e) => ready(e.currentTarget)}
-        />
+        {surface}
       </div>
-      <div className="turns">
-        <button
-          aria-label="Previous chapter"
-          disabled={!chapter}
-          onClick={() => jump({ index: chapter - 1 })}
-        >
-          <ChevronsLeft />
-        </button>
-        <button
-          aria-label="Previous page"
-          disabled={place.start}
-          onClick={() => engine.current?.turn(-1)}
-        >
-          <ChevronLeft />
-        </button>
-        <div className="progress">
-          <span>
-            {paged
-              ? "Page " + place.page + " of " + place.pages
-              : "Chapter " + (chapter + 1) + " of " + book.sections.length}{" "}
-            · {place.percent}%
-          </span>
-          <progress
-            aria-label="Reading progress"
-            max={100}
-            value={place.percent}
-          />
-        </div>
-        <button
-          aria-label="Next page"
-          disabled={place.end}
-          onClick={() => engine.current?.turn(1)}
-        >
-          <ChevronRight />
-        </button>
-        <button
-          aria-label="Next chapter"
-          disabled={chapter >= book.sections.length - 1}
-          onClick={() => jump({ index: chapter + 1 })}
-        >
-          <ChevronsRight />
-        </button>
-      </div>
-      <dialog
-        className="modal contentsPanel"
-        aria-label="Table of contents"
-        ref={toc}
-      >
-        <div className="panelhead">
-          <h2>Contents</h2>
-          <button
-            aria-label="Close contents"
-            onClick={() => toc.current?.close()}
-          >
-            <X />
-          </button>
-        </div>
-        {book.toc.map((target, i) => (
-          <button
-            className="chapter"
-            aria-current={
-              chapter === target.index && !target.fragment
-                ? "location"
-                : undefined
-            }
-            style={{ paddingLeft: 12 + Math.min(5, target.depth) * 16 }}
-            key={i}
-            onClick={() => jump(target)}
-          >
-            {target.label}
-          </button>
-        ))}
-      </dialog>
+      {turns}
+      {contents}
       <dialog
         className="modal options"
         aria-label="Reading settings"
@@ -292,67 +412,7 @@ function ReadingDesk({
             <X />
           </button>
         </div>
-        {(["appearance", "mode"] as const).map((k) => (
-          <fieldset key={k}>
-            <legend>{k === "mode" ? "Reading mode" : "Appearance"}</legend>
-            <div className="choices">
-              {(k === "mode" ? ["Pages", "Scroll"] : appearances).map(
-                (value) => (
-                  <button
-                    key={value}
-                    aria-pressed={prefs[k] === value}
-                    onClick={() => change({ [k]: value })}
-                  >
-                    {value}
-                  </button>
-                ),
-              )}
-            </div>
-          </fieldset>
-        ))}
-        <label>
-          Typeface
-          <select
-            value={prefs.font}
-            onChange={(e) => change({ font: e.target.value })}
-          >
-            {fonts.map((f) => (
-              <option key={f} disabled={f === "Publisher" && !book.embedded}>
-                {f}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(["size", "spacing", "margin"] as const).map((k) => {
-          const [min, max, step] = {
-            size: [14, 34, 1],
-            spacing: [1.2, 2.4, 0.1],
-            margin: [2, 18, 1],
-          }[k];
-          return (
-            <label key={k}>
-              {
-                {
-                  size: "Font size",
-                  spacing: "Line spacing",
-                  margin: "Margins",
-                }[k]
-              }
-              <span>
-                {prefs[k]}
-                {k === "margin" ? "%" : k === "size" ? " px" : ""}
-              </span>
-              <input
-                type="range"
-                min={min}
-                max={max}
-                step={step}
-                value={prefs[k]}
-                onChange={(e) => change({ [k]: e.target.valueAsNumber })}
-              />
-            </label>
-          );
-        })}
+        {controls}
         <button className="secondary" onClick={() => change(defaults)}>
           Reset reading settings
         </button>

@@ -9,6 +9,7 @@ import {
   BookCheck,
   X,
   BookOpen,
+  MonitorSmartphone,
 } from "lucide-react";
 import { tools, type Tool } from "./catalogue";
 import { inspect } from "./book";
@@ -85,12 +86,16 @@ function Selected() {
       >
         Read now <BookOpen />
       </Link>
+      <Link prefetch={false} href="/ebook-preview/">
+        Device preview <MonitorSmartphone />
+      </Link>
       <p>Other tools in development</p>
       <div className="flex flex-wrap gap-2">
         {tools
           .filter(
             (t) =>
               t.group !== "Create" &&
+              t.id !== "ebook-preview" &&
               !t.id.endsWith("-reader") &&
               !(book.format === "KEPUB" && t.id === "epub-to-kepub"),
           )
@@ -104,7 +109,13 @@ function Selected() {
   );
 }
 
-function Entry({ reading = false }: { reading?: boolean }) {
+function Entry({
+  reading = false,
+  preview = false,
+}: {
+  reading?: boolean;
+  preview?: boolean;
+}) {
   const { book, setBook } = useContext(Workspace);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -267,7 +278,11 @@ function Entry({ reading = false }: { reading?: boolean }) {
             onClick={() => void choose()}
           >
             <BookOpen />
-            {reading ? "Read sample" : "Select sample"}
+            {preview
+              ? "Preview sample"
+              : reading
+                ? "Read sample"
+                : "Select sample"}
           </button>
         </section>
       </div>
@@ -304,17 +319,24 @@ function ToolPage({ tool }: { tool: Tool }) {
 export function Workshop({ slug }: { slug: string }) {
   const { book, setBook } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
-  if (tool?.id.endsWith("-reader"))
+  const preview = slug === "ebook-preview";
+  if (tool && (preview || tool.id.endsWith("-reader")))
     return book ? (
-      <Reader file={book.file} clear={() => setBook(null)} />
+      <Reader
+        key={slug}
+        preview={preview}
+        file={book.file}
+        clear={() => setBook(null)}
+      />
     ) : (
       <>
         <h1>{tool.title}</h1>
         <p className="intro">
-          Read DRM-free, reflowable EPUB and KEPUB books locally. Up to 32 MiB
-          per file.
+          {preview
+            ? "Compare approximate device layouts and covers locally. Actual device rendering may vary."
+            : "Read DRM-free, reflowable EPUB and KEPUB books locally. Up to 32 MiB per file."}
         </p>
-        <Entry reading />
+        <Entry reading preview={preview} />
       </>
     );
   if (tool) return <ToolPage tool={tool} />;
@@ -323,7 +345,7 @@ export function Workshop({ slug }: { slug: string }) {
       <>
         <h1>All tools</h1>
         <p className="intro">
-          Read EPUB and KEPUB books now. Editing, preview, creation and
+          Read and preview EPUB and KEPUB books now. Editing, creation and
           conversion are in development.
         </p>
         <Selected />

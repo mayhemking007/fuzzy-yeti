@@ -1,12 +1,20 @@
 # Fuzzy Yeti
 
-Phase 02 adds local reading to the workshop. Both reader routes use the same browser engine. Editing, preview, conversion and creation remain planned.
+Phase 03 adds local device previews to the workshop. Both reader routes and the preview use the same browser engine. Editing, conversion and creation remain planned.
 
 ## Try the workshop
 
 Drop an EPUB or KEPUB on the homepage and choose **Read now**. Alternatively, open either reader and choose **Read sample** for _The Quiet Peak_ (original CC0 short story). Use Contents for chapters, Aa for typography, appearances and reading mode, and the arrow keys or buttons to turn pages. Escape leaves distraction-free mode.
 
 Reopen the same file to resume. The app keeps the original file in tab memory. It saves your theme, reading settings and positions keyed by a local file fingerprint in browser storage when available. Nothing syncs across devices. Workshop settings clears this data, the active selection and session event counts. Feedback can be copied locally. No analytics or feedback service receives data.
+
+## Preview a book
+
+Choose **Device preview** after selecting a book, use the device icon in the reader, or visit [Device preview](http://127.0.0.1:3000/ebook-preview/) and choose **Preview sample**. Switch families and models, rotate the viewport, or select **Cover** to check the book’s embedded JPEG or PNG. On smaller screens, tap the current model for orientation, contents and cover controls. **Display** opens the typography and grayscale controls.
+
+Zoom percentages are relative to **Fit**. Zoom scales the picture. Changing viewport dimensions or typography reflows the book. The displayed dimensions are logical CSS pixels. These are approximate layouts. Device firmware, fonts, physical contrast, color and pagination may differ. Kindle preview does not convert the file.
+
+Preview starts from the saved reading location if available. Its settings and subsequent position stay in memory with the active selection. **Read** returns to your saved reader preferences and position. Reloading or replacing the selection discards preview state. The sample now includes the workshop cover illustration, so positions saved for the old sample use a different fingerprint.
 
 The reader supports a subset of DRM-free, reflowable EPUB 2, EPUB 3 and KEPUB with UTF-8 XHTML. Reading uses simplified styles, local PNG/JPEG images and an optional embedded WOFF2 face. Publisher CSS, external links and remote resources are disabled. Fixed-layout, encrypted or obfuscated resources and some non-standard archives are unsupported. Current ceilings are 32 MiB input, 2,000 entries, 12 MiB per entry, 96 MiB expanded and 500 spine documents. See [architecture](ARCHITECTURE.md) for additional limits.
 

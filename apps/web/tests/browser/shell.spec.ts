@@ -38,6 +38,7 @@ test("local file, error recovery, cancellation and workspace continuity", async 
     page.getByRole("heading", { name: "Device preview" }),
   ).toBeVisible();
   await expect(page.getByText("private.kepub.epub")).toBeVisible();
+  await page.getByLabel("Back to workshop").click();
   page.once("dialog", (d) => d.accept());
   await page.getByLabel("Clear selection").click();
   await expect(page.getByText("private.kepub.epub")).toHaveCount(0);
@@ -92,7 +93,11 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
     await page.goto(origin + href);
     await expect(
       page.getByText(
-        href?.includes("-reader") ? "Read sample" : "Coming later",
+        href?.includes("-reader")
+          ? "Read sample"
+          : href?.includes("ebook-preview")
+            ? "Preview sample"
+            : "Coming later",
       ),
     ).toBeVisible();
   }
