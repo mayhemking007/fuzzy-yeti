@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+*.md
+!README.md
+**/next-env.d.ts
+**/.next
+**/out
+**/dist
+.verification
