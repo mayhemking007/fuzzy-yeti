@@ -1,0 +1,76 @@
+# Fuzzy Yeti — Roadmap
+
+All tasks below are planned, not completed. No implementation or feasibility tests have been performed. REQUIREMENTS.md defines mandatory scope; phases are sequencing, not deadlines.
+
+## 00 — Foundation (R-11)
+- [ ] Initialize Git with stable `main`, a pnpm workspace, pinned runtime and lockfile, strict TypeScript, minimal Next.js static page and Express API.
+- [ ] Add validated local configuration, secret handling, safe logs and errors, `GET /health` and README setup instructions.
+- [ ] Add lint, formatting, type checks, automated tests and build scripts. Configure only `ci.yml` for checks against `main`.
+- [ ] Reproduce setup from a clean checkout and manually verify the exported page and API locally. Record automated results and CI evidence.
+Gate: local setup, checks and builds are reproducible and CI passes. No deployment or hosted application infrastructure.
+
+For Phases 00–07, follow the local verification and merge process in ENGINEERING.md. Keep all feature gates, including physical device verification where required.
+
+## 01 — Application shell (R-01, R-08, R-09, R-10)
+- [ ] Semantic tokens, light/dark app, sidebar/drawer, homepage and tool routes.
+- [ ] Universal upload, format checks, action chooser, sample book entry and shared workspace state.
+- [ ] Processing disclosure, feedback entry, accessible states and explicit analytics baseline with isolated local tests and Playwright browser checks.
+Gate: desktop/mobile navigation and clear first action; no dead-end placeholder presented as working tool.
+
+## 02 — Engine and reader (R-02)
+- [ ] Compare EPUB.js and Foliate.js using representative EPUB2/3 and KEPUB fixtures; record decision.
+- [ ] Verify archive limits, resource isolation, parsing and safe rendering.
+- [ ] Implement TOC, chapter navigation, scroll/pagination, typography, reading appearances and distraction-free mode.
+- [ ] Persist progress/preferences locally and provide clear-data action.
+Gate: representative books open and resume without upload; hostile fixtures cannot execute scripts or make unsolicited requests.
+
+## 03 — Device preview (R-03)
+- [ ] Kobo, Kindle, mobile, tablet, desktop presets; grayscale and cover preview.
+- [ ] Reuse reader, preserve state, label approximate rendering and independent settings.
+Gate: preset switching works and actual output can be reopened; no exact emulator claim.
+
+## 04 — Book editing (R-04, R-08)
+- [ ] Metadata, cover replace/remove, chapter rename/remove/reorder.
+- [ ] Consistent manifest/spine/nav updates, shared asset preservation, undo/reset and unsaved-work warning.
+- [ ] Export new file, validate via EPUBCheck and reopen fixtures.
+Gate: supported edits survive export; originals unchanged; unsupported mappings fail safely.
+
+## 05 — Conversion (R-05)
+- [ ] Test Kepubify WASM, worker memory and static asset limits; record decision.
+- [ ] Implement conversion, preview and download; if native backend needed, obtain approval and explicit upload consent, retention/limits.
+- [ ] Verify output on physical Kobo.
+Gate: representative output works on Kobo and failure recovery is clear.
+
+## 06 — Creation and article conversion (R-06, R-07)
+- [ ] Shared Tiptap editor, semantic rich clipboard paste, chapters, TOC, covers and EPUB generator.
+- [ ] Test clipboard HTML/images across browsers; embed images or explain missing assets and offer replacement.
+- [ ] Safe public URL retrieval, Readability/JSDOM extraction, structured error mapping and SSRF regression tests.
+- [ ] Side-by-side URL/paste workflow, retain URL on failure, preserve existing edits, source attribution and local export.
+- [ ] Verify EPUB/KEPUB output, preview and analytics for import/fallback/export.
+Gate: manual paste works independently and after failed extraction; both paths produce valid offline-readable books.
+
+## 07 — Launch preparation (R-09–R-11)
+- [ ] Complete feedback persistence, retention, abuse protection and telemetry privacy checks.
+- [ ] Verify donation provider India payout eligibility; add support CTA, no ad integration.
+- [ ] SEO metadata, canonical URLs, sitemap, robots, help, privacy policy and terms.
+- [ ] Cross-browser/mobile/accessibility tests, performance limits, security checks, license notices.
+- [ ] Evaluate hosting eligibility, costs, static export and WASM limits. Rehearse backup and restore locally.
+- [ ] Select domain and production config, validate backend packaging (Docker if needed), prepare manual production deployment and recovery instructions.
+- [ ] Verify the candidate `main` SHA locally using release builds and confirm CI passes.
+Gate: all pre-deployment requirements are met or explicitly revised by the owner. Live infrastructure and post-deployment checks belong to Phase 08.
+
+## 08 — Public V1
+- [ ] Provision production only now, configure DNS/HTTPS, independent secrets/data, budget alerts and monitoring.
+- [ ] Verify production configuration, backup and restore, budget and recovery readiness. Obtain explicit owner approval for the exact tested `main` SHA and manually deploy it.
+- [ ] Smoke test production, verify telemetry, rollback readiness and release notes.
+- [ ] Share with initial readers and collect feedback.
+Gate: all REQUIREMENTS.md release gates satisfied or explicitly revised by the owner, public service working, known limitations documented.
+
+## 09 — Iterate
+Review real usage and feedback, fix reliability issues, improve discovery and prioritize measured needs. Public aggregate stats when meaningful; curated sponsors before any AdSense consideration. Later candidates: mood themes, notes/highlights/bookmarks, multi-article collections, additional ebook utilities. BookPal remains separate and can proceed independently. Do not treat later candidates as committed V1 tasks.
+
+## Tracking
+For each issue record requirement ID, acceptance criteria, dependencies, local verification, CI evidence, tested SHA and status (backlog/ready/in progress/review/verified/released). Keep open decisions in ARCHITECTURE.md and approved scope changes in REQUIREMENTS.md. Avoid speculative infrastructure and premature optimization.
+
+## Deferred delivery options
+Reconsider UAT only if traffic, team size or release complexity warrants it. If adopted later, branch from `main` at that time and configure separate access, credentials and indexing restrictions. Reassess more advanced deployment automation only when justified.
