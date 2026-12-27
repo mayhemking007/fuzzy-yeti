@@ -1,12 +1,14 @@
 # Fuzzy Yeti
 
-Phase 01 adds a reading workshop, a tool catalogue and local book selection to the static Next.js frontend. The Express API exposes a health endpoint. Reading, editing, preview, conversion and creation remain planned.
+Phase 02 adds local reading to the workshop. Both reader routes use the same browser engine. Editing, preview, conversion and creation remain planned.
 
 ## Try the workshop
 
-Choose an EPUB or KEPUB, drop one onto the page or select the bundled short story _The Quiet Peak_ (original CC0 sample). The app checks the filename, EPUB signature and ZIP trailer. Full archive validation and reading follow in Phase 02. Try switching tools, replacing the selection and clearing it. The original stays on the device and reloading releases the selection.
+Drop an EPUB or KEPUB on the homepage and choose **Read now**. Alternatively, open either reader and choose **Read sample** for _The Quiet Peak_ (original CC0 short story). Use Contents for chapters, Aa for typography, appearances and reading mode, and the arrow keys or buttons to turn pages. Escape leaves distraction-free mode.
 
-Only the theme is saved locally. Settings clears it along with the selection and in-memory event counts. Feedback can be copied locally. No analytics or feedback service receives data.
+Reopen the same file to resume. The app keeps the original file in tab memory. It saves your theme, reading settings and positions keyed by a local file fingerprint in browser storage when available. Nothing syncs across devices. Workshop settings clears this data, the active selection and session event counts. Feedback can be copied locally. No analytics or feedback service receives data.
+
+The reader supports a subset of DRM-free, reflowable EPUB 2, EPUB 3 and KEPUB with UTF-8 XHTML. Reading uses simplified styles, local PNG/JPEG images and an optional embedded WOFF2 face. Publisher CSS, external links and remote resources are disabled. Fixed-layout, encrypted or obfuscated resources and some non-standard archives are unsupported. Current ceilings are 32 MiB input, 2,000 entries, 12 MiB per entry, 96 MiB expanded and 500 spine documents. See [architecture](ARCHITECTURE.md) for additional limits.
 
 ## Local setup
 
@@ -22,6 +24,10 @@ Open [the page](http://127.0.0.1:3000) and [API health](http://127.0.0.1:4000/he
 No secrets or hosted services are required. To override the API port, copy `.env.example` to `.env` at the repository root before starting development. Use a free port from 1 to 65535. Keep production data and credentials out of development, CI and frontend code.
 
 ## Verification
+
+The synthetic books in `apps/web/tests/fixtures` cover EPUB 2 NCX, EPUB 3 nested navigation, Kobo-style spans, missing metadata, invalid markup, oversized content, encryption declarations and hostile content. Several contain an Inter font subset under the included OFL. The local Literata subset has its license in `apps/web/public`. Use only the isolated tests for deliberately malformed or hostile fixtures.
+
+To repeat cross-browser checks, install Firefox and WebKit using `pnpm exec playwright install firefox webkit` in addition to Chromium, then run `pnpm exec playwright test apps/web/tests/browser --browser=all` after building.
 
 For Chromium checks, install the test browser once with `pnpm exec playwright install chromium --only-shell`. Run `pnpm build` followed by `pnpm test:e2e`. Playwright serves files from the static export through request interception. No development server is required.
 

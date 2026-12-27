@@ -1,0 +1,10 @@
+{
+  "name": "@fuzzy-yeti/epub-core",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@zip.js/zip.js": "2.29.0",
+    "saxes": "^6.0.0"
+  }
+}

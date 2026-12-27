@@ -1,28 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync, existsSync } from "node:fs";
-import { resolve, sep } from "node:path";
-const origin = "http://workshop.test";
-const out = resolve("apps/web/out");
-const sample = readFileSync(resolve(out, "the-quiet-peak.epub"));
-test.beforeEach(async ({ page }) => {
-  // Serve the actual export from disk and reject all requests outside it.
-  await page.route("**/*", async (route) => {
-    const url = new URL(route.request().url());
-    const path = decodeURIComponent(url.pathname);
-    const file = resolve(
-      out,
-      "." + path + (path.endsWith("/") ? "index.html" : ""),
-    );
-    if (
-      url.origin !== origin ||
-      !file.startsWith(out + sep) ||
-      !existsSync(file)
-    )
-      return route.abort();
-    await route.fulfill({ path: file });
-  });
-  await page.goto(origin);
-});
+import { origin, sample, serve } from "./export";
+test.beforeEach(serve);
 test("local file, error recovery, cancellation and workspace continuity", async ({
   page,
 }) => {
@@ -112,6 +90,10 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
     .locator(".row")
     .evaluateAll((rows) => rows.map((row) => row.getAttribute("href")))) {
     await page.goto(origin + href);
-    await expect(page.getByText("Coming later")).toBeVisible();
+    await expect(
+      page.getByText(
+        href?.includes("-reader") ? "Read sample" : "Coming later",
+      ),
+    ).toBeVisible();
   }
 });

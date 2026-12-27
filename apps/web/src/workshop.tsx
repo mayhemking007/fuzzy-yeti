@@ -14,6 +14,11 @@ import { tools, type Tool } from "./catalogue";
 import { inspect } from "./book";
 import { Workspace } from "./shell";
 import { record } from "./events";
+import dynamic from "next/dynamic";
+const Reader = dynamic(() => import("./reader/Reader"), {
+  ssr: false,
+  loading: () => <p role="status">Loading reader…</p>,
+});
 
 function Catalogue({ all = false }: { all?: boolean }) {
   return (
@@ -74,17 +79,20 @@ function Selected() {
         {book.format} selected · Preliminary checks only. Reloading clears this
         selection.
       </p>
-      <p>Planned tools for this book</p>
+      <Link
+        prefetch={false}
+        href={book.format === "KEPUB" ? "/kepub-reader" : "/epub-reader"}
+      >
+        Read now <BookOpen />
+      </Link>
+      <p>Other tools in development</p>
       <div className="flex flex-wrap gap-2">
         {tools
           .filter(
             (t) =>
               t.group !== "Create" &&
-              !(
-                book.format === "KEPUB"
-                  ? ["epub-reader", "epub-to-kepub"]
-                  : ["kepub-reader"]
-              ).includes(t.id),
+              !t.id.endsWith("-reader") &&
+              !(book.format === "KEPUB" && t.id === "epub-to-kepub"),
           )
           .map((t) => (
             <Link prefetch={false} key={t.id} href={"/" + t.id}>
@@ -96,14 +104,16 @@ function Selected() {
   );
 }
 
-function Entry() {
+function Entry({ reading = false }: { reading?: boolean }) {
   const { book, setBook } = useContext(Workspace);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [drag, hover] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const [ready, setReady] = useState(false);
   const pending = useRef(false);
   useEffect(() => {
+    setReady(true);
     function block(e: DragEvent) {
       e.preventDefault();
     }
@@ -199,7 +209,7 @@ function Entry() {
                   ? "Choose another book"
                   : "Drop your book here"}
             </h2>
-            <p>EPUB or KEPUB files</p>
+            <p>DRM-free EPUB or KEPUB · Up to 32 MiB</p>
             <input
               hidden
               aria-label="Book file"
@@ -213,7 +223,7 @@ function Entry() {
             />
             <button
               className="primary"
-              disabled={busy}
+              disabled={!ready || busy}
               onClick={() => input.current?.click()}
             >
               <FolderOpen />
@@ -224,17 +234,19 @@ function Entry() {
               Your book stays on this device
             </small>
           </section>
-          <div className="create">
-            {tools
-              .filter((t) => t.group === "Create")
-              .map(({ Icon, id, title }) => (
-                <Link prefetch={false} href={"/" + id} key={id}>
-                  <Icon />
-                  <span>{title}</span>
-                  <ArrowUpRight />
-                </Link>
-              ))}
-          </div>
+          {!reading && (
+            <div className="create">
+              {tools
+                .filter((t) => t.group === "Create")
+                .map(({ Icon, id, title }) => (
+                  <Link prefetch={false} href={"/" + id} key={id}>
+                    <Icon />
+                    <span>{title}</span>
+                    <ArrowUpRight />
+                  </Link>
+                ))}
+            </div>
+          )}
         </div>
         <section className="sample">
           <div className="eyebrow">
@@ -251,11 +263,11 @@ function Entry() {
           <p>Fuzzy Yeti · Short story</p>
           <button
             className="secondary"
-            disabled={busy}
+            disabled={!ready || busy}
             onClick={() => void choose()}
           >
             <BookOpen />
-            Select sample
+            {reading ? "Read sample" : "Select sample"}
           </button>
         </section>
       </div>
@@ -290,14 +302,29 @@ function ToolPage({ tool }: { tool: Tool }) {
   );
 }
 export function Workshop({ slug }: { slug: string }) {
+  const { book, setBook } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
+  if (tool?.id.endsWith("-reader"))
+    return book ? (
+      <Reader file={book.file} clear={() => setBook(null)} />
+    ) : (
+      <>
+        <h1>{tool.title}</h1>
+        <p className="intro">
+          Read DRM-free, reflowable EPUB and KEPUB books locally. Up to 32 MiB
+          per file.
+        </p>
+        <Entry reading />
+      </>
+    );
   if (tool) return <ToolPage tool={tool} />;
   if (slug === "tools")
     return (
       <>
         <h1>All tools</h1>
         <p className="intro">
-          Explore planned tools. Book selection is available now.
+          Read EPUB and KEPUB books now. Editing, preview, creation and
+          conversion are in development.
         </p>
         <Selected />
         <Catalogue all />
@@ -310,7 +337,7 @@ export function Workshop({ slug }: { slug: string }) {
           Reading <em>workshop</em>
         </h1>
         <p className="intro">
-          Select a book and explore upcoming reading and editing tools.
+          Read EPUB and KEPUB books privately on this device.
         </p>
       </header>
       <Entry />

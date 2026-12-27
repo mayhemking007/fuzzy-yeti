@@ -1,0 +1,242 @@
+.shell:has(.reader) > aside,
+.content:has(.reader) > .mobilebar,
+.content:has(.reader) > .switcher {
+  display: none;
+}
+.shell .content:has(.reader) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.reader {
+  --sheet: #fffdf7;
+  --desk: #eeeade;
+  --type: #25372d;
+  --edge: #d6d2c4;
+  background: var(--desk);
+  color: var(--type);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.reader[data-paper="Sepia"] {
+  --sheet: #f5e7c7;
+  --desk: #e4d4b4;
+  --type: #493629;
+  --edge: #c7af87;
+}
+.reader[data-paper="Dark"] {
+  --sheet: #1d2824;
+  --desk: #141e1b;
+  --type: #ebe9dd;
+  --edge: #415149;
+  --focus: #f3c18c;
+}
+.readerbar,
+.turns,
+.panelhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.readerbar {
+  background: var(--sheet);
+  border-bottom: 1px solid var(--edge);
+  padding: 12px clamp(12px, 3vw, 48px);
+}
+.readerbar a {
+  font-size: 14px;
+  min-width: 120px;
+}
+.identity {
+  text-align: center;
+  min-width: 0;
+}
+.identity h2,
+.identity span,
+.running {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.identity h2 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.identity span,
+.running,
+.progress {
+  font-size: 12px;
+}
+.running {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-align: center;
+  padding: 22px 18px 0;
+  flex: none;
+}
+.reader button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 6px;
+}
+.reader button:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.reader button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.leaf {
+  background: var(--sheet);
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 860px);
+  margin: 22px auto 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 14px #2418050d;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+.leaf iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
+.turns {
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+}
+.progress {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  width: min(38vw, 390px);
+  padding: 0 12px;
+}
+.progress progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--type);
+}
+.reader .modal {
+  max-height: 90dvh;
+}
+.panelhead {
+  margin-bottom: 18px;
+}
+.chapter {
+  display: flex;
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--rule);
+  padding: 10px;
+}
+.chapter[aria-current],
+.choices button[aria-pressed="true"] {
+  background: var(--action);
+  color: var(--contrast);
+}
+.options label,
+.options fieldset {
+  display: block;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.options label span {
+  float: right;
+}
+.options select,
+.options input,
+.choices {
+  display: flex;
+  width: 100%;
+  margin-top: 8px;
+  accent-color: var(--action);
+}
+.options select,
+.choices {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  padding: 4px;
+}
+.options select {
+  padding: 10px;
+}
+.choices button {
+  flex: 1;
+}
+.readerWarning {
+  text-align: center;
+  font-size: 13px;
+  padding: 6px;
+}
+.quiet .readerbar,
+.quiet .running,
+.quiet .readerWarning {
+  display: none;
+}
+.quiet .leaf {
+  margin-top: 0;
+  border: 0;
+}
+.quiet .turns {
+  padding: 2px;
+}
+.quiet .progress,
+.quiet .turns button:first-child,
+.quiet .turns button:last-child {
+  display: none;
+}
+.quiet {
+  background: var(--sheet);
+}
+.exit {
+  position: absolute;
+  right: 8px;
+  top: 2px;
+  background: var(--sheet);
+  z-index: 1;
+}
+@media (max-width: 880px) {
+  .leaf {
+    margin: 0;
+    border: 0;
+  }
+  .readerbar {
+    padding: 9px;
+  }
+  .readerbar a {
+    min-width: 36px;
+    min-height: 42px;
+    justify-content: center;
+  }
+  .readerbar a span {
+    display: none;
+  }
+  .identity {
+    text-align: left;
+    flex: 1;
+  }
+  .identity h2 {
+    font-size: 17px;
+  }
+  .turns {
+    gap: 0;
+    padding: 6px 0;
+  }
+  .progress {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .running {
+    padding-top: 12px;
+  }
+}

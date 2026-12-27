@@ -4,7 +4,7 @@
   "packageManager": "pnpm@10.17.1",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
-    "lint": "eslint apps",
+    "lint": "eslint apps packages",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",

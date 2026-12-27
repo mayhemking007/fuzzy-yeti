@@ -2,6 +2,8 @@ export type Selection = { file: File; format: "EPUB" | "KEPUB" };
 // Preliminary signature check only. Never inflate entries or interpret book markup here.
 export async function inspect(file: File): Promise<Selection> {
   const name = file.name.toLowerCase();
+  if (file.size > 32 * 1024 * 1024)
+    throw new Error("Choose a book up to 32 MiB.");
   if (!/\.(kepub|epub)$/.test(name))
     throw new Error("Choose an EPUB or KEPUB file.");
   const head = new DataView(await file.slice(0, 58).arrayBuffer());

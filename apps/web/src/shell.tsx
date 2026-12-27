@@ -25,6 +25,7 @@ import {
 import { tools } from "./catalogue";
 import type { Selection } from "./book";
 import { clearEvents, record } from "./events";
+import { clearReader } from "./reader/preferences";
 
 export const Workspace = createContext<{
   book: Selection | null;
@@ -166,7 +167,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="mobilebar">
             <button
               aria-label="Open navigation"
-              onClick={() => drawer.current?.showModal()}
+              onClick={(event) => {
+                event.currentTarget.focus();
+                drawer.current?.showModal();
+              }}
             >
               <Menu />
             </button>
@@ -210,7 +214,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 Appearance: {dark ? "Dark" : "Light"}.{" "}
                 {memoryOnly
                   ? "Preferences cannot be saved in this browser."
-                  : "Only your theme is saved on this device."}
+                  : "This browser saves your theme, reading preferences and book positions."}
               </p>
               <p>
                 Books and anonymous event counts stay in this tab until you
@@ -226,6 +230,11 @@ export function Shell({ children }: { children: ReactNode }) {
                     return;
                   setBook(null);
                   clearEvents();
+                  try {
+                    clearReader();
+                  } catch {
+                    memory(true);
+                  }
                   change(false, true);
                   modal.current?.close();
                 }}

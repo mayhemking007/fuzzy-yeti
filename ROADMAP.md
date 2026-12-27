@@ -25,10 +25,13 @@ Local evidence on `feature/application-shell`: frozen install, lint, formatting,
 Gate: desktop/mobile navigation and clear first action; no dead-end placeholder presented as working tool.
 
 ## 02 — Engine and reader (R-02)
-- [ ] Compare EPUB.js and Foliate.js using representative EPUB2/3 and KEPUB fixtures; record decision.
-- [ ] Verify archive limits, resource isolation, parsing and safe rendering.
-- [ ] Implement TOC, chapter navigation, scroll/pagination, typography, reading appearances and distraction-free mode.
-- [ ] Persist progress/preferences locally and provide clear-data action.
+- [x] Compare EPUB.js and Foliate.js using EPUB 2/3 and synthetic KEPUB fixtures and record the renderer decision.
+- [x] Verify archive limits, resource isolation, parsing and safe rendering against local fixtures.
+- [x] Implement TOC, chapter navigation, scroll/pagination, typography, reading appearances and distraction-free mode.
+- [x] Persist progress/preferences locally and provide clear-data action.
+
+Local evidence on `feature/engine-reader` for R-02 with R-01, R-08, R-09 and R-11 integration: 25 Vitest checks and 10 Playwright scenarios on each of Chromium, Firefox and WebKit. Tests include corrupt and hostile inputs, local image display, internal links, chapter jumps, reflow, reopening and data clearing. See ARCHITECTURE.md for feasibility findings and the supported subset. Hosted CI, physical device checks and broader real-book compatibility remain unverified.
+
 Gate: representative books open and resume without upload; hostile fixtures cannot execute scripts or make unsolicited requests.
 
 ## 03 — Device preview (R-03)

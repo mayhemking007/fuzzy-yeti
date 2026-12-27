@@ -1,6 +1,6 @@
 # Fuzzy Yeti — Architecture
 
-**Status:** Local static Next.js export and Express health endpoint verified in Phase 00. Product libraries and hosting remain subject to feasibility testing. REQUIREMENTS.md governs scope.
+**Status:** Local workshop and reader implemented through Phase 02. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
 
 ## System boundaries
 Browser handles reading, editing, generation, preview and preferred KEPUB conversion. Static Next.js frontend served by CDN; Express API handles public article retrieval, feedback and optional aggregate stats. PostgreSQL stores limited server records. PostHog receives explicitly allowed analytics/error events. No accounts, book storage, queues or Redis in V1. Native conversion is a conditional alternative, never an automatic upload fallback.
@@ -22,7 +22,7 @@ Keep feature modules together. Separate HTTP handling, input validation, busines
 ## Book engine
 Open ZIP → validate archive and resource paths → resolve META-INF/container.xml → parse OPF metadata, manifest and spine → resolve EPUB2 NCX/EPUB3 navigation → expose normalized book model while preserving original resources. Never assume OEBPS directory. Track active edits separately from immutable input. Use stable internal chapter identifiers; a navigation entry may not map one-to-one to a spine document. For unsupported mappings, refuse destructive edits rather than corrupt content. Update references, TOC, manifest and spine together; retain shared assets. Preserve unknown metadata/extensions where possible. Export new archive with correct EPUB mimetype placement and compression rules; validate structure and reopen output. Release object URLs and worker resources.
 
-Evaluate EPUB.js vs Foliate.js with EPUB2/3, KEPUB, images, fonts, pagination, scrolling and viewport controls. Wrap selected renderer behind a small interface for open/navigation/preferences/dispose. Use JSZip or safer bounded archive alternative; XML DOM APIs or appropriate parser, DOMPurify for context-specific sanitization. Verify archive limits before and during inflation; do not rely solely on compressed size. Isolate untrusted XHTML/CSS, disable scripts and external network loads, constrain iframe permissions and CSP. Test malicious content and resource references. Do not remove DRM.
+The Phase 02 decision below records the renderer and archive trials. Keep archive and XML parsing in epub-core and the DOM renderer in the web app. Verify limits before and during inflation, isolate content, disable scripts and external loads, constrain iframe permissions and CSP, and retain hostile regression fixtures. Do not remove DRM.
 
 Kepubify WASM in worker is preferred; test bundle size, memory, cancellation and actual Kobo output. If infeasible, propose native binary with bounded subprocess, isolated temporary storage, explicit consent, timeouts and deletion. No shell interpolation. EPUBCheck runs in CI for supported generated fixtures; runtime structural checks remain necessary.
 
@@ -58,4 +58,15 @@ Phase 01 keeps one browser File in the shared layout across client-side navigati
 
 Explicit events increment allowlisted in-memory counts only. The theme preference uses localStorage when available. No external telemetry or feedback delivery is configured. Review consent, retention, event fields and hosting before enabling delivery.
 
-Record renderer, archive safety, WASM, static hosting, clipboard compatibility, processing limits, database retention and analytics choices with evidence in this document. No tests or provider provisioning have been performed by this specification.
+### Phase 02 reader decision (R-02)
+
+Local Chromium comparison used the same synthetic EPUB 2, EPUB 3 and Kobo-span fixtures. EPUB.js 0.3.93 (BSD-2-Clause) and Foliate.js 1.0.1 (MIT) each opened all three, exposed two top-level entries, loaded a raster image, registered a font, accepted 22px text and reached the next section after a 750px to 350px resize and a switch to scrolling. This was a smoke test, with no maintenance or long-term compatibility guarantee.
+
+Both default book loaders perform their own archive and resource handling. Foliate's tested paginator also enables scripts alongside same-origin access. Routing originals through either would require independently constraining those paths or rebuilding the book first. We chose a small native reflow renderer for the supported subset. This trades publisher layout fidelity for a single audited resource path. Revisit before extending to complex layouts.
+
+- In a duplicate-path trial JSZip 3.10.2 returned eight named entries from nine records. zip.js 2.29.0 (BSD-3-Clause) rejected the ambiguity. In a 2 MiB expansion trial the JSZip whole-buffer call materialized all bytes, while the zip.js stream sink stopped before exceeding its 100,000-byte test budget. Only zip.js ships. Its native build runs locally with CRC, overlap and ambiguity checks. The application bounds declared sizes and each streamed write.
+- The limits are 32 MiB input, 2,000 entries, 12 MiB per entry, 96 MiB expanded, 500 spine items, 2,000 navigation links, 3 MiB per XML document, 12 MiB total XML, 180,000 XML nodes/text fragments and depth 80. Opening has a 20-second abort timer. Synchronous layout and parsing can still block the UI. These provisional ceilings need physical mobile testing before launch. A local Chromium trial adding 8,500 paragraphs reached the final chapter in about 1.8 seconds at 390px and 1.6 seconds at 1360px. These are desktop measurements.
+- Saxes parses XML without rendering. The reader rebuilds permitted elements and text in a script-disabled sandbox with a restrictive CSP. Internal links resolve against the spine. Only local JPEG and static PNG (8 megapixels each, 24 megapixels combined, 8,192px per dimension) and one optional WOFF2 (2 MiB file, 6 MiB declared expanded size) receive object URLs. URLs are revoked on disposal. Publisher CSS, scripts, external resources and active markup are omitted. SVG-only art, fixed layout, encrypted resources including font obfuscation and complex reading directions have limited or no support.
+- Positions use a local SHA-256 file fingerprint and a block anchor. Reflow can shift the precise line. Fonts, margins, mode, spacing and reader appearance are stored independently from the application theme. No book bytes, names or reading positions enter the event counters.
+
+Record WASM, hosting, clipboard, database retention and external analytics decisions at their respective gates.

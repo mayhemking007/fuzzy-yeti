@@ -6,6 +6,9 @@ export const eventNames = [
   "local_selection_failed",
   "sample_selected",
   "feedback_opened",
+  "reader_started",
+  "reader_opened",
+  "reader_failed",
 ] as const;
 type EventName = (typeof eventNames)[number];
 const counts = new Map<EventName, number>();
