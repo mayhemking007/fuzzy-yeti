@@ -156,7 +156,14 @@ export default function Converter({ selection }: { selection: Selection }) {
               <p>
                 {already ? "KEPUB" : "EPUB"} · {size(input.file.size)}
               </p>
-              <Link href="/edit-epub-metadata/" prefetch={false}>
+              <Link
+                href={
+                  selection.creator
+                    ? "/" + selection.creator + "/"
+                    : "/edit-epub-metadata/"
+                }
+                prefetch={false}
+              >
                 <Pencil />
                 Edit book
               </Link>
@@ -243,7 +250,14 @@ export default function Converter({ selection }: { selection: Selection }) {
         </p>
       )}
       {edited && !input && (
-        <Link href="/edit-epub-metadata/" prefetch={false}>
+        <Link
+          href={
+            selection.creator
+              ? "/" + selection.creator + "/"
+              : "/edit-epub-metadata/"
+          }
+          prefetch={false}
+        >
           Return to edits
         </Link>
       )}

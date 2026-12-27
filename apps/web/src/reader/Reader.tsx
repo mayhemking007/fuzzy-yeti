@@ -132,6 +132,7 @@ export default function Reader({
     );
   return (
     <ReadingDesk
+      creator={selection?.creator}
       converted={converted}
       original={edited?.source}
       preview={preview ? previewFor(file) : undefined}
@@ -143,6 +144,7 @@ export default function Reader({
 }
 
 function ReadingDesk({
+  creator,
   converted,
   original,
   preview,
@@ -150,6 +152,7 @@ function ReadingDesk({
   book,
   onError,
 }: {
+  creator?: string;
   converted: boolean;
   original?: Book;
   book: Book;
@@ -376,6 +379,7 @@ function ReadingDesk({
   if (preview)
     return (
       <DevicePreview
+        creator={creator}
         converted={converted}
         edited={!!original}
         book={book}
@@ -401,22 +405,32 @@ function ReadingDesk({
           href={
             converted
               ? "/epub-to-kepub/"
-              : original
-                ? "/edit-epub-metadata/"
-                : "/"
+              : creator
+                ? "/" + creator + "/"
+                : original
+                  ? "/edit-epub-metadata/"
+                  : "/"
           }
           prefetch={false}
           aria-label={
             converted
               ? "Back to converter"
-              : original
-                ? "Return to edits"
-                : "Back to workshop"
+              : creator
+                ? "Return to writing"
+                : original
+                  ? "Return to edits"
+                  : "Back to workshop"
           }
         >
           <ArrowLeft />
           <span>
-            {converted ? "Converter" : original ? "Editor" : "Workshop"}
+            {converted
+              ? "Converter"
+              : creator
+                ? "Write"
+                : original
+                  ? "Editor"
+                  : "Workshop"}
           </span>
         </Link>
         <div className="identity">

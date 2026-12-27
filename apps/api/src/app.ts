@@ -1,3 +1,4 @@
+import { articles } from "./articles.ts";
 import { randomUUID } from "node:crypto";
 import express, { type ErrorRequestHandler } from "express";
 import type { Logger } from "pino";
@@ -33,6 +34,7 @@ export function createApp(log: Logger) {
     );
     next();
   });
+  app.use("/api/v1/articles", articles());
   app.get("/health", (_req, res) => {
     res.json({ success: true, data: { status: "ok" } });
   });

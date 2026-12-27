@@ -24,12 +24,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { tools } from "./catalogue";
+import type { Creation } from "./create/draft";
 import type { Session } from "./editor/session";
 import type { Selection } from "./book";
 import { clearEvents, record } from "./events";
 import { clearReader } from "./reader/preferences";
 
 export const Workspace = createContext<{
+  creation?: Creation;
+  setCreation: (next?: Creation) => void;
   converted?: File;
   setConverted: (f?: File) => void;
   edit?: Session;
@@ -37,12 +40,21 @@ export const Workspace = createContext<{
   book: Selection | null;
   setBook: (value: Selection | null) => void;
 }>({
+  setCreation: () => {},
   setConverted: () => {},
   setEdit: () => {},
   book: null,
   setBook: () => {},
 });
 export function Shell({ children }: { children: ReactNode }) {
+  const [creation, storeCreation] = useState<Creation>();
+  function setCreation(next?: Creation) {
+    if (book?.creator && next?.draft !== creation?.draft) {
+      select(null);
+      setConverted(undefined);
+    }
+    storeCreation(next);
+  }
   const [book, select] = useState<Selection | null>(null);
   const [edit, updateEdit] = useState<Session>();
   const [converted, setConverted] = useState<File>();
@@ -59,6 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
     [current],
   );
   const dirty = edit?.current !== edit?.saved;
+  const unsaved = dirty || creation?.draft !== creation?.saved;
   function setBook(next: Selection | null) {
     if (
       dirty &&
@@ -70,14 +83,14 @@ export function Shell({ children }: { children: ReactNode }) {
     select(next);
   }
   useEffect(() => {
-    if (!dirty) return;
+    if (!unsaved) return;
     function warn(e: BeforeUnloadEvent) {
       e.preventDefault();
       e.returnValue = true;
     }
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [unsaved]);
   const [dark, setDark] = useState(false),
     [collapsed, collapse] = useState(false),
     [memoryOnly, memory] = useState(false);
@@ -197,7 +210,16 @@ export function Shell({ children }: { children: ReactNode }) {
   }
   return (
     <Workspace.Provider
-      value={{ book, setBook, edit, setEdit, converted, setConverted }}
+      value={{
+        creation,
+        setCreation,
+        book,
+        setBook,
+        edit,
+        setEdit,
+        converted,
+        setConverted,
+      }}
     >
       <div
         className={"shell" + (collapsed ? " slim" : "")}
@@ -264,22 +286,24 @@ export function Shell({ children }: { children: ReactNode }) {
                   : "This browser saves your theme, reading preferences and book positions."}
               </p>
               <p>
-                Books and anonymous event counts stay in this tab until you
-                reload or clear them. Nothing is sent to analytics services.
+                Books, writing drafts and anonymous event counts stay in this
+                tab until you reload or clear them. Nothing is sent to analytics
+                services.
               </p>
               <button
                 className="primary"
                 onClick={() => {
                   if (
-                    book &&
+                    (book || creation) &&
                     !confirm(
-                      dirty
-                        ? "Discard unsaved edits and clear your book and preferences?"
+                      unsaved
+                        ? "Discard unsaved edits and writing drafts, and clear your book and preferences?"
                         : "Clear your book selection and preferences?",
                     )
                   )
                     return;
                   setConverted(undefined);
+                  storeCreation(undefined);
                   select(null);
                   setEdit(undefined);
                   clearEvents();

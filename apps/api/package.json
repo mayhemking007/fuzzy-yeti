@@ -9,12 +9,17 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@mozilla/readability": "^0.6.0",
     "express": "^5.1.0",
+    "image-size": "^2.4.0",
+    "ipaddr.js": "^2.5.0",
+    "jsdom": "^26.1.0",
     "pino": "^10",
     "zod": "^4"
   },
   "devDependencies": {
-    "@types/node": "^22",
-    "@types/express": "^5"
+    "@types/express": "^5",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^22"
   }
 }

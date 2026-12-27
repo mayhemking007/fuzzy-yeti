@@ -39,6 +39,7 @@ const icons = {
   Desktop: Monitor,
 };
 type Props = {
+  creator?: string;
   converted: boolean;
   edited: boolean;
   book: Book;
@@ -54,6 +55,7 @@ type Props = {
   reset: () => void;
 };
 export function DevicePreview({
+  creator,
   converted,
   edited,
   book,
@@ -196,22 +198,32 @@ export function DevicePreview({
           href={
             converted
               ? "/epub-to-kepub/"
-              : edited
-                ? "/edit-epub-metadata/"
-                : "/"
+              : creator
+                ? "/" + creator + "/"
+                : edited
+                  ? "/edit-epub-metadata/"
+                  : "/"
           }
           prefetch={false}
           aria-label={
             converted
               ? "Back to converter"
-              : edited
-                ? "Return to edits"
-                : "Back to workshop"
+              : creator
+                ? "Return to writing"
+                : edited
+                  ? "Return to edits"
+                  : "Back to workshop"
           }
         >
           <ArrowLeft />
           <span>
-            {converted ? "Converter" : edited ? "Editor" : "Workshop"}
+            {converted
+              ? "Converter"
+              : creator
+                ? "Write"
+                : edited
+                  ? "Editor"
+                  : "Workshop"}
           </span>
         </Link>
         <div>

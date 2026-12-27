@@ -39,7 +39,7 @@ Gate: representative books open and resume without upload; hostile fixtures cann
 - [x] Reuse reader, preserve state, label approximate rendering and independent settings.
 - [x] Reopen actual Phase 04 editor output in preview.
 - [x] Reopen the converted Phase 05 file in preview and reader.
-- [ ] Reopen created output when available in Phase 06.
+- [x] Reopen Phase 06 generated books in preview and the reader.
 
 Local evidence includes preview unit tests and all 42 browser checks across Chromium, Firefox and WebKit. Physical devices remain unverified.
 
@@ -64,11 +64,14 @@ Local evidence on `feature/epub-to-kepub` includes 35 Vitest checks and 24 scena
 Gate: representative output works on Kobo and failure recovery is clear.
 
 ## 06 — Creation and article conversion (R-06, R-07)
-- [ ] Shared Tiptap editor, semantic rich clipboard paste, chapters, TOC, covers and EPUB generator.
-- [ ] Test clipboard HTML/images across browsers; embed images or explain missing assets and offer replacement.
-- [ ] Safe public URL retrieval, Readability/JSDOM extraction, structured error mapping and SSRF regression tests.
-- [ ] Side-by-side URL/paste workflow, retain URL on failure, preserve existing edits, source attribution and local export.
-- [ ] Verify EPUB/KEPUB output, preview and analytics for import/fallback/export.
+- [x] Shared Tiptap editor, semantic rich clipboard paste, chapters, TOC, covers and EPUB generator.
+- [x] Test clipboard HTML/images across browsers; embed images or explain missing assets and offer replacement.
+- [x] Safe public URL retrieval, Readability/JSDOM extraction, structured error mapping and SSRF regression tests.
+- [x] Side-by-side URL/paste workflow, retain URL on failure, preserve existing edits, source attribution and local export.
+- [x] Verify EPUB/KEPUB output, preview and analytics for import/fallback/export.
+
+Local evidence on `feature/book-creation` includes 63 Vitest checks and 31 Playwright scenarios each on Chromium, Firefox and WebKit. EPUBCheck 5.2.1 reported no warnings or errors on ten Chromium downloads, including five from the new creation paths. Verified live extraction of IANA’s public Example Domains page through the local API and opened the generated draft in preview. Browser tests cover offline rich paste, failed import followed by paste, replacement confirmation, consent before image retrieval, local image bytes, undo/redo, unsaved draft protection and invalidation of stale output. Session counters use the existing local allowlist. WebKit returned plain text during the native keyboard test. See ARCHITECTURE.md for clipboard and processing limits. Hosted CI, Word and Google Docs interoperability and physical devices remain unverified.
+
 Gate: manual paste works independently and after failed extraction; both paths produce valid offline-readable books.
 
 ## 07 — Launch preparation (R-09–R-11)

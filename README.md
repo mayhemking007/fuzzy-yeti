@@ -1,12 +1,22 @@
 # Fuzzy Yeti
 
-Phase 05 adds browser-based EPUB to KEPUB conversion for original and edited books. Physical Kobo verification remains open.
+Phase 06 adds a shared writing desk for local book creation, formatted paste and optional public article import. Physical Kobo verification remains open.
 
 ## Try the workshop
 
 Drop an EPUB or KEPUB on the homepage and choose **Read now**. Alternatively, open either reader and choose **Read sample** for _The Quiet Peak_ (original CC0 short story). Use Contents for chapters, Aa for typography, appearances and reading mode, and the arrow keys or buttons to turn pages. Escape leaves distraction-free mode.
 
 Reopen the same file to resume. The app keeps the original file in tab memory. It saves your theme, reading settings and positions keyed by a local file fingerprint in browser storage when available. Nothing syncs across devices. Workshop settings clears this data, the active selection and session event counts. Feedback can be copied locally. No analytics or feedback service receives data.
+
+## Create a book
+
+Open [Text to EPUB](http://127.0.0.1:3000/text-to-epub/). Give the book a title, name your chapters and write or paste in the editor. Use the toolbar for headings, links, lists, quotations, code, tables and images. Add captions and alternative text below the page. Upload a cover or generate one from the current title and author. Regenerate it if those details change.
+
+[Article to EPUB](http://127.0.0.1:3000/article-to-epub/) opens the same draft. Paste immediately, even without the API running. Alternatively, enter a public URL and choose **Import article**. Only import material you have the right to use. The API receives the URL and retrieves the page. It cannot sign in or execute page scripts. Failed imports keep the URL and existing work. Correct or clear an invalid source before export. A supplied source link is included in the book and its metadata.
+
+Remote images remain pending until you confirm retrieval of their URLs. Replace missing images with a local JPEG or PNG, or explicitly omit them. Neither writing nor clipboard content is submitted for extraction. The editor keeps readable structure when the clipboard supplies HTML. Plain text, limited footnote fidelity and unavailable images are possible when copying from other applications.
+
+**Preview** opens the generated EPUB. **Export EPUB** prepares a local download. **Convert to KEPUB** opens the same revision in the converter. Changing the draft invalidates older generated copies in the workspace. Export before reloading, clearing local data or closing the tab. The creator holds one in-memory draft across both routes.
 
 ## Preview a book
 
@@ -52,6 +62,8 @@ pnpm dev
 
 Open [the page](http://127.0.0.1:3000) and [API health](http://127.0.0.1:4000/health). Expect “Reading workshop” and a successful response with status `ok`. Both servers bind to loopback. Stop them with Ctrl+C. Node may report an experimental TypeScript stripping warning in development.
 
+For article import, run both local servers with `pnpm dev`. The browser defaults to the loopback API on port 4000. For other local origins, set `NEXT_PUBLIC_API_ORIGIN` in the web development environment and `WEB_ORIGIN` on the API to the exact frontend origin without a trailing slash. Restart after changing configuration. Static builds read the public API origin at build time.
+
 No secrets or hosted services are required. To override the API port, copy `.env.example` to `.env` at the repository root before starting development. Use a free port from 1 to 65535. Keep production data and credentials out of development, CI and frontend code.
 
 ## Verification
@@ -60,7 +72,7 @@ The synthetic books in `apps/web/tests/fixtures` cover EPUB 2 NCX, EPUB 3 nested
 
 To repeat cross-browser checks, install Firefox and WebKit using `pnpm exec playwright install firefox webkit` in addition to Chromium, then run `pnpm exec playwright test apps/web/tests/browser --browser=all` after building.
 
-The editor and conversion tests generate synthetic EPUB 2, EPUB 3 and Kobo-style books. Set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR path with Java 21 on PATH to validate the Chromium downloads locally. The single CI workflow sets this up automatically. Without the variable, local tests still verify the contents and reopen the downloads.
+The creation, editor and conversion tests generate synthetic EPUB 2, EPUB 3 and Kobo-style books. Set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR path with Java 21 on PATH to validate the Chromium downloads locally. The single CI workflow sets this up automatically. Without the variable, local tests still verify the contents and reopen the downloads.
 
 For Chromium checks, install the test browser once with `pnpm exec playwright install chromium --only-shell`. Run `pnpm build` followed by `pnpm test:e2e`. Playwright serves files from the static export through request interception. No development server is required.
 

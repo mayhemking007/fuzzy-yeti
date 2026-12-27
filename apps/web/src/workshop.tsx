@@ -11,7 +11,7 @@ import {
   BookOpen,
   MonitorSmartphone,
 } from "lucide-react";
-import { tools, type Tool } from "./catalogue";
+import { tools } from "./catalogue";
 import { inspect } from "./book";
 import { Workspace } from "./shell";
 import { record } from "./events";
@@ -21,6 +21,10 @@ const Reader = dynamic(() => import("./reader/Reader"), {
   loading: () => <p role="status">Loading reader…</p>,
 });
 
+const Creator = dynamic(() => import("./create/Creator"), {
+  ssr: false,
+  loading: () => <p role="status">Opening writing desk…</p>,
+});
 const Converter = dynamic(() => import("./convert/Converter"), {
   ssr: false,
   loading: () => <p role="status">Opening converter…</p>,
@@ -310,37 +314,19 @@ function Entry({
     </>
   );
 }
-function ToolPage({ tool }: { tool: Tool }) {
-  useEffect(() => {
-    record("tool_entry");
-  }, [tool.id]);
-  return (
-    <>
-      <Link prefetch={false} className="back" href="/tools">
-        ← All tools
-      </Link>
-      <h1>{tool.title}</h1>
-      <p className="intro">{tool.detail}</p>
-      <section className="notice">
-        <h2>Coming later</h2>
-        <p>
-          {tool.group === "Create"
-            ? "Creation is still in development. No text or URLs are collected here."
-            : "You can select a book now. This tool is still in development."}
-        </p>
-        <Link prefetch={false} className="primary" href="/">
-          {tool.group === "Create" ? "Back to workshop" : "Choose a book"}
-          <ArrowRight />
-        </Link>
-      </section>
-      <Selected />
-    </>
-  );
-}
 export function Workshop({ slug }: { slug: string }) {
   const { book, setBook } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
   const preview = slug === "ebook-preview";
+  if (tool?.group === "Create" || (tool?.group === "Edit" && book?.creator))
+    return (
+      <Creator
+        article={
+          (book?.creator && tool.group === "Edit" ? book.creator : slug) ===
+          "article-to-epub"
+        }
+      />
+    );
   if (tool?.group === "Convert")
     return book ? (
       <Converter selection={book} />
@@ -385,14 +371,13 @@ export function Workshop({ slug }: { slug: string }) {
         <Entry reading preview={preview} />
       </>
     );
-  if (tool) return <ToolPage tool={tool} />;
+
   if (slug === "tools")
     return (
       <>
         <h1>All tools</h1>
         <p className="intro">
-          Read, edit, preview and convert books locally. Creation is in
-          development.
+          Write, read, edit, preview and convert books in one workspace.
         </p>
         <Selected />
         <Catalogue all />

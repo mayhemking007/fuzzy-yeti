@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./create": "./src/create.ts",
     "./conversion": "./src/conversion.ts",
     "./edit": "./src/edit.ts"
   },

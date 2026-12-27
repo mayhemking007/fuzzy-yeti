@@ -1,6 +1,6 @@
 # Fuzzy Yeti — Architecture
 
-**Status:** Phase 05 browser conversion implemented. Physical Kobo verification remains pending. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
+**Status:** Phase 06 creation and article import implemented locally. Physical Kobo verification remains pending. Remaining product libraries and hosting are subject to feasibility testing. REQUIREMENTS.md governs scope.
 
 ## System boundaries
 Browser handles reading, editing, generation, preview and preferred KEPUB conversion. Static Next.js frontend served by CDN; Express API handles public article retrieval, feedback and optional aggregate stats. PostgreSQL stores limited server records. PostHog receives explicitly allowed analytics/error events. No accounts, book storage, queues or Redis in V1. Native conversion is a conditional alternative, never an automatic upload fallback.
@@ -36,7 +36,8 @@ Article API validates URL, safely retrieves permitted public page with bounded f
 |---|---|
 | GET /health | Process liveness |
 | GET /ready | Dependency readiness if needed |
-| POST /api/v1/articles/extract | URL to sanitized article data |
+| POST /api/v1/articles/extract | Public URL to sanitized article data |
+| POST /api/v1/articles/image | Confirmed URL to bounded JPEG or PNG bytes |
 | POST /api/v1/feedback | Validated feedback |
 | GET /api/v1/stats | Later aggregate metrics |
 
@@ -107,3 +108,17 @@ The reader validates the input archive first. The converter requires one unsigne
 Kepubify's automatic dummy page caused an empty-title EPUBCheck error. Disable it and verify first-page rendering on hardware. For EPUB 2 only, translate the generated UTF-8 declaration to http-equiv, remove the injected style class while retaining its CSS, and remove the EPUB 3 cover-image property while retaining the legacy cover metadata. Repack with the existing ZIP writer. These adjustments resolved seven EPUBCheck errors in the three-chapter NCX fixture. Reopen the final output and compare title, author, language, cover, spine, navigation, normalized body text, manifest resources and non-XHTML bytes. Require Kobo reading spans. These checks cover the supported subset, not every possible extension.
 
 In local desktop Chromium, isolated worker runs on the sample, a nested navigation fixture and edited EPUB 2 and 3 fixtures took about 41–121 ms and reported 3.5 MiB WASM memory. A synthetic 31,374,381-byte EPUB with repeated image assets took about 209 ms and reported 7 MiB. Measurements exclude application validation, repacking, preview, browser memory and physical mobile testing. Both input and output must fit existing 32 MiB archive and reader limits. Repeat on target hardware before launch.
+
+### Phase 06 creation and import (R-06, R-07, R-08, R-09)
+
+The two creation routes share one tab-only manuscript in the existing shell. Tiptap StarterKit, TableKit and a local image node produce structured JSON. Clipboard HTML is parsed into inert template contents and rebuilt from supported semantic elements. Plain text is inserted as text nodes. Drop events in the writing surface are suppressed. Images pasted as bytes or added through the picker are validated locally. Supported embedded data is retained. Remote URLs remain placeholders until explicitly selected and confirmed. The preview and reader use the actual generated EPUB. Changing the manuscript invalidates the active generated book and its conversion.
+
+The generator in epub-core writes escaped semantic XHTML, EPUB 3 package metadata, ordered spine, navigation, CSS and local image resources through the existing zip.js writer. It appends a supplied source URL to the final chapter and includes dc:source. Canvas covers capture the current title and author. Unsupported image references block export until replaced or omitted. Superscript and subscript text survive supported paste. Footnote backlinks and source-specific typography may be lost.
+
+Provisional ceilings include 500 chapters, 60,000 document nodes, nesting depth 40, 3 million text characters, 30 images and 20 MiB of image data including the cover. Existing XML and archive limits also apply. Undo history retains up to 40 grouped changes with a separate approximate 40 MiB image budget. No draft content is persisted or sent with counters.
+
+Both API actions accept only a JSON object with a URL. The client omits credentials and referrers. The server allows only public HTTP(S) destinations on standard ports. It checks every resolved address with ipaddr.js, rejects mixed public/private answers and pins an approved address to a fresh Node HTTP(S) request via its lookup callback. This preserves hostname and TLS checks. It revalidates each redirect, rejects HTTPS downgrades and forwards no user cookies or authorization. This approach follows the [OWASP SSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+Limits are three redirects, 5 MiB per identity-encoded response, a 15-second server deadline, four concurrent requests, and per-peer minute limits of 10 articles and 30 images. The in-memory client map is bounded to 1,000 entries. Production proxy topology and egress controls need verification before launch. No database or queue is involved. JSDOM and Mozilla Readability run in a short-lived worker with heap limits, no script execution and no subresource loading. The API rebuilds allowlisted article markup, resolves links, and returns source and publication metadata where available. Image retrieval checks response type, signature, dimensions and an 8-megapixel ceiling before browser validation. The server retains no article bodies. Request logs and session counters exclude content and URLs.
+
+Keyboard copy/paste testing in desktop Playwright preserved rich formatting in Chromium and Firefox. Windows WebKit supplied plain text and empty HTML for the test selection. Separate rich HTML, image bytes, missing-image and consent fixtures cover all three engines. Google Docs, native Word, physical mobile and Kobo checks remain unverified.

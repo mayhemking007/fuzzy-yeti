@@ -1,4 +1,8 @@
-export type Selection = { file: File; format: "EPUB" | "KEPUB" };
+export type Selection = {
+  creator?: string;
+  file: File;
+  format: "EPUB" | "KEPUB";
+};
 // Preliminary signature check only. Never inflate entries or interpret book markup here.
 export async function inspect(file: File): Promise<Selection> {
   const name = file.name.toLowerCase();
