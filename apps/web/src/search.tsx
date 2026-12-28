@@ -1,3 +1,4 @@
+import { Dialog } from "./dialog";
 import { useState, useRef, useEffect, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
@@ -32,7 +33,7 @@ export function ToolSearch({
         ?.scrollIntoView({ block: "nearest" });
   }, [index, dialog]);
   return (
-    <dialog
+    <Dialog
       ref={dialog}
       className="modal palette"
       aria-label="Search tools"
@@ -125,6 +126,6 @@ export function ToolSearch({
           </div>
         ))}
       </div>
-    </dialog>
+    </Dialog>
   );
 }

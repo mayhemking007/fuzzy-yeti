@@ -52,10 +52,7 @@ export const routes = [...Object.keys(pages), ...tools.map((t) => t.id)];
 export function describe(slug: string) {
   const tool = tools.find((t) => t.id === slug);
   const [title, description] = tool
-    ? [
-        tool.title,
-        tool.detail + " Work with ebooks in Fuzzy Yeti’s browser workshop.",
-      ]
+    ? [tool.title, tool.seoDescription]
     : (pages[slug as keyof typeof pages] ?? [
         "Page missing",
         "Return to the workshop.",
@@ -78,64 +75,56 @@ export function describe(slug: string) {
       : { robots: { index: false, follow: false } }),
   };
 }
-const guide: Record<Tool["id"], [string, string, string, Tool["id"]]> = {
+const guide: Record<Tool["id"], [string, string, string]> = {
   "epub-reader": [
     "Choose a reflowable book, then adjust the type size and spacing. Use the contents to jump between chapters.",
     "Can I resume later?",
     "Reopen the same file in this browser. Saved progress depends on local storage.",
-    "ebook-preview",
   ],
   "kepub-reader": [
     "Open a .kepub or .kepub.epub copy. Use the chapter controls to move through the book.",
     "Will this match my Kobo?",
     "The browser lays out text independently. Check pagination on your own device.",
-    "epub-reader",
   ],
   "ebook-preview": [
     "Choose a screen size, switch orientation and compare the cover in grayscale.",
     "Is this a device emulator?",
     "Screen sizes are approximate. Device fonts, margins and firmware can change the result.",
-    "change-epub-cover",
   ],
   "edit-epub-metadata": [
     "Check the title and author, correct the language and save a new copy.",
     "Does this edit the title page?",
     "Metadata changes the library record. The printed text inside chapters stays as written.",
-    "manage-epub-chapters",
   ],
   "change-epub-cover": [
     "Choose an image, review the cover and save a copy. Check it at thumbnail size before transferring.",
     "Why use grayscale?",
     "On monochrome screens a title can blend into its background. Check contrast in preview.",
-    "ebook-preview",
   ],
   "manage-epub-chapters": [
     "Check the reading order before moving or removing a chapter. Reopen the copy and follow its contents links.",
     "Why is an edit blocked?",
     "Complex navigation or shared resources can make removal unsafe. Keep the original and review the warning.",
-    "epub-reader",
   ],
   "article-to-epub": [
     "Paste formatted text locally or request a public URL. Only an explicit import sends the address to our API. Review headings and images before export.",
     "What if import fails?",
     "Paste text you have permission to use. Protected pages and script-dependent sites may be unavailable.",
-    "text-to-epub",
   ],
   "text-to-epub": [
     "Write or paste text, mark headings, choose a title and download the generated file before closing the tab.",
     "How large can a draft be?",
     "Allow up to 30 images and 20 MiB of image data including the cover. Split complex manuscripts into smaller books.",
-    "epub-reader",
   ],
   "epub-to-kepub": [
     "Choose an EPUB, review the conversion result and download the Kobo copy. Keep the original until you have checked the result.",
     "Can I convert a protected book?",
     "Only DRM-free input is supported. Verify the result on your Kobo before relying on it.",
-    "kepub-reader",
   ],
 };
 export function Guide({ id }: { id: Tool["id"] }) {
-  const [steps, question, answer, next] = guide[id];
+  const [steps, question, answer] = guide[id];
+  const next = tools.find((t) => t.id === id)!.related;
   return (
     <details className="guide">
       <summary>How to use {tools.find((t) => t.id === id)?.title}</summary>

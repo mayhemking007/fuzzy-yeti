@@ -193,7 +193,11 @@ function Desk({
     <section className="editor">
       <header>
         <div>
-          <span className="eyebrow">Book editor</span>
+          <span className="eyebrow">
+            {selection.source === "sample"
+              ? "Sample book editor"
+              : "Book editor"}
+          </span>
           <h1>{d.title.trim() || "Untitled book"}</h1>
           <p>
             {dirty
@@ -201,7 +205,8 @@ function Desk({
               : d === s.initial
                 ? "Original book"
                 : "Export prepared"}{" "}
-            · This tab only
+            · This tab only. Download your changes before refreshing or closing
+            this tab.
           </p>
         </div>
         <div className="actions">

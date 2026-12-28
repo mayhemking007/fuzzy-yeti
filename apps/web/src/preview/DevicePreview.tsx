@@ -1,3 +1,4 @@
+import { Dialog } from "../dialog";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -331,7 +332,7 @@ export function DevicePreview({
         <Info />
         Approximate preview. Actual device rendering may vary.
       </div>
-      <dialog
+      <Dialog
         className="modal preview-panel"
         ref={popup}
         aria-label={panel + " controls"}
@@ -347,7 +348,7 @@ export function DevicePreview({
         <button className="primary" onClick={() => popup.current?.close()}>
           Done
         </button>
-      </dialog>
+      </Dialog>
       {contents}
     </div>
   );

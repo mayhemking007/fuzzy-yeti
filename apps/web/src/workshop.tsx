@@ -6,7 +6,7 @@ import { FolderOpen, LockKeyhole, BookOpen, RefreshCw, X } from "lucide-react";
 import { Catalogue } from "./cards";
 import { ask } from "./dialog";
 import { size, useUrl, summary } from "./summary";
-import { tools } from "./catalogue";
+import { tools, type Tool } from "./catalogue";
 import { inspect } from "./book";
 import { Workspace } from "./shell";
 import { record } from "./events";
@@ -56,7 +56,8 @@ function Selected({
       )}
       <div className="min-w-0">
         <div className="eyebrow">
-          {book.format} selected · {size(book.file.size)}
+          {book.format} {book.creator ? "generated" : "selected"} ·{" "}
+          {size(book.file.size)}
           {dirty ? " · Unsaved edits" : ""}
         </div>
         <h2>{(d ? d.title : book.summary?.title) || "Untitled book"}</h2>
@@ -116,18 +117,9 @@ function Selected({
     </section>
   );
 }
-function Entry({
-  converting = false,
-  editing = false,
-  reading = false,
-  preview = false,
-}: {
-  converting?: boolean;
-  editing?: boolean;
-  reading?: boolean;
-  preview?: boolean;
-}) {
-  const { book, setBook, edit, creation } = useContext(Workspace);
+function Entry({ tool }: { tool?: Tool }) {
+  const { book, setBook, edit, creation, resumeSample, discardSample } =
+    useContext(Workspace);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [drag, hover] = useState(false);
@@ -165,6 +157,11 @@ function Entry({
   }, []);
   async function choose(files?: FileList) {
     if (pending.current) return;
+    if (!files && resumeSample) {
+      resumeSample();
+      if (!tool) router.push("/edit-epub-metadata/");
+      return;
+    }
     if (files && files.length !== 1) {
       fail("Choose one book at a time.");
       return;
@@ -192,8 +189,8 @@ function Entry({
       next.summary = await summary(file, controller.signal);
       if (controller.signal.aborted)
         throw Error("Opening took too long. Try a smaller book.");
-      setBook(next, true);
-      if (!files && !reading) router.push("/epub-reader/");
+      setBook({ ...next, source: files ? "upload" : "sample" }, true);
+      if (!files && !tool) router.push("/epub-reader/");
       record(
         files ? "local_selection_succeeded" : "sample_selected",
         next.format,
@@ -239,7 +236,14 @@ function Entry({
         }}
       />
       {book ? (
-        <Selected replace={replace} busy={busy} />
+        <>
+          <Selected replace={replace} busy={busy} />
+          {!resumeSample && (
+            <button disabled={!ready || busy} onClick={() => void choose()}>
+              <BookOpen /> Open Sample
+            </button>
+          )}
+        </>
       ) : (
         <div className="desk">
           <div>
@@ -296,23 +300,42 @@ function Entry({
             </div>
             <h3>The Quiet Peak</h3>
             <p>Fuzzy Yeti · Short story</p>
-            <button
-              className="secondary"
-              disabled={!ready || busy}
-              onClick={() => void choose()}
-            >
-              <BookOpen />
-              {converting
-                ? "Convert sample"
-                : editing
-                  ? "Edit sample"
-                  : preview
-                    ? "Preview sample"
-                    : reading
-                      ? "Read sample"
-                      : "Open Sample"}
-            </button>
+            {!resumeSample && (
+              <button
+                className="secondary"
+                disabled={!ready || busy}
+                onClick={() => void choose()}
+              >
+                <BookOpen />
+                {tool?.sampleAction ?? "Open Sample"}
+              </button>
+            )}
           </section>
+        </div>
+      )}
+      {resumeSample && (
+        <div className="book-actions">
+          <span>Sample book · Unsaved edits</span>
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => void choose()}
+          >
+            Resume sample
+          </button>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              if (
+                await ask(
+                  "Discard unsaved sample edits? Export a copy first to keep them.",
+                )
+              )
+                discardSample();
+            }}
+          >
+            Discard sample edits
+          </button>
         </div>
       )}
     </>
@@ -341,7 +364,7 @@ export function Workshop({ slug }: { slug: string }) {
   }
   if (tool?.group === "Convert")
     return book ? (
-      <Converter selection={book} />
+      <Converter key={book.source} selection={book} />
     ) : (
       <>
         <h1>{tool.title}</h1>
@@ -349,25 +372,25 @@ export function Workshop({ slug }: { slug: string }) {
           Prepare a copy for Kobo. Conversion runs in this browser and your
           original stays on this device.
         </p>
-        <Entry reading converting />
+        <Entry tool={tool} />
       </>
     );
   if (tool?.group === "Edit")
     return book ? (
-      <Editor slug={slug} selection={book} />
+      <Editor key={book.source} slug={slug} selection={book} />
     ) : (
       <>
         <h1>{tool.title}</h1>
         <p className="intro">
           {tool.detail} Edit a local copy. Your original stays unchanged.
         </p>
-        <Entry reading editing />
+        <Entry tool={tool} />
       </>
     );
   if (tool && (preview || tool.id.endsWith("-reader")))
     return book ? (
       <Reader
-        key={slug}
+        key={slug + book.source}
         preview={preview}
         file={book.file}
         clear={() => setBook(null)}
@@ -380,7 +403,7 @@ export function Workshop({ slug }: { slug: string }) {
             ? "Compare approximate device layouts and covers locally. Actual device rendering may vary."
             : "Read DRM-free, reflowable EPUB and KEPUB books locally. Up to 32 MiB per file."}
         </p>
-        <Entry reading preview={preview} />
+        <Entry tool={tool} />
       </>
     );
 
