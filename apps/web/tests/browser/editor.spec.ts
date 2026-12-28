@@ -47,7 +47,7 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
       await e.getByLabel("Author").fill("M. Tree");
       await e.getByLabel("Language code").fill("fr-CA");
       await e.getByLabel("Description").fill("A <story>");
-      await e.getByText("Change cover").click();
+      await e.getByText("Change Book Cover").click();
       const original = await openBook(
         new File([new Uint8Array(source.buffer)], source.name),
         signal,
@@ -58,11 +58,14 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
         buffer: Buffer.from(original.files.get("O/a.jpg")!),
       });
       await expect(e.getByText("Checking image…")).toHaveCount(0);
-      await e.getByText("Manage chapters").click();
+      await e.getByText("Manage Book Chapters").click();
       await e.getByLabel("Chapter 1", { exact: true }).fill("Pines");
       await e.getByLabel("Move chapter 3 up").click();
-      page.once("dialog", (d) => d.accept());
       await e.getByLabel("Remove chapter 3").click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Continue" })
+        .click();
       const { out, name, book, bytes } = await download(page);
       expect(name).toBe(
         "Leaves & Light - Edited" + (kobo ? ".kepub.epub" : ".epub"),
@@ -86,7 +89,7 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
           stdio: "inherit",
         });
       }
-      await e.getByText("Device preview").click();
+      await e.getByText("Device Preview").click();
       await expect(
         page.frameLocator("iframe").getByText("Pines"),
       ).toBeVisible();
@@ -114,19 +117,25 @@ test("mobile undo, reset, cover removal and last chapter", async ({ page }) => {
   await e.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(title).toHaveValue("The Quiet Peak");
   await title.fill("Unsaved");
-  page.once("dialog", (d) => d.accept());
   await e.getByText("Reset").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue" })
+    .click();
   await expect(title).toHaveValue("The Quiet Peak");
-  await e.getByText("Change cover").click();
+  await e.getByText("Change Book Cover").click();
   await e.getByLabel("Cover file").setInputFiles({
     name: "bad.png",
     mimeType: "image/png",
     buffer: Buffer.from("fake"),
   });
   await expect(e.getByRole("alert")).toContainText("JPEG");
-  page.once("dialog", (d) => d.accept());
   await e.getByText("Remove cover").click();
-  await e.getByText("Manage chapters").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue" })
+    .click();
+  await e.getByText("Manage Book Chapters").click();
   await expect(e.getByLabel("Remove chapter 1")).toBeDisabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320,
@@ -140,8 +149,11 @@ test("refuses unsafe deletion and ambiguous reordering", async ({ page }) => {
   await page.goto(origin + "/manage-epub-chapters/");
   await page.getByLabel("Book file").setInputFiles(await fixture(false, true));
   const e = editor(page);
-  page.once("dialog", (d) => d.accept());
   await e.getByLabel("Remove chapter 2").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue" })
+    .click();
   await e.getByText("Export copy").click();
   await expect(e.getByRole("alert")).toContainText("links to this chapter");
   await e.getByRole("button", { name: "Undo", exact: true }).click();
@@ -166,12 +178,12 @@ test("unsaved edits survive a cancelled replacement and local validation errors"
   await expect(page.locator(".identity h2")).toHaveText("New story");
   await page.getByLabel("Return to edits").click();
   await page.locator("aside").getByText("Home", { exact: true }).click();
-  const dialog = page.waitForEvent("dialog");
-  const click = page.getByText("Select sample").click();
-  const warning = await dialog;
-  const message = warning.message();
-  await warning.dismiss();
-  await click;
-  expect(message).toContain("unsaved");
+  await page.getByText("Replace Book").click();
+  await expect(page.getByRole("dialog")).toContainText("unsaved");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".selected")).toContainText("New story");
+  await page.getByText("Remove Book").click();
+  await expect(page.getByRole("dialog")).toContainText("unsaved");
+  await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator(".selected")).toContainText("New story");
 });

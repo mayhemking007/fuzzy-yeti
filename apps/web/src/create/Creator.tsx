@@ -1,3 +1,4 @@
+import { ask } from "../dialog";
 import { useEffect, useRef, useState, useContext } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -150,9 +151,9 @@ export default function Creator({ article }: { article: boolean }) {
             d.title ||
             d.author ||
             c.title !== "Chapter " + (active + 1)) &&
-          !confirm(
+          !(await ask(
             "Replace the current chapter, its title, book title and author with this article?",
-          )
+          ))
         )
           return;
         if (
@@ -225,9 +226,9 @@ export default function Creator({ article }: { article: boolean }) {
         if (
           book &&
           !book.creator &&
-          !confirm(
+          !(await ask(
             "Switch the active book to this draft? The original file stays on your device.",
-          )
+          ))
         )
           return;
         if (!book?.creator) setBook({ file, format: "EPUB", creator: route });
@@ -272,8 +273,8 @@ export default function Creator({ article }: { article: boolean }) {
             <Redo2 />
           </button>
           <button
-            onClick={() => {
-              if (confirm("Discard this draft and start again?")) {
+            onClick={async () => {
+              if (await ask("Discard this draft and start again?")) {
                 setCreation(blank());
                 last.current.key = "";
                 fail("");
@@ -379,8 +380,8 @@ export default function Creator({ article }: { article: boolean }) {
                 <button
                   aria-label="Remove chapter"
                   disabled={d.chapters.length === 1}
-                  onClick={() => {
-                    if (confirm("Remove this chapter?"))
+                  onClick={async () => {
+                    if (await ask("Remove this chapter?"))
                       change(
                         { chapters: d.chapters.filter((ch) => ch !== c) },
                         "",

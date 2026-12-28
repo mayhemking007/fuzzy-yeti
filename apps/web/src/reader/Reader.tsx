@@ -442,8 +442,8 @@ function ReadingDesk({
             className="to-preview"
             prefetch={false}
             href={converted ? "/ebook-preview/?converted=1" : "/ebook-preview/"}
-            aria-label="Device preview"
-            title="Device preview"
+            aria-label="Device Preview"
+            title="Device Preview"
           >
             <MonitorSmartphone />
           </Link>

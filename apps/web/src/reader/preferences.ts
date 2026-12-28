@@ -48,7 +48,12 @@ export function save(key: string, value: object) {
     return false;
   }
 }
-export function clearReader() {
+export function clearReader(scope: "all" | "progress" | "preferences" = "all") {
   for (const key of Object.keys(localStorage))
-    if (key.startsWith(prefix)) localStorage.removeItem(key);
+    if (
+      key.startsWith(prefix) &&
+      (scope === "all" ||
+        (scope === "preferences") === (key === prefix + "settings"))
+    )
+      localStorage.removeItem(key);
 }

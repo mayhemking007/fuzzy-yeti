@@ -1,13 +1,11 @@
 "use client";
-import { Feedback } from "./feedback";
-import { CircleHelp, Heart } from "lucide-react";
-import { TelemetrySettings, monitor } from "./monitor";
 import {
   createContext,
-  useCallback,
+  useContext,
   useState,
-  useRef,
   useEffect,
+  useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -24,15 +22,31 @@ import {
   Sun,
   Moon,
   BookOpen,
+  Heart,
+  CircleHelp,
+  ChevronDown,
+  Search,
   type LucideIcon,
 } from "lucide-react";
-import { tools } from "./catalogue";
+import { tools, groups } from "./catalogue";
+import { monitor } from "./monitor";
 import type { Creation } from "./create/draft";
 import type { Session } from "./editor/session";
 import type { Selection } from "./book";
 import { clearEvents, record } from "./events";
-import { clearReader } from "./reader/preferences";
 
+import { ToolSearch } from "./search";
+import { ConfirmDialog, ask } from "./dialog";
+import { Footer, labels } from "./navigation";
+export type Theme = "light" | "dark" | "system";
+const Appearance = createContext<{
+  theme: Theme;
+  change: (value: Theme) => void;
+  reset: (all: boolean) => void;
+  memory: boolean;
+}>({ theme: "light", change: () => {}, reset: () => {}, memory: false });
+export const History = createContext({ clear: () => {}, count: 0 });
+export const useAppearance = () => useContext(Appearance);
 export const Workspace = createContext<{
   creation?: Creation;
   setCreation: (next?: Creation) => void;
@@ -41,7 +55,7 @@ export const Workspace = createContext<{
   edit?: Session;
   setEdit: (s?: Session) => void;
   book: Selection | null;
-  setBook: (value: Selection | null) => void;
+  setBook: (value: Selection | null, confirmed?: boolean) => void;
 }>({
   setCreation: () => {},
   setConverted: () => {},
@@ -74,11 +88,17 @@ export function Shell({ children }: { children: ReactNode }) {
     [current],
   );
   const dirty = edit?.current !== edit?.saved;
-  const unsaved = dirty || creation?.draft !== creation?.saved;
-  function setBook(next: Selection | null) {
+  const draftDirty = creation?.draft !== creation?.saved;
+  const unsaved = dirty || draftDirty;
+  async function setBook(next: Selection | null, confirmed = false) {
     if (
-      dirty &&
-      !confirm("Discard unsaved book edits? Export a copy first to keep them.")
+      (dirty || (book?.creator && draftDirty)) &&
+      !confirmed &&
+      !(await ask(
+        dirty
+          ? "Discard unsaved book edits? Export a copy first to keep them."
+          : "Remove this generated book? Your unsaved writing draft will remain in this tab.",
+      ))
     )
       return;
     setEdit(undefined);
@@ -94,75 +114,161 @@ export function Shell({ children }: { children: ReactNode }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [unsaved]);
-  const [dark, setDark] = useState(false),
+
+  const [theme, setTheme] = useState<Theme>("light"),
+    [system, setSystem] = useState(false),
     [collapsed, collapse] = useState(false),
-    [memoryOnly, memory] = useState(false);
-  const [resetCount, resetMetrics] = useState(0);
-  const [panel, show] = useState("Settings");
-  const trigger = useRef<HTMLButtonElement | null>(null);
+    [folded, fold] = useState<string[]>([]),
+    [memory, warn] = useState(false),
+    [history, remember] = useState<string[]>([]);
+  const dark = theme === "dark" || (theme === "system" && system);
+  const path = usePathname().replace(/\/$/, "").slice(1);
   const drawer = useRef<HTMLDialogElement>(null),
-    modal = useRef<HTMLDialogElement>(null);
-  const path = usePathname().replace(/\/$/, "");
+    palette = useRef<HTMLDialogElement>(null);
+  const active = tools.find((t) => t.id === path);
+  const [shortcut, setShortcut] = useState("Ctrl K");
   useEffect(() => {
-    try {
-      setDark(localStorage.getItem("fy-theme") === "dark");
-    } catch {
-      memory(true);
-    }
-    const wide = matchMedia("(min-width: 961px)");
-    const close = () => drawer.current?.close();
-    wide.addEventListener("change", close);
-    return () => wide.removeEventListener("change", close);
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ K");
   }, []);
+  const [hint, setHint] = useState<{ text: string; top: number }>();
+  function store(key: string, value?: string) {
+    try {
+      if (value === undefined) localStorage.removeItem("fy-" + key);
+      else localStorage.setItem("fy-" + key, value);
+    } catch {
+      warn(true);
+    }
+  }
+  function change(value: Theme) {
+    const preferred = matchMedia("(prefers-color-scheme: dark)").matches;
+    setSystem(preferred);
+    setTheme(value);
+    store("theme", value);
+    document.documentElement.dataset.theme =
+      value === "system" ? (preferred ? "dark" : "light") : value;
+  }
+  function updateHistory(list: string[]) {
+    remember(list);
+    store("search", list.length ? JSON.stringify(list) : undefined);
+  }
+  function reset(all: boolean) {
+    change("light");
+    collapse(false);
+    fold([]);
+    for (const k of ["theme", "rail", "groups"]) store(k);
+    if (all) {
+      store("metrics");
+      updateHistory([]);
+      clearEvents();
+      setConverted(undefined);
+      storeCreation(undefined);
+      select(null);
+      setEdit(undefined);
+    }
+  }
   useEffect(monitor, []);
   useEffect(() => {
-    if (tools.some((t) => "/" + t.id === path)) record("tool_entry");
-  }, [path]);
-  function change(value: boolean, reset = false) {
-    setDark(value);
-    try {
-      if (reset) localStorage.removeItem("fy-theme");
-      else localStorage.setItem("fy-theme", value ? "dark" : "light");
-      memory(false);
-    } catch {
-      memory(true);
+    const media = matchMedia("(prefers-color-scheme: dark)"),
+      wide = matchMedia("(min-width:961px)");
+    function sync() {
+      setSystem(media.matches);
+      if (localStorageSafe() === "system")
+        document.documentElement.dataset.theme = media.matches
+          ? "dark"
+          : "light";
     }
-  }
-  function open(name: string) {
+    function localStorageSafe() {
+      try {
+        return localStorage.getItem("fy-theme");
+      } catch {
+        return null;
+      }
+    }
+    function close() {
+      if (wide.matches) drawer.current?.close();
+      setHint(undefined);
+    }
+    function handle(e: KeyboardEvent) {
+      if (e.key === "Escape") setHint(undefined);
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        !e.altKey &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        palette.current?.showModal();
+      }
+    }
+    sync();
+    try {
+      const t = localStorageSafe();
+      if (t === "dark" || t === "system") setTheme(t);
+      collapse(localStorage.getItem("fy-rail") === "1");
+      function read(key: string) {
+        const list: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+        return Array.isArray(list)
+          ? list.filter(
+              (v): v is string => typeof v === "string" && v.length <= 100,
+            )
+          : [];
+      }
+      fold(read("fy-groups"));
+      remember(read("fy-search").slice(0, 10));
+    } catch {
+      warn(true);
+    }
+    media.addEventListener("change", sync);
+    wide.addEventListener("change", close);
+    window.addEventListener("keydown", handle);
+    return () => {
+      media.removeEventListener("change", sync);
+      wide.removeEventListener("change", close);
+      window.removeEventListener("keydown", handle);
+    };
+  }, []);
+  useEffect(() => {
     drawer.current?.close();
-    show(name);
-
-    if (name === "Feedback") record("feedback_opened");
-    modal.current?.showModal();
-  }
-  function item(title: string, Icon: LucideIcon, id: string) {
-    return (
-      <Link
-        prefetch={false}
-        key={id}
-        href={"/" + id}
-        aria-current={path === (id ? "/" + id : "") ? "page" : undefined}
-        title={title}
-        aria-label={title}
-        onClick={() => drawer.current?.close()}
-      >
-        <Icon />
-        <span>{title}</span>
-      </Link>
-    );
-  }
+    setHint(undefined);
+    if (active) record("tool_entry");
+    if (path === "feedback") record("feedback_opened");
+    window.scrollTo(0, 0);
+  }, [path, active]);
   function navigation(mobile = false) {
+    const rail = collapsed && !mobile;
+    function item(title: string, Icon: LucideIcon, id: string) {
+      function hint(el: HTMLElement) {
+        if (rail) setHint({ text: title, top: el.getBoundingClientRect().top });
+      }
+      return (
+        <Link
+          prefetch={false}
+          key={id}
+          href={"/" + id}
+          aria-current={path === id ? "page" : undefined}
+          aria-label={title}
+          onFocus={(e) => hint(e.currentTarget)}
+          onMouseEnter={(e) => hint(e.currentTarget)}
+          onMouseLeave={() => setHint(undefined)}
+          onBlur={() => setHint(undefined)}
+          onClick={() => drawer.current?.close()}
+        >
+          <Icon />
+          <span>{title}</span>
+        </Link>
+      );
+    }
     return (
       <>
         <div className="brand">
           <Link
-            prefetch={false}
             href="/"
-            onClick={() => drawer.current?.close()}
+            prefetch={false}
             aria-label="Fuzzy Yeti home"
+            onClick={() => drawer.current?.close()}
           >
             <BookOpen />
-            <span>Fuzzy Yeti</span>
+            Fuzzy Yeti
           </Link>
           {mobile ? (
             <button
@@ -173,55 +279,54 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
           ) : (
             <button
-              title={collapsed ? "Expand navigation" : "Collapse navigation"}
-              aria-label={
-                collapsed ? "Expand navigation" : "Collapse navigation"
-              }
-              onClick={() => collapse(!collapsed)}
+              aria-label={rail ? "Expand navigation" : "Collapse navigation"}
+              onClick={() => {
+                collapse(!rail);
+                store("rail", rail ? "0" : "1");
+              }}
             >
-              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+              {rail ? <PanelLeftOpen /> : <PanelLeftClose />}
             </button>
           )}
         </div>
-        <nav aria-label="Workshop">
+        <nav aria-label="Workshop" onScroll={() => setHint(undefined)}>
           {item("Home", House, "")}
-          {item("All tools", LayoutGrid, "tools")}
-          {["Read", "Edit", "Create", "Convert"].map((group) => (
-            <div key={group}>
-              <h2>{group}</h2>
-              {tools
-                .filter((t) => t.group === group)
-                .map((t) => item(t.title, t.Icon, t.id))}
-            </div>
-          ))}
-          {item("Help", CircleHelp, "help")}
-          {item("Support", Heart, "support")}
+          {item("All Tools", LayoutGrid, "tools")}
+          {groups.map((group) => {
+            const expanded = rail || !folded.includes(group);
+            return (
+              <section key={group} aria-label={group}>
+                {!rail && (
+                  <button
+                    className="category"
+                    aria-expanded={expanded}
+                    data-active={active?.group === group}
+                    onClick={() => {
+                      const next = expanded
+                        ? [...folded, group]
+                        : folded.filter((g) => g !== group);
+                      fold(next);
+                      store("groups", JSON.stringify(next));
+                    }}
+                  >
+                    {group}
+                    <ChevronDown />
+                  </button>
+                )}
+                {expanded &&
+                  tools
+                    .filter((t) => t.group === group)
+                    .map((t) => item(t.title, t.Icon, t.id))}
+              </section>
+            );
+          })}
+          <section aria-label="General">
+            {item("Settings", Settings, "settings")}
+            {item("Help & FAQ", CircleHelp, "help")}
+            {item("Feedback", MessageSquare, "feedback")}
+            {item("Support Fuzzy Yeti", Heart, "support")}
+          </section>
         </nav>
-        <footer>
-          {(
-            [
-              ["Feedback", MessageSquare],
-              ["Settings", Settings],
-            ] as const
-          ).map(([label, Icon]) => (
-            <button
-              key={label}
-              title={label}
-              aria-label={label}
-              onClick={(e) => {
-                trigger.current = mobile
-                  ? document.querySelector<HTMLButtonElement>(
-                      'button[aria-label="Open navigation"]',
-                    )
-                  : e.currentTarget;
-                open(label);
-              }}
-            >
-              <Icon />
-              <span>{label}</span>
-            </button>
-          ))}
-        </footer>
       </>
     );
   }
@@ -238,123 +343,90 @@ export function Shell({ children }: { children: ReactNode }) {
         setConverted,
       }}
     >
-      <div
-        className={"shell" + (collapsed ? " slim" : "")}
-        data-theme={dark ? "dark" : "light"}
-      >
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <aside>{navigation()}</aside>
-        <dialog className="drawer" ref={drawer} aria-label="Navigation">
-          {navigation(true)}
-        </dialog>
-        <div className="content">
-          <div className="mobilebar">
-            <button
-              aria-label="Open navigation"
-              onClick={(event) => {
-                event.currentTarget.focus();
-                drawer.current?.showModal();
-              }}
-            >
-              <Menu />
-            </button>
-            <Link prefetch={false} href="/">
-              Fuzzy Yeti
-            </Link>
-          </div>
-          <div
-            className="switcher"
-            role="group"
-            aria-label="Application appearance"
-          >
-            {[false, true].map((value) => (
-              <button
-                key={String(value)}
-                aria-label={value ? "Dark theme" : "Light theme"}
-                aria-pressed={dark === value}
-                onClick={() => change(value)}
-              >
-                {value ? <Moon /> : <Sun />}
-              </button>
-            ))}
-          </div>
-          <main id="main" tabIndex={-1}>
-            {children}
-            <div className="endlinks">
-              {["help", "privacy", "terms", "licenses"].map((id) => (
-                <Link prefetch={false} key={id} href={"/" + id}>
-                  {id[0]?.toUpperCase() + id.slice(1)}
-                </Link>
-              ))}
-            </div>
-          </main>
-        </div>
-        <dialog
-          onClose={() => trigger.current?.focus()}
-          ref={modal}
-          className="modal"
-          aria-labelledby="dialog-title"
+      <Appearance.Provider value={{ theme, change, reset, memory }}>
+        <History.Provider
+          value={{ clear: () => updateHistory([]), count: history.length }}
         >
-          <div className="flex items-center justify-between">
-            <h2 id="dialog-title">{panel}</h2>
-            <button
-              aria-label="Close dialog"
-              onClick={() => modal.current?.close()}
-            >
-              <X />
-            </button>
-          </div>
-          {panel === "Settings" ? (
-            <>
-              <p>
-                Appearance: {dark ? "Dark" : "Light"}.{" "}
-                {memoryOnly
-                  ? "Preferences cannot be saved in this browser."
-                  : "This browser saves your theme, reading preferences and book positions."}
-              </p>
-              <p>
-                Books and writing drafts stay in this tab until you reload or
-                clear them.
-              </p>
-              <TelemetrySettings key={resetCount} />
-              <button
-                className="primary"
-                onClick={() => {
-                  if (
-                    (book || creation) &&
-                    !confirm(
-                      unsaved
-                        ? "Discard unsaved edits and writing drafts, and clear your book and preferences?"
-                        : "Clear your book selection and preferences?",
-                    )
-                  )
-                    return;
-                  setConverted(undefined);
-                  storeCreation(undefined);
-                  select(null);
-                  setEdit(undefined);
-                  clearEvents();
-                  try {
-                    localStorage.removeItem("fy-metrics");
-                    clearReader();
-                  } catch {
-                    memory(true);
-                  }
-                  change(false, true);
-                  resetMetrics((n) => n + 1);
-                  modal.current?.close();
-                }}
+          <div className={"shell" + (collapsed ? " slim" : "")}>
+            <a className="skip" href="#main">
+              Skip to content
+            </a>
+            <aside>{navigation()}</aside>
+            {hint && (
+              <span
+                className="rail-tip"
+                role="tooltip"
+                style={{ top: hint.top }}
               >
-                Clear local data
-              </button>
-            </>
-          ) : (
-            <Feedback />
-          )}
-        </dialog>
-      </div>
+                {hint.text}
+              </span>
+            )}
+            <dialog className="drawer" ref={drawer} aria-label="Navigation">
+              {navigation(true)}
+            </dialog>
+            <div className="content">
+              <div className="topbar">
+                <button
+                  className="mobilemenu"
+                  aria-label="Open navigation"
+                  onClick={(e) => {
+                    e.currentTarget.focus();
+                    drawer.current?.showModal();
+                  }}
+                >
+                  <Menu />
+                </button>
+                <Link prefetch={false} className="mobilebrand" href="/">
+                  Fuzzy Yeti
+                </Link>
+                <div className="crumb">
+                  <span>Workshop &nbsp; / &nbsp;</span>
+                  {active?.title ?? labels[path] ?? "Home"}
+                </div>
+                <button
+                  className="finder"
+                  aria-label="Search tools"
+                  aria-keyshortcuts="Control+k Meta+k"
+                  onClick={(e) => {
+                    e.currentTarget.focus();
+                    palette.current?.showModal();
+                  }}
+                >
+                  <Search />
+                  <span>Search tools</span>
+                  <kbd>{shortcut}</kbd>
+                </button>
+                <button
+                  className="theme-button"
+                  role="switch"
+                  aria-checked={dark}
+                  aria-label="Dark theme"
+                  onClick={() => change(dark ? "light" : "dark")}
+                >
+                  {dark ? <Moon /> : <Sun />}
+                </button>
+                <Link
+                  prefetch={false}
+                  href="/settings"
+                  aria-label="Open settings"
+                >
+                  <Settings />
+                </Link>
+              </div>
+              <main id="main" tabIndex={-1}>
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <ToolSearch
+              dialog={palette}
+              history={history}
+              update={updateHistory}
+            />
+            <ConfirmDialog />
+          </div>
+        </History.Provider>
+      </Appearance.Provider>
     </Workspace.Provider>
   );
 }

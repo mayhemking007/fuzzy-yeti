@@ -24,7 +24,7 @@ test("feedback is opt-in, retains failed drafts and retries idempotently", async
       json: { data: { received: true } },
     });
   });
-  await page.getByRole("button", { name: "Feedback" }).click();
+  await page.locator("aside").getByText("Feedback").click();
   const input = page.getByLabel("Your feedback");
   await input.fill("Test note");
   expect(sent).toHaveLength(0);
@@ -42,13 +42,16 @@ test("feedback is opt-in, retains failed drafts and retries idempotently", async
     "message",
   ]);
   await expect(input).toHaveValue("");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Feedback" })).toBeFocused();
 });
 test("static pages and local indexing safeguards", async ({ page }) => {
   for (const slug of [
     ...tools.map((t) => t.id),
     "privacy",
+    "settings",
+    "about",
+    "feedback",
+    "contact",
+    "changelog",
     "terms",
     "help",
     "support",
@@ -79,6 +82,11 @@ test("workshop accessibility and narrow screens", async ({
     ...tools.map((t) => t.id),
     "help",
     "privacy",
+    "settings",
+    "about",
+    "feedback",
+    "contact",
+    "changelog",
     "terms",
     "licenses",
     "support",
@@ -89,8 +97,16 @@ test("workshop accessibility and narrow screens", async ({
     for (const mobile of [false, true]) {
       if (mobile) {
         await page.setViewportSize({ width: 360, height: 780 });
+        if (
+          (await page.getByLabel("Dark theme").getAttribute("aria-checked")) ===
+          "false"
+        )
+          await page.getByLabel("Dark theme").click();
+      } else if (
+        (await page.getByLabel("Dark theme").getAttribute("aria-checked")) ===
+        "true"
+      )
         await page.getByLabel("Dark theme").click();
-      } else await page.getByLabel("Light theme").click();
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();

@@ -1,3 +1,4 @@
+"use client";
 import { useState, useRef } from "react";
 import { tools } from "./catalogue";
 import { apiOrigin } from "./origin";

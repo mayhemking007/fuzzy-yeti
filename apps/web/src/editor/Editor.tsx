@@ -1,3 +1,4 @@
+import { ask } from "../dialog";
 import { useState, useEffect, useContext, useRef } from "react";
 import Link from "next/link";
 import {
@@ -216,8 +217,8 @@ function Desk({
           </button>
           <button
             disabled={!!busy || d === s.initial}
-            onClick={() => {
-              if (confirm("Reset all edits to the original book?")) {
+            onClick={async () => {
+              if (await ask("Reset all edits to the original book?")) {
                 reset();
                 setEdit({
                   ...s,
@@ -327,8 +328,8 @@ function Desk({
               </button>
               <button
                 disabled={!(d.cover === undefined ? source.cover : d.cover)}
-                onClick={() => {
-                  if (confirm("Remove the declared book cover?"))
+                onClick={async () => {
+                  if (await ask("Remove the declared book cover?"))
                     update({ cover: null });
                 }}
               >
@@ -412,9 +413,11 @@ function Desk({
                       <button
                         disabled={!c.remove || chapters.length === 1}
                         aria-label={"Remove chapter " + (i + 1)}
-                        onClick={() => {
+                        onClick={async () => {
                           if (
-                            confirm("Remove this chapter from the edited copy?")
+                            await ask(
+                              "Remove this chapter from the edited copy?",
+                            )
                           )
                             update({
                               chapters: chapters.filter((x) => x !== c),
@@ -462,7 +465,7 @@ function Desk({
           </details>
           <Link className="secondary" href="/ebook-preview/" prefetch={false}>
             <MonitorSmartphone />
-            Device preview
+            Device Preview
           </Link>
           {selection.format === "EPUB" && (
             <Link prefetch={false} href="/epub-to-kepub/">

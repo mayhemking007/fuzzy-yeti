@@ -6,6 +6,9 @@ test("local file, error recovery, cancellation and workspace continuity", async 
 }) => {
   const leaks: string[] = [];
   page.on("request", (r) => {
+    // WebKit reports browser-local cover object URLs as requests.
+    if (r.method() === "GET" && r.url().startsWith("blob:" + origin + "/"))
+      return;
     if (
       !r.url().startsWith(origin + "/") ||
       !["GET", "HEAD"].includes(r.method()) ||
@@ -31,42 +34,47 @@ test("local file, error recovery, cancellation and workspace continuity", async 
     buffer: Buffer.from("bad"),
   });
   await expect(page.locator("main").getByRole("alert")).toContainText("header");
-  page.once("dialog", (d) => d.dismiss());
-  await page.getByText("Select sample").click();
-  await page.locator(".selected").getByText("Device preview").click();
+  await expect(page.locator(".sample,.drop")).toHaveCount(0);
+  await page.locator(".selected").getByText("Device Preview").click();
   await expect(
-    page.getByRole("heading", { name: "Device preview" }),
+    page.getByRole("heading", { name: "Device Preview" }),
   ).toBeVisible();
   await expect(page.getByText("private.kepub.epub")).toBeVisible();
   await page.getByLabel("Back to workshop").click();
-  page.once("dialog", (d) => d.accept());
-  await page.getByLabel("Clear selection").click();
+  await page.getByText("Remove Book").click();
   await expect(page.getByText("private.kepub.epub")).toHaveCount(0);
   expect(leaks).toEqual([]);
 });
 test("sample, drag and drop, and theme persistence", async ({ page }) => {
-  await page.getByText("Select sample").click();
-  await expect(page.getByText("The Quiet Peak.epub")).toBeVisible();
+  await page.getByText("Open Sample").click();
+  await page.getByLabel("Back to workshop").click();
+  await page.getByText("Remove Book").click();
   const transfer = await page.evaluateHandle((bytes) => {
     const data = new DataTransfer();
     data.items.add(new File([new Uint8Array(bytes)], "dropped.epub"));
     return data;
   }, Array.from(sample));
-  page.once("dialog", (d) => d.accept());
   await page.locator(".drop").dispatchEvent("drop", { dataTransfer: transfer });
+
   await expect(page.getByText("dropped.epub")).toBeVisible();
   await page.getByLabel("Dark theme").click();
   await page.reload();
   await expect(page.getByLabel("Dark theme")).toHaveAttribute(
-    "aria-pressed",
+    "aria-checked",
     "true",
   );
   await expect(page.locator(".selected")).toHaveCount(0);
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByText("Clear local data").click();
-  await expect(page.getByLabel("Light theme")).toHaveAttribute(
-    "aria-pressed",
-    "true",
+  await page.getByLabel("Open settings").click();
+  await page
+    .getByRole("button", { name: "Reset application preferences" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Reset application preferences" })
+    .click();
+  await expect(page.getByLabel("Dark theme")).toHaveAttribute(
+    "aria-checked",
+    "false",
   );
 });
 test("navigation, drawer keyboard focus and responsive layout", async ({
@@ -85,10 +93,13 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await menu.click();
-  await page.getByRole("link", { name: "All tools", exact: true }).click();
-  await expect(page.locator(".row")).toHaveCount(9);
+  await page
+    .locator(".drawer")
+    .getByRole("link", { name: "All Tools", exact: true })
+    .click();
+  await expect(page.locator(".tool-card")).toHaveCount(9);
   for (const href of await page
-    .locator(".row")
+    .locator(".tool-card")
     .evaluateAll((rows) => rows.map((row) => row.getAttribute("href")))) {
     await page.goto(origin + href);
     await expect(

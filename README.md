@@ -6,25 +6,27 @@ Read a book, fix its cover or chapter order, and prepare a copy for Kobo. You ca
 
 ## Try the workshop
 
-Open **EPUB reader** and choose **Read sample** to start _The Quiet Peak_, a short story included with Fuzzy Yeti. Use the arrow keys to turn pages and **Aa** to adjust the type, spacing, and reading mode.
+Open **EPUB Reader** and choose **Read sample** to start _The Quiet Peak_, a short story included with Fuzzy Yeti. Use the arrow keys to turn pages and **Aa** to adjust the type, spacing, and reading mode.
 
-Switch to **Device preview** to see how the same page reflows on a smaller screen. Try the cover in grayscale, then return to **Read**. Your reading position and preferences are independent of the preview.
+Switch to **Device Preview** to see how the same page reflows on a smaller screen. Try the cover in grayscale, then return to **Read**. Your reading position and preferences are independent of the preview.
 
 To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. The selected book follows you between tools.
 
+Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool. Search for “Kobo”, “author”, or “write”. The last ten searches you use to open a tool stay in this browser. Remove them in the search panel or clear them in Settings.
+
 ## Nine tools, one workspace
 
-| Tool            | What you can do                                                               |
-| --------------- | ----------------------------------------------------------------------------- |
-| EPUB reader     | Navigate by chapter, adjust typography, and resume when you reopen a book.    |
-| KEPUB reader    | Read a Kobo edition directly in your browser.                                 |
-| Device preview  | Compare screen sizes, orientation, grayscale, and cover appearance.           |
-| Edit metadata   | Correct the title, author, language, and description.                         |
-| Change cover    | Replace or remove the book’s declared cover image.                            |
-| Manage chapters | Rename chapters and reorder or remove them where the book’s structure allows. |
-| Article to EPUB | Paste formatted content or import a public article by URL.                    |
-| Text to EPUB    | Write chapters, add images and tables, and generate a cover.                  |
-| EPUB to KEPUB   | Convert an EPUB locally and download a separate `.kepub.epub` file.           |
+| Tool                 | What you can do                                                               |
+| -------------------- | ----------------------------------------------------------------------------- |
+| EPUB Reader          | Navigate by chapter, adjust typography, and resume when you reopen a book.    |
+| KEPUB Reader         | Read a Kobo edition directly in your browser.                                 |
+| Device Preview       | Compare screen sizes, orientation, grayscale, and cover appearance.           |
+| Edit Book Metadata   | Correct the title, author, language, and description.                         |
+| Change Book Cover    | Replace or remove the book’s declared cover image.                            |
+| Manage Book Chapters | Rename chapters and reorder or remove them where the book’s structure allows. |
+| Article to EPUB      | Paste formatted content or import a public article by URL.                    |
+| Create New EPUB      | Write chapters, add images and tables, and generate a cover.                  |
+| EPUB to KEPUB        | Convert an EPUB locally and download a separate `.kepub.epub` file.           |
 
 ## Turn an article into a book
 
@@ -38,7 +40,7 @@ To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. T
 ## Privacy and storage
 
 - **Books and drafts** stay on your device. Reading, editing, pasted text, preview, and conversion run locally.
-- **Reading progress and preferences** are saved in browser storage when available. Reopen the same file in the same browser to resume. Use **Settings → Clear local data** to remove saved state.
+- **Reading progress and preferences** are saved in browser storage when available. Reopen the same file in the same browser to resume. Use **Settings → Clear all Fuzzy Yeti local data** to remove saved state.
 - **Article imports** send the requested URL to the API. Remote image retrieval requires confirmation. If a page needs a login or relies on scripts, paste material you have permission to use instead.
 - **Feedback** sends only the fields you submit. Entries expire after 90 days and are removed by an hourly cleanup.
 - **Optional diagnostics** report tool usage, timing ranges, and error categories when enabled with your consent. They exclude book titles, filenames, article URLs, and content. Local builds keep external analytics off.
@@ -56,7 +58,7 @@ The reader supports reflowable, DRM-free EPUB 2, EPUB 3, and KEPUB files with UT
 | Documents in reading order | 500                                                       |
 | Replacement cover          | JPEG or PNG, 10 MiB, 25 megapixels, 8,192 pixels per side |
 
-Conversion uses [Kepubify](https://github.com/pgaskin/kepubify/tree/v5.1.0/js) in a browser worker. The book needs a complete local manifest and a linked table of contents. Device previews approximate screen layouts. Fonts, pagination, and contrast can differ on physical readers. Check the exported copy on your device before replacing an existing edition.
+Conversion uses [Kepubify](https://github.com/pgaskin/kepubify/tree/v5.1.0/js) in a browser worker. The book needs a complete local manifest and a linked table of contents. Device Previews approximate screen layouts. Fonts, pagination, and contrast can differ on physical readers. Check the exported copy on your device before replacing an existing edition.
 
 ## Run locally
 
