@@ -5,16 +5,19 @@ import {
   preferences,
   fonts,
   appearances,
+  layouts,
   clearReader,
   save,
   type Preferences,
 } from "./reader/preferences";
-import { History, useAppearance } from "./shell";
+import { previewFor } from "./preview/session";
+import { History, useAppearance, Workspace } from "./shell";
 import { TelemetrySettings } from "./monitor";
 import { ask } from "./dialog";
 export function SettingsPage() {
   const { theme, change, reset, memory } = useAppearance();
   const history = useContext(History);
+  const { book, converted } = useContext(Workspace);
   const [p, update] = useState(defaults),
     [status, tell] = useState(""),
     [generation, bump] = useState(0);
@@ -39,7 +42,11 @@ export function SettingsPage() {
     [
       "Clear saved reading progress",
       "Forget saved book positions in this browser.",
-      () => clearReader("progress"),
+      () => {
+        for (const file of [book?.file, converted])
+          if (file) delete previewFor(file).mark;
+        clearReader("progress");
+      },
     ],
     [
       "Reset reading preferences",
@@ -98,6 +105,7 @@ export function SettingsPage() {
           {(
             [
               ["appearance", "Reading theme", appearances],
+              ["layout", "Reading layout", layouts],
               ["font", "Font family", fonts],
               ["mode", "Reading mode", ["Pages", "Scroll"]],
             ] as const
@@ -116,6 +124,7 @@ export function SettingsPage() {
           ))}
           {(
             [
+              ["width", "Reading width (px)", 540, 1080, 20],
               ["size", "Font size", 14, 34, 1],
               ["spacing", "Line spacing", 1.2, 2.4, 0.1],
               ["margin", "Margins", 2, 18, 1],

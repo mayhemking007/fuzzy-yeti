@@ -1,3 +1,4 @@
+import { fixture } from "./fixture";
 import { test, expect, type Page } from "@playwright/test";
 import { serve, origin } from "./export";
 test.beforeEach(serve);
@@ -124,3 +125,173 @@ for (const name of ["two", "kobo.kepub", "blocked"])
     await expect(frame(page).getByText("First snow")).toBeInViewport();
     expect(unsafe).toEqual([]);
   });
+
+test("a passage inside one long paragraph survives reflow and workspace changes", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const text = Array.from(
+    { length: 1300 },
+    (_, i) => "Passage " + i + " under the trees.",
+  ).join(" ");
+  await page
+    .getByLabel("Book file")
+    .setInputFiles(await fixture(false, false, false, text));
+  await page.getByText("Read Book").click();
+  const para = frame(page).locator("p").filter({ hasText: "Passage 1299" });
+  await expect(para).toBeAttached();
+  const progress = page.getByLabel("Reading progress");
+  await expect(progress).toBeEnabled();
+  await progress.press("ArrowRight");
+  await progress.press("ArrowRight");
+  await expect(page.locator(".progress")).toContainText("Page 3 of");
+  const character = await page.evaluate(() =>
+    Object.entries(localStorage)
+      .filter(([key]) => key.startsWith("fy-reader:"))
+      .map(([, v]) => JSON.parse(v).character)
+      .find(Number.isInteger),
+  );
+  expect(character).toBeGreaterThan(0);
+  async function visible() {
+    await expect
+      .poll(() =>
+        para.evaluate((el, index) => {
+          const r = el.ownerDocument.createRange();
+          r.setStart(el.firstChild!, index);
+          r.setEnd(el.firstChild!, index + 1);
+          const box = el.closest("main")!.getBoundingClientRect(),
+            c = r.getBoundingClientRect();
+          return (
+            c.left >= box.left - 1 &&
+            c.right <= box.right + 1 &&
+            c.bottom > box.top &&
+            c.top < box.bottom
+          );
+        }, character),
+      )
+      .toBe(true);
+  }
+  await visible();
+  await page
+    .getByRole("button", { name: "Reading settings", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Framed" }).click();
+  await page.getByLabel("Reading width").press("Home");
+  await page.getByLabel("Font size").press("ArrowRight");
+  await page.getByLabel("Line spacing").press("ArrowRight");
+  await page.getByLabel("Margins").press("ArrowRight");
+  await page.getByLabel("Typeface").selectOption("Sans serif");
+  await page.getByLabel("Close settings").click();
+  await expect(page.locator(".leaf")).toHaveCSS("max-width", "540px");
+  await visible();
+  await page.getByLabel("Distraction-free mode", { exact: true }).click();
+  await expect(page.locator(".quiet .progress")).toBeVisible();
+  await visible();
+  await page.getByLabel("Exit distraction-free mode").click();
+  await visible();
+  await page.getByRole("link", { name: "Device Preview" }).click();
+  await expect(page.locator(".preview")).toBeVisible();
+  await visible();
+  await page.getByRole("button", { name: "Landscape" }).click();
+  await visible();
+  await page.getByRole("button", { name: "Mobile", exact: true }).click();
+  await visible();
+  await page.getByRole("link", { name: "Read book" }).click();
+  await expect(page.locator(".reader")).toHaveAttribute(
+    "data-layout",
+    "Framed",
+  );
+  await page.setViewportSize({ width: 375, height: 700 });
+  await visible();
+  await page
+    .getByRole("button", { name: "Reading settings", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Scroll", exact: true }).click();
+  await page.getByRole("button", { name: "Seamless" }).click();
+  await page.getByLabel("Close settings").click();
+  await expect(page.locator(".reader")).toHaveAttribute(
+    "data-layout",
+    "Seamless",
+  );
+  await visible();
+});
+test("immersive fallback keeps theme, progress, and keyboard controls", async ({
+  page,
+}) => {
+  await page.evaluate(() =>
+    Object.defineProperty(document, "fullscreenEnabled", { value: false }),
+  );
+  await open(page, "three");
+  const theme = page.getByRole("button", { name: /Reading theme:/ });
+  await theme.click();
+  await expect(page.locator(".reader")).toHaveAttribute("data-paper", "Sepia");
+  await page.getByLabel("Distraction-free mode", { exact: true }).click();
+  await theme.click();
+  await expect(page.locator(".reader")).toHaveAttribute("data-paper", "Dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".progress")).toContainText("Page 2 of");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".readerbar")).toBeVisible();
+  await expect(page.locator(".progress")).toContainText("Page 2 of");
+});
+
+test("reader migrates old preferences and clears the active position", async ({
+  page,
+}) => {
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "fy-reader:settings",
+      JSON.stringify({
+        font: "Serif",
+        size: 21,
+        spacing: 1.6,
+        margin: 8,
+        appearance: "Sepia",
+        mode: "Pages",
+      }),
+    ),
+  );
+  await open(page, "three");
+  await expect(page.locator(".reader")).toHaveAttribute("data-layout", "Paper");
+  await expect(page.locator(".reader")).toHaveAttribute("data-paper", "Sepia");
+  await page.getByLabel("Next chapter").click();
+  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Open settings").click();
+  await page
+    .getByRole("button", { name: "Clear saved reading progress" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Clear saved reading progress" })
+    .click();
+  await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
+  await expect(page.locator(".progress")).toContainText("Page 1 of");
+  await expect(frame(page).getByText("First snow")).toBeInViewport();
+});
+
+test("the passage follows a reordered chapter and falls back after removal", async ({
+  page,
+}) => {
+  await page.getByLabel("Book file").setInputFiles(await fixture(false));
+  await page.getByText("Read Book").click();
+  await page.getByLabel("Next chapter").click();
+  await expect(page.locator(".running")).toHaveText("Oak");
+  await page.getByLabel("Back to workshop").click();
+  await page.locator(".selected").getByText("Manage Book Chapters").click();
+  const editor = page.locator(".editor");
+  await editor.getByLabel("Move chapter 2 down").click();
+  await editor.getByText("Read book").click();
+  await expect(page.locator(".running")).toHaveText("Oak");
+  await expect(page.getByLabel("Next chapter")).toBeDisabled();
+  await page.getByLabel("Return to edits").click();
+  await editor.getByText("Manage Book Chapters").click();
+  await editor.getByLabel("Remove chapter 3").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue" })
+    .click();
+  await editor.getByText("Read book").click();
+  await expect(page.locator(".running")).toHaveText("Pine");
+});

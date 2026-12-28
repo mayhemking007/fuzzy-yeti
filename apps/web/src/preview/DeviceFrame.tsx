@@ -54,7 +54,7 @@ export function DeviceFrame({
 }) {
   const { device, landscape, grayscale, zoom, cover } = view;
   const { width, height } = viewport(device, landscape);
-  const bezel = { Kobo: 30, Kindle: 30, Mobile: 12, Tablet: 26, Desktop: 22 }[
+  const bezel = { Kobo: 26, Kindle: 32, Mobile: 11, Tablet: 23, Desktop: 16 }[
     device.category
   ];
   const outerWidth = width + 2 * bezel,

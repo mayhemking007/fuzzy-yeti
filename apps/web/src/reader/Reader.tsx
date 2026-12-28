@@ -10,6 +10,9 @@ import {
   List,
   Minimize,
   Maximize,
+  Sun,
+  Moon,
+  ScrollText,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
@@ -30,15 +33,14 @@ import {
   save,
   fonts,
   appearances,
+  layouts,
   type Preferences,
 } from "./preferences";
 import { template } from "./content";
 import { DevicePreview } from "../preview/DevicePreview";
 import { previewFor, type PreviewSession } from "../preview/session";
-import { beginning, mount, type Location, type Mark } from "./layout";
+import { beginning, mount, type Location } from "./layout";
 import "./reader.css";
-
-const sampleMarks = new WeakMap<File, Mark>();
 
 export default function Reader({
   file: source,
@@ -164,6 +166,11 @@ function ReadingDesk({
   onError: (error: string) => void;
 }) {
   const sample = useContext(Workspace).book?.source === "sample";
+  const session = previewFor(file);
+  const root = useRef<HTMLDivElement>(null);
+  const focusToggle = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  const exitToggle = useRef<HTMLButtonElement>(null);
   const engine = useRef<ReturnType<typeof mount> | null>(null);
   const [prefs, setPrefs] = useState(() => preview?.settings ?? preferences());
   const [place, setPlace] = useState<Location>({
@@ -173,6 +180,7 @@ function ReadingDesk({
     page: 1,
     pages: 1,
     percent: 0,
+    fraction: 0,
   });
   const [focus, setFocus] = useState(false),
     [storage, storageError] = useState(false),
@@ -180,19 +188,51 @@ function ReadingDesk({
   const toc = useRef<HTMLDialogElement>(null),
     settings = useRef<HTMLDialogElement>(null);
   useEffect(() => () => engine.current?.destroy(), []);
+  function leave() {
+    if (
+      document.fullscreenElement === root.current &&
+      document.fullscreenElement
+    )
+      void document.exitFullscreen().catch(() => setFocus(false));
+    setFocus(false);
+  }
+  function enter() {
+    setFocus(true);
+    if (document.fullscreenEnabled && root.current?.requestFullscreen)
+      void root.current.requestFullscreen().catch(() => {
+        /* Keep immersive mode when permission is denied. */
+      });
+  }
+  useEffect(() => {
+    function sync() {
+      setFocus(document.fullscreenElement === root.current);
+    }
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  useEffect(() => {
+    if (focus) exitToggle.current?.focus();
+    else if (restoreFocus.current) focusToggle.current?.focus();
+    restoreFocus.current = focus;
+  }, [focus]);
   function ready(frame: HTMLIFrameElement) {
     const doc = frame.contentDocument;
     if (!doc?.querySelector("main")) return;
     try {
       engine.current?.destroy();
+      const section = book.sections.findIndex(
+        (item) => item.path === session.path,
+      );
+      const handoff =
+        session.mark && section >= 0 ? { ...session.mark, section } : undefined;
       engine.current = mount(
         book,
         doc,
         prefs,
         setPlace,
-        preview?.mark ??
+        handoff ??
           (sample
-            ? (sampleMarks.get(file) ?? beginning)
+            ? beginning
             : restore(
                 book.id,
                 original &&
@@ -204,11 +244,11 @@ function ReadingDesk({
                   : beginning,
               )),
         (mark) => {
-          if (preview) preview.mark = mark;
-          else if (sample) sampleMarks.set(file, mark);
-          else if (!save(book.id, mark)) storageError(true);
+          session.mark = mark;
+          session.path = book.sections[mark.section ?? 0]?.path;
+          if (!preview && !sample && !save(book.id, mark)) storageError(true);
         },
-        () => setFocus(false),
+        leave,
       );
       warn(engine.current.omitted);
       record(preview ? "preview_opened" : "reader_opened");
@@ -245,6 +285,7 @@ function ReadingDesk({
   const turns = (
     <div className="turns">
       <button
+        title="Previous chapter"
         aria-label="Previous chapter"
         disabled={!chapter}
         onClick={() => jump({ index: chapter - 1 })}
@@ -252,6 +293,7 @@ function ReadingDesk({
         <ChevronsLeft />
       </button>
       <button
+        title="Previous page"
         aria-label="Previous page"
         disabled={place.start}
         onClick={() => engine.current?.turn(-1)}
@@ -265,13 +307,25 @@ function ReadingDesk({
             : "Chapter " + (chapter + 1) + " of " + book.sections.length}{" "}
           · {place.percent}%
         </span>
-        <progress
+        <input
+          type="range"
           aria-label="Reading progress"
-          max={100}
-          value={place.percent}
+          aria-valuetext={
+            paged
+              ? "Page " + place.page + " of " + place.pages
+              : place.percent + "%"
+          }
+          min={0}
+          max={paged ? Math.max(1, place.pages - 1) : 1000}
+          disabled={place.start && place.end}
+          value={paged ? place.page - 1 : Math.round(place.fraction * 1000)}
+          onChange={(e) =>
+            engine.current?.seek(e.target.valueAsNumber / Number(e.target.max))
+          }
         />
       </div>
       <button
+        title="Next page"
         aria-label="Next page"
         disabled={place.end}
         onClick={() => engine.current?.turn(1)}
@@ -279,6 +333,7 @@ function ReadingDesk({
         <ChevronRight />
       </button>
       <button
+        title="Next chapter"
         aria-label="Next chapter"
         disabled={chapter >= book.sections.length - 1}
         onClick={() => jump({ index: chapter + 1 })}
@@ -338,6 +393,35 @@ function ReadingDesk({
           </div>
         </fieldset>
       ))}
+      {!preview && (
+        <>
+          <fieldset>
+            <legend>Reading layout</legend>
+            <div className="choices">
+              {layouts.map((layout) => (
+                <button
+                  key={layout}
+                  aria-pressed={prefs.layout === layout}
+                  onClick={() => change({ layout })}
+                >
+                  {layout}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <label>
+            Reading width <span>{prefs.width} px</span>
+            <input
+              type="range"
+              min={540}
+              max={1080}
+              step={20}
+              value={prefs.width}
+              onChange={(e) => change({ width: e.target.valueAsNumber })}
+            />
+          </label>
+        </>
+      )}
       <label>
         Typeface
         <select
@@ -402,8 +486,31 @@ function ReadingDesk({
         reset={() => change(defaults)}
       />
     );
+  const nextTheme =
+    appearances[
+      (appearances.indexOf(prefs.appearance) + 1) % appearances.length
+    ];
+  const themeTitle =
+    "Reading theme: " + prefs.appearance + ". Switch to " + nextTheme;
+  const themeButton = (
+    <button
+      title={themeTitle}
+      aria-label={themeTitle}
+      onClick={() => change({ appearance: nextTheme })}
+    >
+      {prefs.appearance === "Dark" ? (
+        <Moon />
+      ) : prefs.appearance === "Sepia" ? (
+        <ScrollText />
+      ) : (
+        <Sun />
+      )}
+    </button>
+  );
   return (
     <div
+      ref={root}
+      data-layout={prefs.layout}
       className={"reader" + (focus ? " quiet" : "")}
       data-paper={prefs.appearance}
     >
@@ -417,6 +524,15 @@ function ReadingDesk({
                 : original
                   ? "/edit-epub-metadata/"
                   : "/"
+          }
+          title={
+            converted
+              ? "Back to converter"
+              : creator
+                ? "Return to writing"
+                : original
+                  ? "Return to edits"
+                  : "Back to workshop"
           }
           prefetch={false}
           aria-label={
@@ -441,8 +557,8 @@ function ReadingDesk({
           </span>
         </Link>
         <div className="identity">
-          <h2>{book.title}</h2>
-          {book.author && <span>{book.author}</span>}
+          <h2 title={book.title}>{book.title}</h2>
+          {book.author && <span title={book.author}>{book.author}</span>}
         </div>
         <div className="flex">
           <Link
@@ -468,23 +584,29 @@ function ReadingDesk({
           >
             Aa
           </button>
+          {themeButton}
           <button
+            ref={focusToggle}
             aria-label="Distraction-free mode"
-            title="Distraction-free mode"
-            onClick={() => setFocus(true)}
+            title="Enter fullscreen reading"
+            onClick={enter}
           >
             <Maximize />
           </button>
         </div>
       </div>
       {focus && (
-        <button
-          className="exit"
-          aria-label="Exit distraction-free mode"
-          onClick={() => setFocus(false)}
-        >
-          <Minimize />
-        </button>
+        <div className="exit">
+          {themeButton}
+          <button
+            ref={exitToggle}
+            title="Exit fullscreen reading"
+            aria-label="Exit distraction-free mode"
+            onClick={leave}
+          >
+            <Minimize />
+          </button>
+        </div>
       )}
       {(warning || storage) && (
         <div role="status" className="readerWarning">
@@ -492,7 +614,7 @@ function ReadingDesk({
           {storage && "Browser storage unavailable. Progress may not be saved."}
         </div>
       )}
-      <div className="leaf">
+      <div className="leaf" style={{ maxWidth: prefs.width }}>
         <div className="running">{title}</div>
         {surface}
       </div>

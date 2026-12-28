@@ -16,7 +16,7 @@ test("zoom is visual, rotation and presets reflow content", async ({
   page,
 }) => {
   await open(page, "three");
-  await expect(page.getByText(/Approximate preview/)).toBeVisible();
+  await expect(page.getByText(/Approximate device preview/)).toBeVisible();
   const surface = screen(page);
   await expect(surface).toHaveJSProperty("clientWidth", 536);
   await expect(surface).toHaveJSProperty("clientHeight", 724);
@@ -53,7 +53,7 @@ test("zoom is visual, rotation and presets reflow content", async ({
   await expect(page.locator(".preview-chapter")).toHaveText("Thaw");
   expect(await store(page)).toEqual({});
 });
-test("preview does not overwrite app theme, reader settings or saved position", async ({
+test("preview hands off the passage without writing reader preferences or progress", async ({
   page,
 }) => {
   await page.getByLabel("Dark theme").click();
@@ -84,11 +84,19 @@ test("preview does not overwrite app theme, reader settings or saved position", 
   await page.getByRole("link", { name: "Read book" }).click();
   await expect(page).toHaveURL(/kepub-reader/);
   await expect(page.locator(".reader")).toHaveAttribute("data-paper", "Sepia");
-  await expect(page.locator(".running")).toHaveText("Thaw");
+  await expect(page.locator(".running")).toHaveText("Frost");
   await page.getByRole("link", { name: "Device Preview" }).click();
   await expect(page.locator(".preview-chapter")).toHaveText("Frost");
   await expect(button(page, "Libra 2")).toHaveAttribute("aria-pressed", "true");
   await button(page, "Reset settings").click();
+  await expect(page.frameLocator("iframe").locator("body")).toHaveCSS(
+    "font-size",
+    "19px",
+  );
+  await expect(page.frameLocator("iframe").locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(255, 253, 247)",
+  );
   await expect(page.locator(".preview")).toHaveAttribute("data-paper", "Paper");
 });
 test("sample cover and compact panels on mobile", async ({ page }) => {
@@ -152,4 +160,23 @@ test("hostile chapters stay isolated, missing covers recover", async ({
   await expect(page.getByText("No embedded cover")).toBeVisible();
   await button(page, "Return to book").click();
   await expect(button(page, "Next page")).toBeEnabled();
+});
+
+test("panels collapse without resizing the simulated screen", async ({
+  page,
+}) => {
+  await open(page, "three");
+  const width = (await page.locator(".stage").boundingBox())!.width;
+  await button(page, "Device panel").click();
+  await button(page, "Display panel").click();
+  await expect(page.locator("#device-options")).toBeHidden();
+  await expect(page.locator("#display-options")).toBeHidden();
+  expect((await page.locator(".stage").boundingBox())!.width).toBeGreaterThan(
+    width,
+  );
+  await expect(screen(page)).toHaveJSProperty("clientWidth", 536);
+  await button(page, "Display panel").click();
+  await button(page, "Device panel").click();
+  await expect(page.locator("#device-options")).toBeVisible();
+  await expect(page.locator("#display-options")).toBeVisible();
 });

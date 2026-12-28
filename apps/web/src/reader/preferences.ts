@@ -5,6 +5,8 @@ export const defaults = {
   margin: 8,
   appearance: "Paper",
   mode: "Pages",
+  layout: "Paper",
+  width: 860,
 };
 export type Preferences = typeof defaults;
 const prefix = "fy-reader:";
@@ -25,9 +27,15 @@ export function restore<T extends Record<string, string | number>>(
   return defaultValue;
 }
 export const fonts = ["Literata", "Publisher", "Serif", "Sans serif"];
+export const layouts = ["Paper", "Seamless", "Framed"];
 export const appearances = ["Paper", "Sepia", "Dark"];
 export function preferences() {
-  const p = restore("settings", defaults);
+  // Older saved preferences predate the layout and width controls.
+  const { layout, width, ...previous } = defaults;
+  const p = { layout, width, ...restore("settings", previous) };
+  if (!layouts.includes(p.layout)) p.layout = layout;
+  if (!Number.isInteger(p.width) || p.width < 540 || p.width > 1080)
+    p.width = width;
   return fonts.includes(p.font) &&
     appearances.includes(p.appearance) &&
     ["Pages", "Scroll"].includes(p.mode) &&
