@@ -1,5 +1,6 @@
 export type Selection = {
   creator?: string;
+  summary?: Awaited<ReturnType<typeof import("./summary").summary>>;
   file: File;
   format: "EPUB" | "KEPUB";
 };

@@ -246,7 +246,7 @@ export function DevicePreview({
         </Link>
       </header>
       <div className="family">
-        <h1>Device preview</h1>
+        <h1>Device Preview</h1>
         <div role="group" aria-label="Device family">
           {categories.map((c) => {
             const Icon = icons[c];

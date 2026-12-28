@@ -1,3 +1,5 @@
+import { SettingsPage } from "./settings";
+import { Feedback } from "./feedback";
 import Link from "next/link";
 import { tools, type Tool } from "./catalogue";
 import { Support } from "./support";
@@ -6,8 +8,22 @@ const site = process.env.NEXT_PUBLIC_SITE_ORIGIN;
 const operator = process.env.SITE_OPERATOR,
   contact = process.env.SITE_CONTACT;
 const pages = {
+  settings: [
+    "Settings",
+    "Manage your appearance, reading preferences and data.",
+  ],
+  feedback: [
+    "Feedback",
+    "Report a bug, suggest a feature or tell us about your experience.",
+  ],
+  contact: ["Contact", "General questions and partnerships."],
+  about: [
+    "About Fuzzy Yeti",
+    "A reading workshop for people who like to make a book their own.",
+  ],
+  changelog: ["What’s New", "Updates from the workshop."],
   help: [
-    "Help",
+    "Help & FAQ",
     "Choose a starting point, protect a draft or troubleshoot a book.",
   ],
   privacy: [
@@ -24,7 +40,7 @@ const pages = {
     "Acknowledgements for the software, fonts and conversion tools.",
   ],
   tools: [
-    "All tools",
+    "All Tools",
     "Read, edit, preview, write and convert DRM-free ebooks.",
   ],
   "": [
@@ -138,19 +154,98 @@ export function Guide({ id }: { id: Tool["id"] }) {
   );
 }
 export function Information({ slug }: { slug: string }) {
+  if (slug === "settings") return <SettingsPage />;
   const [title, intro] = pages[slug as keyof typeof pages];
   return (
     <article className="reference">
       <h1>{title}</h1>
       <p className="intro">{intro}</p>
+      {slug === "about" && (
+        <>
+          <h2>From a web page to a reading chair</h2>
+          <p>
+            A long essay is often easier to read away from a browser full of
+            tabs. A favourite book is easier to find with the right title and
+            cover. Fuzzy Yeti brings those small tasks together for readers,
+            writers and Kobo owners.
+          </p>
+          <p>
+            Start with your own file or a blank page. The workshop handles books
+            in your browser so you can work without an account or an upload. You
+            choose when to request a public page and when to download your copy.
+          </p>
+          <Link prefetch={false} href="/tools">
+            Explore all tools
+          </Link>
+        </>
+      )}
+      {slug === "contact" && (
+        <>
+          <p>
+            For general enquiries or partnership proposals,{" "}
+            {contact ? (
+              <a href={"mailto:" + contact}>{contact}</a>
+            ) : (
+              "a contact address will be published before launch."
+            )}
+          </p>
+          <p>
+            For bugs, suggestions or feature requests, use{" "}
+            <Link prefetch={false} href="/feedback">
+              Feedback
+            </Link>
+            .
+          </p>
+        </>
+      )}
+      {slug === "feedback" && <Feedback />}
+      {slug === "changelog" && (
+        <>
+          <h2>Workshop navigation</h2>
+          <p>
+            Search tools by name or task with Ctrl K or ⌘ K. Select a book to
+            see its cover and available actions. Use Settings to manage reading
+            preferences and clear individual kinds of local data.
+          </p>
+        </>
+      )}
+      {slug === "help" && (
+        <>
+          <h2>Frequently asked questions</h2>
+          <details>
+            <summary>Where are my books saved?</summary>
+            <p>
+              Selected files and writing drafts stay in memory until the tab
+              closes or reloads. Download your work before leaving.
+            </p>
+          </details>
+          <details>
+            <summary>Can I search without sending my query?</summary>
+            <p>
+              Yes. Searches run locally. Only searches used to open tools appear
+              in your recent history.
+            </p>
+          </details>
+          <details>
+            <summary>Why does my device look different?</summary>
+            <p>
+              Device Preview estimates layout. Firmware, fonts and screen
+              contrast can change the result.
+            </p>
+          </details>
+        </>
+      )}
       {slug === "help" && (
         <>
           <h2>Start with a copy</h2>
           <p>
             Choose a DRM-free EPUB or KEPUB up to 32 MiB on the{" "}
-            <Link href="/">reading desk</Link>. Try the sample first. Fixed
-            layouts, scripts and encrypted files may be unavailable. If a book
-            fails, try a smaller reflowable edition.
+            <Link prefetch={false} href="/">
+              reading desk
+            </Link>
+            . Try the sample first. Fixed layouts, scripts and encrypted files
+            may be unavailable. If a book fails, try a smaller reflowable
+            edition.
           </p>
           <h2>Keep your work</h2>
           <p>
@@ -160,9 +255,12 @@ export function Information({ slug }: { slug: string }) {
           </p>
           <h2>Make an article</h2>
           <p>
-            Use <Link href="/article-to-epub">Article to EPUB</Link> to paste
-            permitted text. If a public import fails, switch to paste and check
-            image permissions. No sign-in is needed.
+            Use{" "}
+            <Link prefetch={false} href="/article-to-epub">
+              Article to EPUB
+            </Link>{" "}
+            to paste permitted text. If a public import fails, switch to paste
+            and check image permissions. No sign-in is needed.
           </p>
           <h2>Report a problem</h2>
           <p>
@@ -176,9 +274,10 @@ export function Information({ slug }: { slug: string }) {
           <h2>On this device</h2>
           <p>
             Books, pasted writing and edits are processed locally. Drafts last
-            for this tab. Reading positions, preferences and your analytics
-            choice can persist in this browser. Use Settings → Clear local data
-            to remove them. Downloaded files remain yours.
+            for this tab. Up to ten committed tool searches, sidebar choices,
+            reading positions, preferences and your analytics choice can persist
+            in this browser. Use Settings → Clear all Fuzzy Yeti local data to
+            remove them. Downloaded files remain yours.
           </p>
           <h2>When you connect</h2>
           <p>

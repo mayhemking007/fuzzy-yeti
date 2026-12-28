@@ -1,16 +1,11 @@
 "use client";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  FolderOpen,
-  LockKeyhole,
-  BookCheck,
-  X,
-  BookOpen,
-  MonitorSmartphone,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { FolderOpen, LockKeyhole, BookOpen, RefreshCw, X } from "lucide-react";
+import { Catalogue } from "./cards";
+import { ask } from "./dialog";
+import { size, useUrl, summary } from "./summary";
 import { tools } from "./catalogue";
 import { inspect } from "./book";
 import { Workspace } from "./shell";
@@ -33,98 +28,94 @@ const Editor = dynamic(() => import("./editor/Editor"), {
   ssr: false,
   loading: () => <p role="status">Opening editor…</p>,
 });
-function Catalogue({ all = false }: { all?: boolean }) {
+
+function Selected({
+  replace,
+  busy = false,
+}: {
+  replace?: () => void;
+  busy?: boolean;
+}) {
+  const { book, edit, setBook, creation } = useContext(Workspace);
+  const d = edit?.current ?? (book?.creator ? creation?.draft : undefined);
+  const art = useUrl(
+    d?.cover === undefined ? book?.summary?.cover : (d.cover ?? undefined),
+  );
+  if (!book) return null;
+  const dirty = book.creator
+    ? creation?.draft !== creation?.saved
+    : edit?.current !== edit?.saved;
   return (
-    <section className="catalogue">
-      {!all && (
-        <div className="sectionhead">
-          <h2>Explore tools</h2>
-          <Link prefetch={false} href="/tools">
-            View all tools <ArrowRight />
-          </Link>
+    <section className="selected" aria-label="Selected book">
+      {art ? (
+        <img className="jacket" src={art} alt="Book cover" />
+      ) : (
+        <div className="jacket">
+          <BookOpen />
         </div>
       )}
-      {(all
-        ? tools
-        : tools.filter((t) =>
-            [
-              "epub-reader",
-              "ebook-preview",
-              "edit-epub-metadata",
-              "epub-to-kepub",
-            ].includes(t.id),
-          )
-      ).map(({ title, Icon, detail, id }, i) => (
-        <Link prefetch={false} className="row" key={id} href={"/" + id}>
-          <span className="number">0{i + 1}</span>
-          <Icon />
-          <strong>{title}</strong>
-          <span className="detail">{detail}</span>
-          <ArrowUpRight />
-        </Link>
-      ))}
-    </section>
-  );
-}
-function Selected() {
-  const { book, setBook, edit } = useContext(Workspace);
-  if (!book) return null;
-  return (
-    <section className="selected">
-      <div className="flex items-center gap-3">
-        <BookCheck />
-        <strong className="min-w-0 flex-1">
-          {edit?.current.title || book.file.name}
-          {edit && edit.saved !== edit.current ? " · Unsaved edits" : ""}
-        </strong>
-        <button
-          aria-label="Clear selection"
-          onClick={() => {
-            if (
-              edit?.current !== edit?.saved ||
-              confirm(
-                "Clear this selection? The original file will stay on your device.",
-              )
+      <div className="min-w-0">
+        <div className="eyebrow">
+          {book.format} selected · {size(book.file.size)}
+          {dirty ? " · Unsaved edits" : ""}
+        </div>
+        <h2>{(d ? d.title : book.summary?.title) || "Untitled book"}</h2>
+        <p>
+          {(d ? d.author : book.summary?.author) || "Author unavailable"} ·{" "}
+          {book.file.name}
+        </p>
+        <div className="book-actions">
+          {tools
+            .filter(
+              (t) =>
+                t.inputs.some((f) => f === book.format) &&
+                !(
+                  t.group === "Convert" && book.summary?.convertible === false
+                ) &&
+                !(book.creator && t.group === "Edit"),
             )
-              setBook(null);
-          }}
-        >
-          <X />
-        </button>
-      </div>
-      <p>
-        {book.format} selected · Preliminary checks only. Reloading clears this
-        selection.
-      </p>
-      <Link
-        prefetch={false}
-        href={book.format === "KEPUB" ? "/kepub-reader" : "/epub-reader"}
-      >
-        Read now <BookOpen />
-      </Link>
-      <Link prefetch={false} href="/ebook-preview/">
-        Device preview <MonitorSmartphone />
-      </Link>
-      <p>Book tools</p>
-      <div className="flex flex-wrap gap-2">
-        {tools
-          .filter(
-            (t) =>
-              t.group !== "Create" &&
-              t.id !== "ebook-preview" &&
-              !t.id.endsWith("-reader") &&
-              !(book.format === "KEPUB" && t.id === "epub-to-kepub"),
-          )
-          .map((t) => (
-            <Link prefetch={false} key={t.id} href={"/" + t.id}>
-              {t.title}
+            .map((t) => (
+              <Link
+                className={t.id.endsWith("reader") ? "primary" : ""}
+                key={t.id}
+                prefetch={false}
+                href={t.route}
+              >
+                <t.Icon />
+                {t.id.endsWith("reader") ? "Read Book" : t.title}
+              </Link>
+            ))}
+          {book.creator && (
+            <Link
+              href={
+                book.creator.startsWith("/") ? book.creator : "/" + book.creator
+              }
+            >
+              Continue writing
             </Link>
-          ))}
+          )}
+        </div>
+        <div className="book-actions">
+          {replace && (
+            <button disabled={busy} onClick={replace}>
+              <RefreshCw />
+              Replace Book
+            </button>
+          )}
+          <button disabled={busy} onClick={() => setBook(null)}>
+            <X />
+            Remove Book
+          </button>
+        </div>
+        <small>
+          <LockKeyhole />
+          Processed on this device. Download edits before reloading or closing
+          this tab.
+        </small>
       </div>
     </section>
   );
 }
-
 function Entry({
   converting = false,
   editing = false,
@@ -136,13 +127,29 @@ function Entry({
   reading?: boolean;
   preview?: boolean;
 }) {
-  const { book, setBook, edit } = useContext(Workspace);
+  const { book, setBook, edit, creation } = useContext(Workspace);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [drag, hover] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
-  const pending = useRef(false);
+  const pending = useRef(false),
+    task = useRef<AbortController | null>(null);
+  const router = useRouter();
+  async function replace() {
+    if (
+      (edit?.current !== edit?.saved ||
+        (book?.creator && creation?.draft !== creation?.saved)) &&
+      !(await ask(
+        book?.creator
+          ? "Replace this generated book? Your unsaved writing draft will remain in this tab."
+          : "Replace this book and discard unsaved edits? Your current book stays open until another file is validated.",
+        "Choose replacement",
+      ))
+    )
+      return;
+    input.current?.click();
+  }
   useEffect(() => {
     setReady(true);
     function block(e: DragEvent) {
@@ -151,6 +158,7 @@ function Entry({
     window.addEventListener("dragover", block);
     window.addEventListener("drop", block);
     return () => {
+      task.current?.abort();
       window.removeEventListener("dragover", block);
       window.removeEventListener("drop", block);
     };
@@ -164,11 +172,16 @@ function Entry({
     pending.current = true;
     fail("");
     wait(true);
+    const controller = new AbortController();
+    task.current = controller;
+    const timer = setTimeout(() => controller.abort(), 20000);
     record("local_selection_started");
     try {
       let file = files?.[0];
       if (!file) {
-        const response = await fetch("/the-quiet-peak.epub");
+        const response = await fetch("/the-quiet-peak.epub", {
+          signal: controller.signal,
+        });
         if (!response.ok)
           throw new Error("The sample is unavailable. Try again.");
         file = new File([await response.blob()], "The Quiet Peak.epub", {
@@ -176,15 +189,11 @@ function Entry({
         });
       }
       const next = await inspect(file);
-      if (
-        book &&
-        edit?.current === edit?.saved &&
-        !confirm(
-          "Replace your current selection? Your original file will stay on this device.",
-        )
-      )
-        return;
-      setBook(next);
+      next.summary = await summary(file, controller.signal);
+      if (controller.signal.aborted)
+        throw Error("Opening took too long. Try a smaller book.");
+      setBook(next, true);
+      if (!files && !reading) router.push("/epub-reader/");
       record(
         files ? "local_selection_succeeded" : "sample_selected",
         next.format,
@@ -199,6 +208,7 @@ function Entry({
           : "Could not open the book. Try again.",
       );
     } finally {
+      clearTimeout(timer);
       pending.current = false;
       wait(false);
     }
@@ -217,103 +227,94 @@ function Entry({
           {error}
         </p>
       )}
-      <Selected />
-      <div className="desk">
-        <div>
-          <section
-            className={"drop" + (drag ? " dragging" : "")}
-            onDragOver={(e) => {
-              e.preventDefault();
-              hover(true);
-            }}
-            onDragLeave={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node))
-                hover(false);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              hover(false);
-              void choose(e.dataTransfer.files);
-            }}
-          >
-            <div className="drawing" aria-hidden="true" />
-            <h2>
-              {drag
-                ? "Drop to select"
-                : book
-                  ? "Choose another book"
-                  : "Drop your book here"}
-            </h2>
-            <p>DRM-free EPUB or KEPUB · Up to 32 MiB</p>
-            <input
-              hidden
-              aria-label="Book file"
-              type="file"
-              ref={input}
-              accept=".epub,.kepub,application/epub+zip"
-              onChange={(e) => {
-                if (e.target.files?.length) void choose(e.target.files);
-                e.target.value = "";
+      <input
+        hidden
+        aria-label="Book file"
+        type="file"
+        ref={input}
+        accept=".epub,.kepub,application/epub+zip"
+        onChange={(e) => {
+          if (e.target.files?.length) void choose(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      {book ? (
+        <Selected replace={replace} busy={busy} />
+      ) : (
+        <div className="desk">
+          <div>
+            <section
+              className={"drop" + (drag ? " dragging" : "")}
+              onDragOver={(e) => {
+                e.preventDefault();
+                hover(true);
               }}
-            />
-            <button
-              className="primary"
-              disabled={!ready || busy}
-              onClick={() => input.current?.click()}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node))
+                  hover(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                hover(false);
+                void choose(e.dataTransfer.files);
+              }}
             >
-              <FolderOpen />
-              Choose file
-            </button>
-            <small>
-              <LockKeyhole />
-              Your book stays on this device
-            </small>
-          </section>
-          {!reading && (
-            <div className="create">
-              {tools
-                .filter((t) => t.group === "Create")
-                .map(({ Icon, id, title }) => (
-                  <Link prefetch={false} href={"/" + id} key={id}>
-                    <Icon />
-                    <span>{title}</span>
-                    <ArrowUpRight />
-                  </Link>
-                ))}
+              <div className="drawing" aria-hidden="true" />
+              <h2>
+                {drag
+                  ? "Drop to select"
+                  : busy
+                    ? "Checking book…"
+                    : "Drop your book here"}
+              </h2>
+              <p>DRM-free EPUB or KEPUB · Up to 32 MiB</p>
+
+              <button
+                className="primary"
+                disabled={!ready || busy}
+                onClick={() => input.current?.click()}
+              >
+                <FolderOpen />
+                Choose File
+              </button>
+              <small>
+                <LockKeyhole />
+                Your book stays on this device
+              </small>
+            </section>
+          </div>
+          <section className="sample">
+            <div className="eyebrow">
+              <span />
+              Sample book
+              <span />
             </div>
-          )}
+            <div className="cover" aria-hidden="true">
+              The Quiet
+              <br />
+              Peak
+            </div>
+            <h3>The Quiet Peak</h3>
+            <p>Fuzzy Yeti · Short story</p>
+            <button
+              className="secondary"
+              disabled={!ready || busy}
+              onClick={() => void choose()}
+            >
+              <BookOpen />
+              {converting
+                ? "Convert sample"
+                : editing
+                  ? "Edit sample"
+                  : preview
+                    ? "Preview sample"
+                    : reading
+                      ? "Read sample"
+                      : "Open Sample"}
+            </button>
+          </section>
         </div>
-        <section className="sample">
-          <div className="eyebrow">
-            <span />
-            Sample book
-            <span />
-          </div>
-          <div className="cover" aria-hidden="true">
-            The Quiet
-            <br />
-            Peak
-          </div>
-          <h3>The Quiet Peak</h3>
-          <p>Fuzzy Yeti · Short story</p>
-          <button
-            className="secondary"
-            disabled={!ready || busy}
-            onClick={() => void choose()}
-          >
-            <BookOpen />
-            {converting
-              ? "Convert sample"
-              : editing
-                ? "Edit sample"
-                : preview
-                  ? "Preview sample"
-                  : reading
-                    ? "Read sample"
-                    : "Select sample"}
-          </button>
-        </section>
-      </div>
+      )}
     </>
   );
 }
@@ -327,7 +328,13 @@ export function Workshop({ slug }: { slug: string }) {
       "article-to-epub";
     return (
       <>
-        <h1>{article ? "Article to EPUB" : "Text to EPUB"}</h1>
+        <h1>
+          {
+            tools.find(
+              (t) => t.id === (article ? "article-to-epub" : "text-to-epub"),
+            )?.title
+          }
+        </h1>
         <Creator article={article} />
       </>
     );
@@ -380,7 +387,7 @@ export function Workshop({ slug }: { slug: string }) {
   if (slug === "tools")
     return (
       <>
-        <h1>All tools</h1>
+        <h1>All Tools</h1>
         <p className="intro">
           Write, read, edit, preview and convert books in one workspace.
         </p>
@@ -390,16 +397,16 @@ export function Workshop({ slug }: { slug: string }) {
     );
   return (
     <>
-      <header>
+      <header className="welcome">
         <h1>
-          Reading <em>workshop</em>
+          Your books, <em>your way.</em>
         </h1>
         <p className="intro">
-          Read EPUB and KEPUB books privately on this device.
+          Read, edit, create and convert ebooks. All in one place.
         </p>
       </header>
       <Entry />
-      <Catalogue />
+      <Catalogue selected={!!book} />
     </>
   );
 }

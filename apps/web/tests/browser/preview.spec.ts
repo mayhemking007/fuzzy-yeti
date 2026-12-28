@@ -56,18 +56,18 @@ test("zoom is visual, rotation and presets reflow content", async ({
 test("preview does not overwrite app theme, reader settings or saved position", async ({
   page,
 }) => {
-  await button(page, "Dark theme").click();
+  await page.getByLabel("Dark theme").click();
   await page
     .getByLabel("Book file")
     .setInputFiles("apps/web/tests/fixtures/kobo.kepub.epub");
-  await page.getByText("Read now").click();
+  await page.getByText("Read Book").click();
   await button(page, "Next chapter").click();
   await button(page, "Reading settings").click();
   await button(page, "Sepia").click();
   await button(page, "Close settings").click();
   await expect(page.locator(".running")).toHaveText("Thaw");
   const saved = await store(page);
-  await page.getByRole("link", { name: "Device preview" }).click();
+  await page.getByRole("link", { name: "Device Preview" }).click();
   await expect(page.locator(".preview-chapter")).toHaveText("Thaw");
   await button(page, "Previous chapter").click();
   await button(page, "Dark").click();
@@ -79,13 +79,13 @@ test("preview does not overwrite app theme, reader settings or saved position", 
     "20px",
   );
   await button(page, "Libra 2").click();
-  await expect(page.locator(".shell")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await store(page)).toEqual(saved);
   await page.getByRole("link", { name: "Read book" }).click();
   await expect(page).toHaveURL(/kepub-reader/);
   await expect(page.locator(".reader")).toHaveAttribute("data-paper", "Sepia");
   await expect(page.locator(".running")).toHaveText("Thaw");
-  await page.getByRole("link", { name: "Device preview" }).click();
+  await page.getByRole("link", { name: "Device Preview" }).click();
   await expect(page.locator(".preview-chapter")).toHaveText("Frost");
   await expect(button(page, "Libra 2")).toHaveAttribute("aria-pressed", "true");
   await button(page, "Reset settings").click();

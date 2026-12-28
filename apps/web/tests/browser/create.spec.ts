@@ -192,12 +192,18 @@ test("URL import requires replacement confirmation and image consent", async ({
   await page.goto(origin + "/article-to-epub/");
   await field(page, "Source URL").fill(source);
   await writing(page).fill("My text");
-  page.once("dialog", (d) => d.dismiss());
   await button(page, "Import article").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancel" })
+    .click();
   await expect(button(page, "Import article")).toBeEnabled();
   await expect(writing(page)).toContainText("My text");
-  page.once("dialog", (d) => d.accept());
   await button(page, "Import article").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue" })
+    .click();
   await expect(writing(page)).toContainText("A long walk");
   await expect(field(page, "Author")).toHaveValue("Ada");
   await button(page, "Export EPUB").click();
@@ -205,8 +211,11 @@ test("URL import requires replacement confirmation and image consent", async ({
     "missing images",
   );
   expect(images).toBe(0);
-  page.once("dialog", (d) => d.accept());
   await button(page, "Retrieve image").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue" })
+    .click();
   await expect(writing(page).locator("img")).toHaveCount(1);
   const book = await download(page, info, "Mountains.epub");
   expect(book.files.has("EPUB/images/img1.png")).toBe(true);
@@ -280,15 +289,13 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   await page.goto(origin + "/text-to-epub/");
   await field(page, "Title").fill("Keep this");
   await writing(page).fill("Before");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  const dialog = page.waitForEvent("dialog");
-  const clear = page.getByText("Clear local data").click();
-  const warning = await dialog;
-  const message = warning.message();
-  await warning.dismiss();
-  await clear;
-  expect(message).toContain("writing drafts");
+  await page.getByLabel("Open settings").click();
+  await page
+    .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText("unsaved work");
   await page.keyboard.press("Escape");
+  await page.locator("aside").getByText("Create New EPUB").click();
   await button(page, "Preview").click();
   await expect(page.frameLocator("iframe").getByText("Before")).toBeVisible();
   await page.getByLabel("Return to writing").click();

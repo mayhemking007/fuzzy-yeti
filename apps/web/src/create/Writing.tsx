@@ -1,3 +1,4 @@
+import { ask, linkPrompt } from "../dialog";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
@@ -180,8 +181,8 @@ export function Writing(props: Props) {
       "Link",
       "link",
       Link2,
-      () => {
-        const input = prompt(
+      async () => {
+        const input = await linkPrompt(
           "Enter an HTTP or HTTPS link, or leave blank to remove it.",
           editor.getAttributes("link").href ?? "",
         );
@@ -342,9 +343,9 @@ export function Writing(props: Props) {
                 {new URL(remote).hostname}. Only its URL will be sent.
               </p>
               <button
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
+                    await ask(
                       "Send this image URL to our server for retrieval?\n" +
                         remote,
                     )

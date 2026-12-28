@@ -9,7 +9,7 @@ import {
   LockKeyhole,
   Pencil,
 } from "lucide-react";
-import { BookError, openBook, raster } from "@fuzzy-yeti/epub-core";
+import { BookError, openBook } from "@fuzzy-yeti/epub-core";
 import { alreadyConverted, checkInput } from "@fuzzy-yeti/epub-core/conversion";
 import type { Selection } from "../book";
 import { Workspace } from "../shell";
@@ -17,25 +17,7 @@ import { record } from "../events";
 import { convert, type Input } from "./convert";
 import "./convert.css";
 
-function size(bytes: number) {
-  return bytes < 1048576
-    ? Math.ceil(bytes / 1024) + " KiB"
-    : (bytes / 1048576).toFixed(1) + " MiB";
-}
-function useUrl(blob?: Blob) {
-  const [url, set] = useState("");
-  useEffect(() => {
-    if (!blob) {
-      set("");
-      return;
-    }
-    const href = URL.createObjectURL(blob);
-    set(href);
-    return () => URL.revokeObjectURL(href);
-  }, [blob]);
-  return url;
-}
-
+import { size, useUrl, coverArt } from "../summary";
 export default function Converter({ selection }: { selection: Selection }) {
   const { edit, setBook, converted, setConverted } = useContext(Workspace);
   const edited = edit && edit.current !== edit.initial ? edit : undefined;
@@ -70,12 +52,7 @@ export default function Converter({ selection }: { selection: Selection }) {
       if (signal.aborted) return;
       if (selection.format !== "KEPUB" && !alreadyConverted(book))
         checkInput(book);
-      if (book.cover) {
-        const bytes = book.files.get(book.cover),
-          type = book.resources.get(book.cover);
-        if (bytes && type && raster(bytes, type))
-          art(new Blob([bytes], { type }));
-      }
+      art(coverArt(book));
       ready({ book, file: draft?.file ?? selection.file });
     }
     prepare()
@@ -181,7 +158,7 @@ export default function Converter({ selection }: { selection: Selection }) {
                   Read book
                 </Link>{" "}
                 <Link href="/ebook-preview/" prefetch={false}>
-                  Device preview
+                  Device Preview
                 </Link>
               </>
             ) : converted ? (

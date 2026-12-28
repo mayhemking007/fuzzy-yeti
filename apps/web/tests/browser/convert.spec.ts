@@ -34,7 +34,7 @@ for (const two of [true, false])
       if (!two) {
         const editor = page.locator(".editor");
         await editor.getByLabel("Title", { exact: true }).fill("Pines");
-        await editor.getByText("Manage chapters").click();
+        await editor.getByText("Manage Book Chapters").click();
         await editor.getByLabel("Move chapter 2 up").click();
         await editor.getByText("Convert to KEPUB").click();
       }
@@ -123,10 +123,8 @@ test("rejects protected books and recognizes existing KEPUBs", async ({
   await page
     .getByLabel("Book file")
     .setInputFiles("apps/web/tests/fixtures/protected.epub");
-  await expect(page.locator(".converter [role=alert]")).toContainText(
-    /encrypted/i,
-  );
-  await button(page, "Choose another book").click();
+  await expect(page.locator("main [role=alert]")).toContainText(/encrypted/i);
+
   await page.getByLabel("Book file").setInputFiles({
     name: "renamed.epub",
     mimeType: "application/epub+zip",

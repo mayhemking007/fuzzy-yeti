@@ -10,7 +10,7 @@ test("malformed books fail safely and allow recovery", async ({ page }) => {
     "Could not read",
   );
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByText("Choose another book").click();
+
   await page.getByText("Read sample").click();
   await expect(
     frame(page).getByRole("heading", { name: "The Quiet Peak" }),
@@ -33,7 +33,7 @@ async function open(page: Page, name: string) {
   await page
     .getByLabel("Book file")
     .setInputFiles("apps/web/tests/fixtures/" + name + ".epub");
-  await page.getByText("Read now").click();
+  await page.getByText("Read Book").click();
   await expect(frame(page).getByText("First snow")).toBeVisible();
 }
 test("sample opens locally and leaves focus mode", async ({ page }) => {
@@ -81,9 +81,14 @@ test("page turns, nested contents, reading settings and resume", async ({
     frame(page).getByText("The reply", { exact: true }),
   ).toBeInViewport();
   await page.getByLabel("Back to workshop").click();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
-  page.once("dialog", (d) => d.accept());
-  await page.getByText("Clear local data").click();
+  await page.getByLabel("Open settings").click();
+  await page
+    .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
+    .click();
   expect(
     await page.evaluate(() =>
       Object.keys(localStorage).filter((k) => k.startsWith("fy-")),
