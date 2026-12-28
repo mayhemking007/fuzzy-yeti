@@ -3,7 +3,12 @@ import type { Mark } from "../reader/layout";
 import { presets, presetDefaults } from "./presets";
 
 export type View = ReturnType<typeof presetDefaults> & { cover: boolean };
-export type PreviewSession = { view: View; settings: Preferences; mark?: Mark };
+export type PreviewSession = {
+  view: View;
+  settings: Preferences;
+  mark?: Mark;
+  path?: string;
+};
 // A selection owns its temporary preview state, even when switching routes.
 // Replacing or clearing the File lets the browser reclaim the entry.
 const sessions = new WeakMap<File, PreviewSession>();

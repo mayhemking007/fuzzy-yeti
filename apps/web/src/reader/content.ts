@@ -17,7 +17,7 @@ export const template = `<!doctype html><html><head>
 @font-face{font-family:Literata;src:url(/literata.woff2)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
-body{padding:26px var(--margin);font:var(--size)/var(--spacing) var(--font);overflow-wrap:anywhere}
+body{padding:clamp(10px,4vh,26px) var(--margin);font:var(--size)/var(--spacing) var(--font);overflow-wrap:anywhere}
 main{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-anchor:none}
 main.pages{column-width:100vw;column-gap:${gutter}px;column-fill:auto;overflow:hidden}
 .pages article+article{break-before:column}
@@ -27,8 +27,8 @@ h1{font-size:1.95em;margin:.75em 0 1em}
 img{max-width:100%;max-height:72vh;object-fit:contain}
 a{color:inherit;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
 p{margin:.8em 0}blockquote{margin-inline:1em;padding-left:1em;border-left:2px solid}
-pre{white-space:pre-wrap}
-table{border-collapse:collapse;max-width:100%;table-layout:fixed}td,th{border:1px solid;padding:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;max-width:100%;table-layout:fixed}td,th{border:1px solid;padding:4px}
 figure{margin-inline:0}figcaption{font-size:.85em}
 </style></head><body><main tabindex="0" aria-label="Book text"></main></body></html>`;
 const tags = new Set(
@@ -50,7 +50,8 @@ export function populate(
   const urls = new Map<string, string>(),
     anchors = new Map<string, HTMLElement>();
   const articles: HTMLElement[] = [],
-    blocks: HTMLElement[] = [];
+    blocks: HTMLElement[] = [],
+    starts: number[] = [];
   let pixels = 0,
     omitted = false;
   const dispose = () => {
@@ -133,10 +134,11 @@ export function populate(
       articles.push(article);
       main.append(article);
       const start = blocks.length;
+      starts.push(start);
       for (const child of body.children) append(article, child, index);
       if (start === blocks.length) blocks.push(article);
     });
-    return { main, anchors, articles, blocks, dispose, omitted };
+    return { main, anchors, articles, blocks, starts, dispose, omitted };
   } catch (error) {
     dispose();
     throw error;

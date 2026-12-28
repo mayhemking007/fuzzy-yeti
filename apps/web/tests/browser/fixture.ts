@@ -2,7 +2,12 @@ import { sample } from "./export";
 import { pack } from "../../../../packages/epub-core/src/write";
 import { openBook } from "@fuzzy-yeti/epub-core";
 const signal = new AbortController().signal;
-export async function fixture(two: boolean, linked = false, kobo = false) {
+export async function fixture(
+  two: boolean,
+  linked = false,
+  kobo = false,
+  passage = "",
+) {
   const id = "urn:uuid:bca63796-6637-4739-b68c-56ea4becf59d";
   const files = new Map<string, Uint8Array<ArrayBuffer>>();
   function add(path: string, body: string) {
@@ -40,7 +45,8 @@ export async function fixture(two: boolean, linked = false, kobo = false) {
           '</h1><p><img src="a.jpg" alt="Mountain"/>' +
           (kobo ? '<span class="koboSpan" id="kobo.1.1">Leaf</span>' : "Leaf") +
           (linked ? '<a href="Oak.xhtml">See Oak</a>' : "") +
-          "</p>",
+          "</p>" +
+          (passage && n === "Pine" ? "<p>" + passage + "</p>" : ""),
       ),
     );
   add(

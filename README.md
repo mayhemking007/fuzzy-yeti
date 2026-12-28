@@ -8,7 +8,9 @@ Read a book, fix its cover or chapter order, and prepare a copy for Kobo. You ca
 
 Open **EPUB Reader** and choose **Read sample** to start _The Quiet Peak_, a short story included with Fuzzy Yeti. Use the arrow keys to turn pages and **Aa** to adjust the type, spacing, and reading mode.
 
-Switch to **Device Preview** to see how the same page reflows on a smaller screen. Try the cover in grayscale, then return to **Read**. Your reading position and preferences are independent of the preview.
+Use the theme button to cycle through Paper, Sepia, and Dark. Under **Aa**, choose a Paper, Seamless, or Framed layout and adjust the reading width. Drag the progress slider to move through the book. Fullscreen keeps the theme and navigation controls within reach. Press **Escape** to return.
+
+Switch to **Device Preview** to see how the passage reflows on a smaller screen. Hide either side panel for more room, or zoom in without changing the simulated viewport. Choose **Read** to continue from the passage you reached in the preview. Page numbers can change with the layout. The reader and preview keep separate display settings.
 
 To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. The selected book follows you between tools.
 

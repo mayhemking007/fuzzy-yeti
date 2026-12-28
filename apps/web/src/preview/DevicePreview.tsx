@@ -15,6 +15,7 @@ import {
   X,
   Settings2,
   PanelLeft,
+  PanelRight,
   Info,
   RectangleVertical,
   RectangleHorizontal,
@@ -71,6 +72,8 @@ export function DevicePreview({
   warning,
   reset,
 }: Props) {
+  const [left, setLeft] = useState(true),
+    [right, setRight] = useState(true);
   const [view, setView] = useState(session.view);
   const { device, landscape, grayscale, zoom, cover } = view;
   const { width, height } = viewport(device, landscape);
@@ -111,24 +114,26 @@ export function DevicePreview({
             </button>
           ))}
       </div>
-      <fieldset>
-        <legend>Orientation</legend>
-        <div className="choices">
-          {[false, true].map((horizontal) => (
-            <button
-              key={String(horizontal)}
-              aria-pressed={horizontal === landscape}
-              onClick={() => {
-                update({ landscape: horizontal, zoom: 1 });
-                record("preview_orientation_changed");
-              }}
-            >
-              {horizontal ? <RectangleHorizontal /> : <RectangleVertical />}
-              {horizontal ? "Landscape" : "Portrait"}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {device.category !== "Desktop" && (
+        <fieldset>
+          <legend>Orientation</legend>
+          <div className="choices">
+            {[false, true].map((horizontal) => (
+              <button
+                key={String(horizontal)}
+                aria-pressed={horizontal === landscape}
+                onClick={() => {
+                  update({ landscape: horizontal, zoom: 1 });
+                  record("preview_orientation_changed");
+                }}
+              >
+                {horizontal ? <RectangleHorizontal /> : <RectangleVertical />}
+                {horizontal ? "Landscape" : "Portrait"}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="mode-picker">
         <fieldset>
           <legend>Preview</legend>
@@ -178,7 +183,7 @@ export function DevicePreview({
         />
         Grayscale
       </label>
-      <div className="options">{controls}</div>
+      {!cover && <div className="options">{controls}</div>}
       <button
         className="outline-control"
         onClick={() => {
@@ -277,15 +282,28 @@ export function DevicePreview({
           Display
         </button>
       </div>
-      <div className="bench">
-        <section className="preview-panel">{deviceControls}</section>
+      <div className="bench" data-left={left} data-right={right}>
+        <section id="device-options" className="preview-panel">
+          {deviceControls}
+        </section>
         <div className="canvas">
           <div className="frame-tools">
-            <span>
-              {device.name} · {width} × {height}
+            <button
+              className="panel-toggle"
+              aria-expanded={left}
+              aria-controls="device-options"
+              aria-label="Device panel"
+              title={left ? "Hide device panel" : "Show device panel"}
+              onClick={() => setLeft(!left)}
+            >
+              <PanelLeft />
+            </button>
+            <span title="Simulated viewport in CSS pixels">
+              {device.name} · {width} × {height} CSS px
             </span>
             <div>
               <button
+                title="Zoom out"
                 aria-label="Zoom out"
                 disabled={zoom <= 0.5}
                 onClick={() => update({ zoom: zoom - 0.25 })}
@@ -300,6 +318,7 @@ export function DevicePreview({
                 {zoom === 1 ? "Fit" : Math.round(zoom * 100) + "%"}
               </button>
               <button
+                title="Zoom in"
                 aria-label="Zoom in"
                 disabled={zoom >= 3}
                 onClick={() => update({ zoom: zoom + 0.25 })}
@@ -307,6 +326,16 @@ export function DevicePreview({
                 <Plus />
               </button>
             </div>
+            <button
+              className="panel-toggle"
+              aria-expanded={right}
+              aria-controls="display-options"
+              aria-label="Display panel"
+              title={right ? "Hide display panel" : "Show display panel"}
+              onClick={() => setRight(!right)}
+            >
+              <PanelRight />
+            </button>
           </div>
           <DeviceFrame book={book} view={view} surface={surface} />
           {cover ? (
@@ -326,11 +355,13 @@ export function DevicePreview({
             </>
           )}
         </div>
-        <section className="preview-panel">{displayControls}</section>
+        <section id="display-options" className="preview-panel">
+          {displayControls}
+        </section>
       </div>
       <div className="disclaimer">
         <Info />
-        Approximate preview. Actual device rendering may vary.
+        Approximate device preview. Actual device rendering may vary.
       </div>
       <Dialog
         className="modal preview-panel"
