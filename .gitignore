@@ -12,3 +12,13 @@ next-env.d.ts
 test-results/
 playwright-report/
 apps/web/public/kepubify/
+
+# Internal project documentation
+/AGENTS.md
+/ARCHITECTURE.md
+/DESIGN.md
+/ENGINEERING.md
+/LAUNCH.md
+/PRODUCT.md
+/REQUIREMENTS.md
+/ROADMAP.md
