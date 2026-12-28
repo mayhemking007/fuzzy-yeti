@@ -185,7 +185,10 @@ function Entry({
       )
         return;
       setBook(next);
-      record(files ? "local_selection_succeeded" : "sample_selected");
+      record(
+        files ? "local_selection_succeeded" : "sample_selected",
+        next.format,
+      );
     } catch (e) {
       record("local_selection_failed");
       fail(
@@ -318,15 +321,17 @@ export function Workshop({ slug }: { slug: string }) {
   const { book, setBook } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
   const preview = slug === "ebook-preview";
-  if (tool?.group === "Create" || (tool?.group === "Edit" && book?.creator))
+  if (tool?.group === "Create" || (tool?.group === "Edit" && book?.creator)) {
+    const article =
+      (book?.creator && tool.group === "Edit" ? book.creator : slug) ===
+      "article-to-epub";
     return (
-      <Creator
-        article={
-          (book?.creator && tool.group === "Edit" ? book.creator : slug) ===
-          "article-to-epub"
-        }
-      />
+      <>
+        <h1>{article ? "Article to EPUB" : "Text to EPUB"}</h1>
+        <Creator article={article} />
+      </>
     );
+  }
   if (tool?.group === "Convert")
     return book ? (
       <Converter selection={book} />

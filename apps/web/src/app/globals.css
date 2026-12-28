@@ -608,3 +608,72 @@ textarea {
     right: 12px;
   }
 }
+.feedback label {
+  display: block;
+  margin-bottom: 14px;
+}
+.feedback :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--muted);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 5px;
+}
+.modal {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.reference,
+.guide,
+.endlinks {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+.reference h1 {
+  padding-right: 90px;
+}
+.reference h2,
+.guide h2 {
+  margin-top: 1.6em;
+  font: 500 1.55rem var(--serif);
+}
+.reference p,
+.guide p {
+  margin: 1em 0;
+  line-height: 1.75;
+}
+.reference a:not(.primary),
+.guide a,
+.endlinks a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--action);
+  display: inline;
+}
+.endlinks,
+.guide {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+.endlinks {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+.endlinks a {
+  min-height: 28px;
+}
+.guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+@media (max-width: 600px) {
+  .reference h1 {
+    padding-right: 0;
+  }
+}

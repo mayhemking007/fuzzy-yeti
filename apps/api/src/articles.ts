@@ -1,3 +1,4 @@
+import { browserAccess } from "./access.ts";
 import { Worker } from "node:worker_threads";
 import express from "express";
 import { imageSize } from "image-size";
@@ -61,37 +62,14 @@ export function articles(fetchPage = retrieve) {
     { until: number; articles: number; images: number }
   >();
   let active = 0;
-  const origins = new Set(
-    process.env.WEB_ORIGIN
-      ? [process.env.WEB_ORIGIN]
-      : ["http://127.0.0.1:3000", "http://localhost:3000"],
-  );
-  router.use((req, res, next) => {
-    res
-      .set("Cache-Control", "no-store")
-      .set("X-Content-Type-Options", "nosniff");
-    const origin = req.get("origin");
-    if (origin && !origins.has(origin)) {
-      res.sendStatus(403);
-      return;
-    }
-    if (origin) res.set("Access-Control-Allow-Origin", origin).vary("Origin");
-    if (req.method === "OPTIONS") {
-      res
-        .set("Access-Control-Allow-Methods", "POST")
-        .set("Access-Control-Allow-Headers", "Content-Type")
-        .sendStatus(204);
-      return;
-    }
-    next();
-  });
+  browserAccess(router);
   router.use(express.json({ limit: "32kb", inflate: false }));
   router.post(["/extract", "/image"], async (req, res) => {
     const image = req.path === "/image";
     const data = body.safeParse(req.body);
     if (!data.success) throw new RetrievalError("INVALID_URL");
     const now = Date.now(),
-      key = req.socket.remoteAddress ?? "unknown";
+      key = req.ip ?? "unknown";
     for (const [host, c] of clients) if (c.until <= now) clients.delete(host);
     const client = clients.get(key) ?? {
       until: now + 60000,

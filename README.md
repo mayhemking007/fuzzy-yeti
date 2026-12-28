@@ -1,12 +1,12 @@
 # Fuzzy Yeti
 
-Phase 06 adds a shared writing desk for local book creation, formatted paste and optional public article import. Physical Kobo verification remains open.
+Phase 07 adds feedback, opt-in diagnostics, public guides and [release preparation](LAUNCH.md). Physical Kobo verification remains open.
 
 ## Try the workshop
 
 Drop an EPUB or KEPUB on the homepage and choose **Read now**. Alternatively, open either reader and choose **Read sample** for _The Quiet Peak_ (original CC0 short story). Use Contents for chapters, Aa for typography, appearances and reading mode, and the arrow keys or buttons to turn pages. Escape leaves distraction-free mode.
 
-Reopen the same file to resume. The app keeps the original file in tab memory. It saves your theme, reading settings and positions keyed by a local file fingerprint in browser storage when available. Nothing syncs across devices. Workshop settings clears this data, the active selection and session event counts. Feedback can be copied locally. No analytics or feedback service receives data.
+Reopen the same file to resume. The app keeps the original file in tab memory. It saves your theme, reading settings and positions keyed by a local file fingerprint in browser storage when available. Nothing syncs across devices. Workshop settings clears this data, the active selection and session event counts. Feedback leaves the browser only on submission. External analytics are disabled in local builds.
 
 ## Create a book
 
@@ -57,6 +57,7 @@ Use Node 22.14.0 (`.node-version`) and pnpm 10.17.1 (`packageManager`). With Cor
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm --filter @fuzzy-yeti/api db:generate
 pnpm dev
 ```
 
@@ -65,6 +66,12 @@ Open [the page](http://127.0.0.1:3000) and [API health](http://127.0.0.1:4000/he
 For article import, run both local servers with `pnpm dev`. The browser defaults to the loopback API on port 4000. For other local origins, set `NEXT_PUBLIC_API_ORIGIN` in the web development environment and `WEB_ORIGIN` on the API to the exact frontend origin without a trailing slash. Restart after changing configuration. Static builds read the public API origin at build time.
 
 No secrets or hosted services are required. To override the API port, copy `.env.example` to `.env` at the repository root before starting development. Use a free port from 1 to 65535. Keep production data and credentials out of development, CI and frontend code.
+
+### Local feedback
+
+Use an empty local PostgreSQL 17 database. Set `DATABASE_URL` in the API process environment and run `pnpm --filter @fuzzy-yeti/api db:migrate` before starting the API. Prisma CLI commands need the variable exported in the shell. The development server can also read it from the root `.env`. Stop a running API before regenerating Prisma on Windows if the query engine is locked. Without a database the other tools still work and submission reports a delivery problem.
+
+The persistence test requires `FEEDBACK_DB_TEST=1` and a migrated, disposable database named `fy_test` on loopback. It exercises expiry, so never use a shared database. Run `pnpm test` with both variables set. CI starts its own PostgreSQL service.
 
 ## Verification
 

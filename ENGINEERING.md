@@ -17,7 +17,7 @@ Keep `main` stable and protected as the only permanent branch. Start short-lived
 Use one GitHub Actions workflow, `ci.yml`, for pull requests targeting `main` and pushes to `main`. Install from the frozen lockfile, lint, typecheck, run automated tests and verify application builds. Add EPUBCheck for supported generated fixtures when the engine exists. CI needs no deployment secrets. Merging never deploys.
 
 ## Production release runbook (launch preparation onward)
-1. Add a manually triggered production workflow during launch preparation. Prevent overlapping deployments. Do not build promotion or automated rollback pipelines.
+1. Use the manually triggered [production workflow](.github/workflows/production.yml) only after the [launch checklist](LAUNCH.md) passes. Prevent overlapping deployments. Do not build promotion or automated rollback pipelines.
 2. Select an exact `main` SHA with passing CI. Verify critical flows locally against its release builds. Record the owner's explicit approval of that SHA. Recheck and obtain fresh approval if the candidate changes.
 3. Confirm production configuration, backups and migration compatibility. Deploy only the approved SHA. Pin source, lockfile and runtime for rebuilds. Record deployed revision and artifact digest.
 4. Verify health, deployed SHA, sample reader, article API, export, feedback and telemetry. Monitor errors and document release notes.

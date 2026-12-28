@@ -167,11 +167,13 @@ function Desk({
         a.href = href;
         a.download = output.name;
         document.body.appendChild(a);
+        record("export_ready", selection.format);
         a.click();
+        record("edit_download", selection.format);
         a.remove();
         setTimeout(() => URL.revokeObjectURL(href), 30000);
         setEdit({ ...s, saved: d });
-        record("export_ready");
+
         tell("Copy prepared. Check your browser downloads.");
       }
     } catch (e) {

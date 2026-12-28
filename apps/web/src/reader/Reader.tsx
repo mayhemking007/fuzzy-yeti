@@ -59,8 +59,8 @@ export default function Reader({
   useEffect(() => {
     if (stale) return;
     const controller = new AbortController();
-    record("tool_entry");
-    if (!preview) record("reader_started");
+    if (preview) record("preview_started", format);
+    if (!preview) record("reader_started", format);
     const timer = setTimeout(() => {
       controller.abort();
       fail("Opening took too long. Try a smaller book.");

@@ -195,7 +195,7 @@ export default function Creator({ article }: { article: boolean }) {
         try {
           file = await generate(d, signal);
           if (signal.aborted) return;
-          record("generation_completed");
+          record("generation_completed", "EPUB");
         } catch (e) {
           if (!signal.aborted) record("generation_failed");
           throw e;
@@ -212,7 +212,7 @@ export default function Creator({ article }: { article: boolean }) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(href), 30000);
-        record("epub_download");
+        record("epub_download", "EPUB");
         tell("EPUB prepared. Check your downloads.");
         last.current.key = "";
         setCreation({ ...state, saved: d });
@@ -248,7 +248,7 @@ export default function Creator({ article }: { article: boolean }) {
   return (
     <section className="creator">
       <div className="eyebrow">Writing desk</div>
-      <h1>{article ? "Article to EPUB" : "Text to EPUB"}</h1>
+
       <p className="intro">
         Writing and pasted text stay on this device. Drafts last until you
         reload or clear this tab.

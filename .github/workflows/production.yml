@@ -1,0 +1,88 @@
+name: Approved production release
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full owner-approved and locally verified main SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.sha == inputs.sha && github.actor == vars.RELEASE_OWNER && github.triggering_actor == github.actor
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      - name: Build approved web bundle
+        env:
+          RELEASE: "true"
+          SITE_OPERATOR: ${{ vars.SITE_OPERATOR }}
+          SITE_CONTACT: ${{ vars.SITE_CONTACT }}
+          SITE_JURISDICTION: ${{ vars.SITE_JURISDICTION }}
+          NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
+          NEXT_PUBLIC_API_ORIGIN: ${{ vars.NEXT_PUBLIC_API_ORIGIN }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
+          NEXT_PUBLIC_COFFEE_URL: ${{ vars.NEXT_PUBLIC_COFFEE_URL }}
+        run: |
+          pnpm --filter @fuzzy-yeti/web build
+          echo "$GITHUB_SHA" > apps/web/out/revision.txt
+          find apps/web/out -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum
+      - name: Check latest main and CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPROVED: ${{ inputs.sha }}
+        run: |
+          test "$APPROVED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --limit 1 --json conclusion --jq '.[0].conclusion')" = success
+      - name: Deploy exact API revision and wait for health
+        env:
+          KEY: ${{ secrets.RENDER_API_KEY }}
+          SERVICE: ${{ vars.RENDER_SERVICE_ID }}
+          API: ${{ vars.NEXT_PUBLIC_API_ORIGIN }}
+        run: |
+          set -euo pipefail
+          url="https://api.render.com/v1/services/${SERVICE:?}/deploys"
+          auth="Authorization: Bearer ${KEY:?}"
+          id=$(curl -fsS -H "$auth" -H 'Content-Type: application/json' -d "{\"commitId\":\"$GITHUB_SHA\"}" "$url" | jq -er .id)
+          for i in {1..60}; do
+            deploy=$(curl -fsS -H "$auth" "$url/$id")
+            case "$(jq -r .status <<< "$deploy")" in
+              live)
+                test "$(jq -r .commit.id <<< "$deploy")" = "$GITHUB_SHA"
+                curl -fsS "$API/health" | jq -e '.data.status == "ok"'
+                exit 0 ;;
+              *failed|canceled|deactivated) exit 1 ;;
+            esac
+            sleep 10
+          done
+          exit 1
+      - name: Publish static export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.PAGES_PROJECT }}
+          SITE: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
+        run: |
+          pnpm dlx wrangler@4.59.2 pages deploy apps/web/out --project-name="${PROJECT:?}" --branch=main --commit-hash="$GITHUB_SHA"
+          for i in {1..12}; do
+            if test "$(curl -fsS "$SITE/revision.txt?sha=$GITHUB_SHA")" = "$GITHUB_SHA"; then exit 0; fi
+            sleep 5
+          done
+          exit 1

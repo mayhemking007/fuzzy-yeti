@@ -75,13 +75,20 @@ Local evidence on `feature/book-creation` includes 63 Vitest checks and 31 Playw
 Gate: manual paste works independently and after failed extraction; both paths produce valid offline-readable books.
 
 ## 07 — Launch preparation (R-09–R-11)
-- [ ] Complete feedback persistence, retention, abuse protection and telemetry privacy checks.
-- [ ] Verify donation provider India payout eligibility; add support CTA, no ad integration.
-- [ ] SEO metadata, canonical URLs, sitemap, robots, help, privacy policy and terms.
-- [ ] Cross-browser/mobile/accessibility tests, performance limits, security checks, license notices.
-- [ ] Evaluate hosting eligibility, costs, static export and WASM limits. Rehearse backup and restore locally.
-- [ ] Select domain and production config, validate backend packaging (Docker if needed), prepare manual production deployment and recovery instructions.
+- [x] Complete feedback persistence, retention, abuse protection and telemetry privacy checks.
+- [x] Verify provider support for India and implement a configurable support CTA without ads.
+- [ ] Confirm the owner's payout account and profile.
+- [x] Implement metadata, canonicals, sitemap, robots, help, privacy and terms templates.
+- [ ] Approve final operator details, terms, disclosures and retention settings.
+- [x] Run three browser engines, mobile viewport checks, axe, security tests and generate dependency notices.
+- [ ] Confirm physical-device behavior, performance budgets and final license review.
+- [x] Compare hosting prices and limits, validate static assets and rehearse local backup and restore.
+- [ ] Confirm commercial eligibility, memory headroom and budget.
+- [x] Validate native Node packaging locally, prepare manual release automation and recovery instructions.
+- [ ] Select domain and production configuration.
 - [ ] Verify the candidate `main` SHA locally using release builds and confirm CI passes.
+Local evidence on `feature/launch-preparation` is in [LAUNCH.md](LAUNCH.md). Hosted CI and main verification remain pending. No release has been deployed.
+
 Gate: all pre-deployment requirements are met or explicitly revised by the owner. Live infrastructure and post-deployment checks belong to Phase 08.
 
 ## 08 — Public V1

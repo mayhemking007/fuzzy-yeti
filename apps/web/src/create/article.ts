@@ -1,3 +1,4 @@
+import { apiOrigin } from "../origin";
 import { BookError } from "@fuzzy-yeti/epub-core";
 import { publicLink } from "@fuzzy-yeti/epub-core/create";
 import { durationSince, record } from "../events";
@@ -7,11 +8,7 @@ async function request(
   url: string,
   signal: AbortSignal,
 ) {
-  const base =
-    process.env.NEXT_PUBLIC_API_ORIGIN ??
-    (["localhost", "127.0.0.1"].includes(location.hostname)
-      ? "http://127.0.0.1:4000"
-      : "");
+  const base = apiOrigin();
   const start = performance.now();
   record("server_retrieval");
   const response = await fetch(base + "/api/v1/articles/" + path, {

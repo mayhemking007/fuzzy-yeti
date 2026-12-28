@@ -53,7 +53,6 @@ export default function Converter({ selection }: { selection: Selection }) {
     [selection, input],
   );
   useEffect(() => {
-    record("tool_entry");
     const controller = new AbortController(),
       signal = controller.signal;
     const timer = setTimeout(() => {
@@ -107,7 +106,7 @@ export default function Converter({ selection }: { selection: Selection }) {
       const output = await convert(input, controller.signal, stage);
       if (!controller.signal.aborted) {
         setConverted(output);
-        record("conversion_completed");
+        record("conversion_completed", "KEPUB");
       }
     } catch (e) {
       if (controller.signal.reason === "timeout")
@@ -199,7 +198,7 @@ export default function Converter({ selection }: { selection: Selection }) {
                     className="primary"
                     href={download}
                     download={converted.name}
-                    onClick={() => record("conversion_download")}
+                    onClick={() => record("conversion_download", "KEPUB")}
                   >
                     <Download />
                     Download KEPUB

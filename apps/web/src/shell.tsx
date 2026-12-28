@@ -1,4 +1,7 @@
 "use client";
+import { Feedback } from "./feedback";
+import { CircleHelp, Heart } from "lucide-react";
+import { TelemetrySettings, monitor } from "./monitor";
 import {
   createContext,
   useCallback,
@@ -94,8 +97,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false),
     [collapsed, collapse] = useState(false),
     [memoryOnly, memory] = useState(false);
-  const [panel, show] = useState("Settings"),
-    [copied, copy] = useState("");
+  const [resetCount, resetMetrics] = useState(0);
+  const [panel, show] = useState("Settings");
+  const trigger = useRef<HTMLButtonElement | null>(null);
   const drawer = useRef<HTMLDialogElement>(null),
     modal = useRef<HTMLDialogElement>(null);
   const path = usePathname().replace(/\/$/, "");
@@ -110,6 +114,10 @@ export function Shell({ children }: { children: ReactNode }) {
     wide.addEventListener("change", close);
     return () => wide.removeEventListener("change", close);
   }, []);
+  useEffect(monitor, []);
+  useEffect(() => {
+    if (tools.some((t) => "/" + t.id === path)) record("tool_entry");
+  }, [path]);
   function change(value: boolean, reset = false) {
     setDark(value);
     try {
@@ -123,7 +131,7 @@ export function Shell({ children }: { children: ReactNode }) {
   function open(name: string) {
     drawer.current?.close();
     show(name);
-    copy("");
+
     if (name === "Feedback") record("feedback_opened");
     modal.current?.showModal();
   }
@@ -186,6 +194,8 @@ export function Shell({ children }: { children: ReactNode }) {
                 .map((t) => item(t.title, t.Icon, t.id))}
             </div>
           ))}
+          {item("Help", CircleHelp, "help")}
+          {item("Support", Heart, "support")}
         </nav>
         <footer>
           {(
@@ -198,7 +208,14 @@ export function Shell({ children }: { children: ReactNode }) {
               key={label}
               title={label}
               aria-label={label}
-              onClick={() => open(label)}
+              onClick={(e) => {
+                trigger.current = mobile
+                  ? document.querySelector<HTMLButtonElement>(
+                      'button[aria-label="Open navigation"]',
+                    )
+                  : e.currentTarget;
+                open(label);
+              }}
             >
               <Icon />
               <span>{label}</span>
@@ -265,9 +282,21 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <main id="main" tabIndex={-1}>
             {children}
+            <div className="endlinks">
+              {["help", "privacy", "terms", "licenses"].map((id) => (
+                <Link prefetch={false} key={id} href={"/" + id}>
+                  {id[0]?.toUpperCase() + id.slice(1)}
+                </Link>
+              ))}
+            </div>
           </main>
         </div>
-        <dialog ref={modal} className="modal" aria-labelledby="dialog-title">
+        <dialog
+          onClose={() => trigger.current?.focus()}
+          ref={modal}
+          className="modal"
+          aria-labelledby="dialog-title"
+        >
           <div className="flex items-center justify-between">
             <h2 id="dialog-title">{panel}</h2>
             <button
@@ -286,10 +315,10 @@ export function Shell({ children }: { children: ReactNode }) {
                   : "This browser saves your theme, reading preferences and book positions."}
               </p>
               <p>
-                Books, writing drafts and anonymous event counts stay in this
-                tab until you reload or clear them. Nothing is sent to analytics
-                services.
+                Books and writing drafts stay in this tab until you reload or
+                clear them.
               </p>
+              <TelemetrySettings key={resetCount} />
               <button
                 className="primary"
                 onClick={() => {
@@ -308,11 +337,13 @@ export function Shell({ children }: { children: ReactNode }) {
                   setEdit(undefined);
                   clearEvents();
                   try {
+                    localStorage.removeItem("fy-metrics");
                     clearReader();
                   } catch {
                     memory(true);
                   }
                   change(false, true);
+                  resetMetrics((n) => n + 1);
                   modal.current?.close();
                 }}
               >
@@ -320,29 +351,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </>
           ) : (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const text = new FormData(e.currentTarget).get("message");
-                try {
-                  await navigator.clipboard.writeText(String(text));
-                  copy("Copied. No feedback was sent.");
-                } catch {
-                  copy("Select your text and copy it manually.");
-                }
-              }}
-            >
-              <p>
-                Feedback delivery is coming later. Draft a note here and copy it
-                for yourself. Nothing is sent.
-              </p>
-              <label>
-                Your feedback
-                <textarea required name="message" rows={4} maxLength={2000} />
-              </label>
-              <button className="primary">Copy note</button>
-              <p role="status">{copied}</p>
-            </form>
+            <Feedback />
           )}
         </dialog>
       </div>
