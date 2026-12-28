@@ -48,7 +48,9 @@ test("local file, error recovery, cancellation and workspace continuity", async 
 test("sample, drag and drop, and theme persistence", async ({ page }) => {
   await page.getByText("Open Sample").click();
   await page.getByLabel("Back to workshop").click();
-  await page.getByText("Remove Book").click();
+  await expect(page.locator(".selected")).toHaveCount(0);
+  await expect(page.locator(".drop")).toBeVisible();
+  await expect(page.locator(".sample")).toBeVisible();
   const transfer = await page.evaluateHandle((bytes) => {
     const data = new DataTransfer();
     data.items.add(new File([new Uint8Array(bytes)], "dropped.epub"));

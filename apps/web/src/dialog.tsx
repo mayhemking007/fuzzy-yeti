@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { X } from "lucide-react";
+import { useState, useRef, useEffect, type ComponentPropsWithRef } from "react";
 type Request = {
   message: string;
   action: string;
@@ -43,7 +44,7 @@ export function ConfirmDialog() {
     pending?.resolve(value);
   }
   return (
-    <dialog
+    <Dialog
       ref={dialog}
       className="modal"
       aria-labelledby="question"
@@ -60,6 +61,14 @@ export function ConfirmDialog() {
             end(String(new FormData(e.currentTarget).get("answer") ?? "ok"));
           }}
         >
+          <button
+            type="button"
+            className="float-right"
+            aria-label="Close dialog"
+            onClick={() => end(null)}
+          >
+            <X />
+          </button>
           <h2 id="question">
             {pending.value !== undefined
               ? "Edit link"
@@ -97,6 +106,37 @@ export function ConfirmDialog() {
           </div>
         </form>
       )}
-    </dialog>
+    </Dialog>
+  );
+}
+
+// Native modal dialogs handle focus containment, Escape, and focus restoration.
+export function Dialog(props: ComponentPropsWithRef<"dialog">) {
+  const outside = useRef(false);
+  function backdrop(el: HTMLDialogElement, x: number, y: number) {
+    const r = el.getBoundingClientRect();
+    return x < r.left || x >= r.right || y < r.top || y >= r.bottom;
+  }
+  return (
+    <dialog
+      {...props}
+      onPointerDown={(e) => {
+        outside.current =
+          e.target === e.currentTarget &&
+          backdrop(e.currentTarget, e.clientX, e.clientY);
+      }}
+      onClick={(e) => {
+        const el = e.currentTarget;
+        if (
+          outside.current &&
+          e.target === el &&
+          backdrop(el, e.clientX, e.clientY)
+        ) {
+          if (el.dispatchEvent(new Event("cancel", { cancelable: true })))
+            el.close();
+        }
+        outside.current = false;
+      }}
+    />
   );
 }

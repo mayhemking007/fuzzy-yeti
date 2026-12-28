@@ -1,4 +1,5 @@
 "use client";
+import { Dialog } from "../dialog";
 import { Workspace } from "../shell";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -34,8 +35,10 @@ import {
 import { template } from "./content";
 import { DevicePreview } from "../preview/DevicePreview";
 import { previewFor, type PreviewSession } from "../preview/session";
-import { beginning, mount, type Location } from "./layout";
+import { beginning, mount, type Location, type Mark } from "./layout";
 import "./reader.css";
+
+const sampleMarks = new WeakMap<File, Mark>();
 
 export default function Reader({
   file: source,
@@ -160,6 +163,7 @@ function ReadingDesk({
   file: File;
   onError: (error: string) => void;
 }) {
+  const sample = useContext(Workspace).book?.source === "sample";
   const engine = useRef<ReturnType<typeof mount> | null>(null);
   const [prefs, setPrefs] = useState(() => preview?.settings ?? preferences());
   const [place, setPlace] = useState<Location>({
@@ -187,18 +191,21 @@ function ReadingDesk({
         prefs,
         setPlace,
         preview?.mark ??
-          restore(
-            book.id,
-            original &&
-              original.sections.length === book.sections.length &&
-              original.sections.every(
-                (c, i) => book.sections[i].path === c.path,
-              )
-              ? restore(original.id, beginning)
-              : beginning,
-          ),
+          (sample
+            ? (sampleMarks.get(file) ?? beginning)
+            : restore(
+                book.id,
+                original &&
+                  original.sections.length === book.sections.length &&
+                  original.sections.every(
+                    (c, i) => book.sections[i].path === c.path,
+                  )
+                  ? restore(original.id, beginning)
+                  : beginning,
+              )),
         (mark) => {
           if (preview) preview.mark = mark;
+          else if (sample) sampleMarks.set(file, mark);
           else if (!save(book.id, mark)) storageError(true);
         },
         () => setFocus(false),
@@ -281,7 +288,7 @@ function ReadingDesk({
     </div>
   );
   const contents = (
-    <dialog
+    <Dialog
       className="modal contentsPanel"
       aria-label="Table of contents"
       ref={toc}
@@ -310,7 +317,7 @@ function ReadingDesk({
           {target.label}
         </button>
       ))}
-    </dialog>
+    </Dialog>
   );
   const controls = (
     <>
@@ -491,7 +498,7 @@ function ReadingDesk({
       </div>
       {turns}
       {contents}
-      <dialog
+      <Dialog
         className="modal options"
         aria-label="Reading settings"
         ref={settings}
@@ -510,11 +517,17 @@ function ReadingDesk({
           Reset reading settings
         </button>
         <p>
-          Preferences and progress stay in this browser when storage is
-          available. Reopen the same file to resume. Clear saved data in
-          Workshop settings.
+          {sample ? (
+            "Sample progress is temporary. Reading preferences apply to all books."
+          ) : (
+            <>
+              Preferences and progress stay in this browser when storage is
+              available. Reopen the same file to resume. Clear saved data in
+              Workshop settings.
+            </>
+          )}
         </p>
-      </dialog>
+      </Dialog>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 export type Selection = {
+  source: "upload" | "sample" | "generated";
   creator?: string;
   summary?: Awaited<ReturnType<typeof import("./summary").summary>>;
   file: File;
@@ -46,6 +47,7 @@ export async function inspect(file: File): Promise<Selection> {
       offset + size === file.size - end.byteLength + i
     )
       return {
+        source: "upload",
         file,
         format: /\.kepub(\.epub)?$/.test(name) ? "KEPUB" : "EPUB",
       };

@@ -167,7 +167,9 @@ test("unsaved edits survive a cancelled replacement and local validation errors"
   page,
 }) => {
   await page.goto(origin + "/edit-epub-metadata/");
-  await page.getByText("Edit sample").click();
+  await page
+    .getByLabel("Book file")
+    .setInputFiles("apps/web/public/the-quiet-peak.epub");
   const e = editor(page);
   await e.getByLabel("Language code").fill("invalid code");
   await expect(e.getByRole("alert")).toContainText("language");

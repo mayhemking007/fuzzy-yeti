@@ -36,7 +36,7 @@ import type { Selection } from "./book";
 import { clearEvents, record } from "./events";
 
 import { ToolSearch } from "./search";
-import { ConfirmDialog, ask } from "./dialog";
+import { Dialog, ConfirmDialog, ask } from "./dialog";
 import { Footer, labels } from "./navigation";
 export type Theme = "light" | "dark" | "system";
 const Appearance = createContext<{
@@ -48,6 +48,8 @@ const Appearance = createContext<{
 export const History = createContext({ clear: () => {}, count: 0 });
 export const useAppearance = () => useContext(Appearance);
 export const Workspace = createContext<{
+  resumeSample?: () => void;
+  discardSample: () => void;
   creation?: Creation;
   setCreation: (next?: Creation) => void;
   converted?: File;
@@ -57,21 +59,14 @@ export const Workspace = createContext<{
   book: Selection | null;
   setBook: (value: Selection | null, confirmed?: boolean) => void;
 }>({
+  discardSample: () => {},
   setCreation: () => {},
   setConverted: () => {},
   setEdit: () => {},
   book: null,
   setBook: () => {},
 });
-export function Shell({ children }: { children: ReactNode }) {
-  const [creation, storeCreation] = useState<Creation>();
-  function setCreation(next?: Creation) {
-    if (book?.creator && next?.draft !== creation?.draft) {
-      select(null);
-      setConverted(undefined);
-    }
-    storeCreation(next);
-  }
+function useBookSession() {
   const [book, select] = useState<Selection | null>(null);
   const [edit, updateEdit] = useState<Session>();
   const [converted, setConverted] = useState<File>();
@@ -88,9 +83,54 @@ export function Shell({ children }: { children: ReactNode }) {
     [current],
   );
   const dirty = edit?.current !== edit?.saved;
+
+  const replace = useCallback((next: Selection | null) => {
+    select(next);
+    updateEdit(undefined);
+    setConverted(undefined);
+  }, []);
+  return { book, edit, setEdit, converted, setConverted, dirty, replace };
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const [creation, storeCreation] = useState<Creation>();
+  const uploaded = useBookSession();
+  const sample = useBookSession();
+  const generated = useBookSession();
+  const [temporary, open] = useState<"sample" | "generated">();
+  const path = usePathname().replace(/\/$/, "").slice(1);
+  const active = tools.find((t) => t.id === path);
+  const inTool = active && active.group !== "Create";
+  // The dashboard always shows the user's selection, even during a sample launch.
+  const session =
+    inTool && temporary === "sample"
+      ? sample
+      : (inTool && temporary === "generated") ||
+          (!uploaded.book && generated.book)
+        ? generated
+        : uploaded;
+  const { book, edit, setEdit, converted, setConverted, dirty } = session;
   const draftDirty = creation?.draft !== creation?.saved;
-  const unsaved = dirty || draftDirty;
+  const unsaved = uploaded.dirty || sample.dirty || draftDirty;
+  function setCreation(next?: Creation) {
+    if (next?.draft !== creation?.draft) generated.replace(null);
+    storeCreation(next);
+  }
+  function discardSample() {
+    sample.replace(null);
+    open(undefined);
+  }
   async function setBook(next: Selection | null, confirmed = false) {
+    if (next?.source === "sample") {
+      sample.replace(next);
+      open("sample");
+      return;
+    }
+    if (next?.source === "generated") {
+      if (next.file !== generated.book?.file) generated.replace(next);
+      open("generated");
+      return;
+    }
     if (
       (dirty || (book?.creator && draftDirty)) &&
       !confirmed &&
@@ -101,9 +141,12 @@ export function Shell({ children }: { children: ReactNode }) {
       ))
     )
       return;
-    setEdit(undefined);
-    setConverted(undefined);
-    select(next);
+    if (!next) session.replace(null);
+    else {
+      generated.replace(null);
+      uploaded.replace(next);
+    }
+    open(undefined);
   }
   useEffect(() => {
     if (!unsaved) return;
@@ -122,10 +165,8 @@ export function Shell({ children }: { children: ReactNode }) {
     [memory, warn] = useState(false),
     [history, remember] = useState<string[]>([]);
   const dark = theme === "dark" || (theme === "system" && system);
-  const path = usePathname().replace(/\/$/, "").slice(1);
   const drawer = useRef<HTMLDialogElement>(null),
     palette = useRef<HTMLDialogElement>(null);
-  const active = tools.find((t) => t.id === path);
   const [shortcut, setShortcut] = useState("Ctrl K");
   useEffect(() => {
     if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘ K");
@@ -160,10 +201,10 @@ export function Shell({ children }: { children: ReactNode }) {
       store("metrics");
       updateHistory([]);
       clearEvents();
-      setConverted(undefined);
       storeCreation(undefined);
-      select(null);
-      setEdit(undefined);
+      uploaded.replace(null);
+      generated.replace(null);
+      discardSample();
     }
   }
   useEffect(monitor, []);
@@ -228,6 +269,11 @@ export function Shell({ children }: { children: ReactNode }) {
     };
   }, []);
   useEffect(() => {
+    if (!active || active.group === "Create") {
+      open(undefined);
+      // Keep unfinished sample edits available for explicit resume or discard.
+      if (!sample.dirty) sample.replace(null);
+    }
     drawer.current?.close();
     setHint(undefined);
     if (active) record("tool_entry");
@@ -333,6 +379,8 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <Workspace.Provider
       value={{
+        resumeSample: sample.dirty ? () => open("sample") : undefined,
+        discardSample,
         creation,
         setCreation,
         book,
@@ -361,9 +409,9 @@ export function Shell({ children }: { children: ReactNode }) {
                 {hint.text}
               </span>
             )}
-            <dialog className="drawer" ref={drawer} aria-label="Navigation">
+            <Dialog className="drawer" ref={drawer} aria-label="Navigation">
               {navigation(true)}
-            </dialog>
+            </Dialog>
             <div className="content">
               <div className="topbar">
                 <button

@@ -24,7 +24,7 @@ import { Writing } from "./Writing";
 import "./creator.css";
 
 export default function Creator({ article }: { article: boolean }) {
-  const { creation, setCreation, book, setBook, edit } = useContext(Workspace);
+  const { creation, setCreation, book, setBook } = useContext(Workspace);
   const editor = useRef<Editor | null>(null);
   const [initial] = useState(blank);
   const state = creation ?? initial;
@@ -217,21 +217,15 @@ export default function Creator({ article }: { article: boolean }) {
         tell("EPUB prepared. Check your downloads.");
         last.current.key = "";
         setCreation({ ...state, saved: d });
-        if (!book) setBook({ file, format: "EPUB", creator: route });
+        if (!book)
+          setBook({
+            source: "generated",
+            file,
+            format: "EPUB",
+            creator: route,
+          });
       } else {
-        if (!book?.creator && book && edit?.current !== edit?.saved)
-          throw new BookError(
-            "Export or reset unsaved edits to the selected book before switching books.",
-          );
-        if (
-          book &&
-          !book.creator &&
-          !(await ask(
-            "Switch the active book to this draft? The original file stays on your device.",
-          ))
-        )
-          return;
-        if (!book?.creator) setBook({ file, format: "EPUB", creator: route });
+        setBook({ source: "generated", file, format: "EPUB", creator: route });
         router.push("/" + destination + "/");
       }
     });
@@ -251,8 +245,8 @@ export default function Creator({ article }: { article: boolean }) {
       <div className="eyebrow">Writing desk</div>
 
       <p className="intro">
-        Writing and pasted text stay on this device. Drafts last until you
-        reload or clear this tab.
+        Writing and pasted text stay on this device. Your draft is kept in this
+        tab. Export your book before refreshing or closing it.
       </p>
       <fieldset disabled={busy} inert={busy}>
         <div className="createbar">
