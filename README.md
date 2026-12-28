@@ -1,59 +1,66 @@
 # Fuzzy Yeti
 
-Phase 07 adds feedback, opt-in diagnostics, public guides and [release preparation](LAUNCH.md). Physical Kobo verification remains open.
+**A digital reading workshop for EPUB and KEPUB books.**
+
+Read a book, fix its cover or chapter order, and prepare a copy for Kobo. You can also turn an article or your own writing into an ebook. Fuzzy Yeti works in your browser, keeps the original file intact, and requires no account.
 
 ## Try the workshop
 
-Drop an EPUB or KEPUB on the homepage and choose **Read now**. Alternatively, open either reader and choose **Read sample** for _The Quiet Peak_ (original CC0 short story). Use Contents for chapters, Aa for typography, appearances and reading mode, and the arrow keys or buttons to turn pages. Escape leaves distraction-free mode.
+Open **EPUB reader** and choose **Read sample** to start _The Quiet Peak_, a short story included with Fuzzy Yeti. Use the arrow keys to turn pages and **Aa** to adjust the type, spacing, and reading mode.
 
-Reopen the same file to resume. The app keeps the original file in tab memory. It saves your theme, reading settings and positions keyed by a local file fingerprint in browser storage when available. Nothing syncs across devices. Workshop settings clears this data, the active selection and session event counts. Feedback leaves the browser only on submission. External analytics are disabled in local builds.
+Switch to **Device preview** to see how the same page reflows on a smaller screen. Try the cover in grayscale, then return to **Read**. Your reading position and preferences are independent of the preview.
 
-## Create a book
+To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. The selected book follows you between tools.
 
-Open [Text to EPUB](http://127.0.0.1:3000/text-to-epub/). Give the book a title, name your chapters and write or paste in the editor. Use the toolbar for headings, links, lists, quotations, code, tables and images. Add captions and alternative text below the page. Upload a cover or generate one from the current title and author. Regenerate it if those details change.
+## Nine tools, one workspace
 
-[Article to EPUB](http://127.0.0.1:3000/article-to-epub/) opens the same draft. Paste immediately, even without the API running. Alternatively, enter a public URL and choose **Import article**. Only import material you have the right to use. The API receives the URL and retrieves the page. It cannot sign in or execute page scripts. Failed imports keep the URL and existing work. Correct or clear an invalid source before export. A supplied source link is included in the book and its metadata.
+| Tool            | What you can do                                                               |
+| --------------- | ----------------------------------------------------------------------------- |
+| EPUB reader     | Navigate by chapter, adjust typography, and resume when you reopen a book.    |
+| KEPUB reader    | Read a Kobo edition directly in your browser.                                 |
+| Device preview  | Compare screen sizes, orientation, grayscale, and cover appearance.           |
+| Edit metadata   | Correct the title, author, language, and description.                         |
+| Change cover    | Replace or remove the book’s declared cover image.                            |
+| Manage chapters | Rename chapters and reorder or remove them where the book’s structure allows. |
+| Article to EPUB | Paste formatted content or import a public article by URL.                    |
+| Text to EPUB    | Write chapters, add images and tables, and generate a cover.                  |
+| EPUB to KEPUB   | Convert an EPUB locally and download a separate `.kepub.epub` file.           |
 
-Remote images remain pending until you confirm retrieval of their URLs. Replace missing images with a local JPEG or PNG, or explicitly omit them. Neither writing nor clipboard content is submitted for extraction. The editor keeps readable structure when the clipboard supplies HTML. Plain text, limited footnote fidelity and unavailable images are possible when copying from other applications.
+## Turn an article into a book
 
-**Preview** opens the generated EPUB. **Export EPUB** prepares a local download. **Convert to KEPUB** opens the same revision in the converter. Changing the draft invalidates older generated copies in the workspace. Export before reloading, clearing local data or closing the tab. The creator holds one in-memory draft across both routes.
+1. Open **Article to EPUB**. Paste formatted text directly, or enter a public URL and select **Import article**.
+2. Review the headings, links, and images. You can fetch remote images individually, replace them with local files, or leave them out.
+3. Set the title and author. Upload a cover or generate one from the book details.
+4. Select **Preview** to read the result, then **Export EPUB** to download it. For a Kobo copy, choose **Convert to KEPUB**.
 
-## Preview a book
+**Save before you leave.** The two creation tools share one draft in the current tab. Download your work before reloading, closing the tab, or clearing local data. If you want both formats, download each separately.
 
-Choose **Device preview** after selecting a book, use the device icon in the reader, or visit [Device preview](http://127.0.0.1:3000/ebook-preview/) and choose **Preview sample**. Switch families and models, rotate the viewport, or select **Cover** to check the book’s embedded JPEG or PNG. On smaller screens, tap the current model for orientation, contents and cover controls. **Display** opens the typography and grayscale controls.
+## Privacy and storage
 
-Zoom percentages are relative to **Fit**. Zoom scales the picture. Changing viewport dimensions or typography reflows the book. The displayed dimensions are logical CSS pixels. These are approximate layouts. Device firmware, fonts, physical contrast, color and pagination may differ. Kindle preview does not convert the file.
+- **Books and drafts** stay on your device. Reading, editing, pasted text, preview, and conversion run locally.
+- **Reading progress and preferences** are saved in browser storage when available. Reopen the same file in the same browser to resume. Use **Settings → Clear local data** to remove saved state.
+- **Article imports** send the requested URL to the API. Remote image retrieval requires confirmation. If a page needs a login or relies on scripts, paste material you have permission to use instead.
+- **Feedback** sends only the fields you submit. Entries expire after 90 days and are removed by an hourly cleanup.
+- **Optional diagnostics** report tool usage, timing ranges, and error categories when enabled with your consent. They exclude book titles, filenames, article URLs, and content. Local builds keep external analytics off.
 
-Preview starts from the saved reading location if available. Its settings and subsequent position stay in memory with the active selection. **Read** returns to your saved reader preferences and position. Reloading or replacing the selection discards preview state. The sample now includes the workshop cover illustration, so positions saved for the old sample use a different fingerprint.
+## Format support
 
-The reader supports a subset of DRM-free, reflowable EPUB 2, EPUB 3 and KEPUB with UTF-8 XHTML. Reading uses simplified styles, local PNG/JPEG images and an optional embedded WOFF2 face. Publisher CSS, external links and remote resources are disabled. Fixed-layout, encrypted or obfuscated resources and some non-standard archives are unsupported. Current ceilings are 32 MiB input, 2,000 entries, 12 MiB per entry, 96 MiB expanded and 500 spine documents. See [architecture](ARCHITECTURE.md) for additional limits.
+The reader supports reflowable, DRM-free EPUB 2, EPUB 3, and KEPUB files with UTF-8 XHTML. It uses simplified styles and local resources. Fixed layouts, encrypted or obfuscated resources, and some nonstandard archives are unsupported.
 
-## Edit and export a copy
+| Limit                      | Maximum                                                   |
+| -------------------------- | --------------------------------------------------------- |
+| Book file                  | 32 MiB                                                    |
+| Expanded archive           | 96 MiB                                                    |
+| Archive entries            | 2,000                                                     |
+| Individual entry           | 12 MiB                                                    |
+| Documents in reading order | 500                                                       |
+| Replacement cover          | JPEG or PNG, 10 MiB, 25 megapixels, 8,192 pixels per side |
 
-Open [Edit metadata](http://127.0.0.1:3000/edit-epub-metadata/) and choose **Edit sample** or select a local book. Switch to **Change cover** or **Manage chapters** without reloading. The one-chapter sample supports renaming. Use a multi-chapter edition with a flat table of contents to try moving and removing chapters.
+Conversion uses [Kepubify](https://github.com/pgaskin/kepubify/tree/v5.1.0/js) in a browser worker. The book needs a complete local manifest and a linked table of contents. Device previews approximate screen layouts. Fonts, pagination, and contrast can differ on physical readers. Check the exported copy on your device before replacing an existing edition.
 
-Edits stay in this tab. **Undo** reverses a change and **Reset** discards all edits. **Device preview** and **Read book** open the generated copy. **Export copy** prepares a new download. Check your downloads before leaving. Closing or reloading can lose work even when the browser suppresses its warning.
+## Run locally
 
-Cover replacement accepts a static JPEG or PNG up to 10 MiB, 25 megapixels and 8,192 pixels per side. Images over 8 megapixels are resized locally. Cover edits change the declared image. Separate illustrated pages and potentially shared artwork can remain in the archive. This tool does not redact book content.
-
-## Convert an EPUB
-
-Open [EPUB to KEPUB](http://127.0.0.1:3000/epub-to-kepub/) and choose **Convert sample** or select a DRM-free EPUB. In the editor, **Convert to KEPUB** uses the current revision. Select **Convert to KEPUB** on the conversion screen to start the local worker. You can cancel and retry without losing the original or edits.
-
-**Preview on Kobo** shows the generated file in an approximate Kobo viewport. **Download KEPUB** saves a separate `.kepub.epub` copy. Download before reloading or changing the draft. Downloading a conversion does not mark the EPUB draft as exported. Existing KEPUBs can go directly to the reader.
-
-Books must meet the reader limits and have a complete local manifest and linked table of contents. Conversion loads [Kepubify](https://github.com/pgaskin/kepubify/tree/v5.1.0/js) from this app only when requested. No book upload or remote converter is used. Output is checked and reopened locally. Hardware compatibility is pending the checks below.
-
-### Physical Kobo checklist
-
-1. Run the Chromium conversion tests with `EPUBCHECK_JAR` set after building. Locate `Forest.kepub.epub` and `Pines.kepub.epub` under the Playwright output directory. Download the workshop sample as well.
-2. Copy the files to a Kobo over USB, eject safely and wait for import. Record model, firmware, app commit and filenames.
-3. Confirm library recognition, title and cover. Check the opening page for missing or clipped text. The sample starts with “Every morning”. Forest should start with Pine, Pines with Oak.
-4. Check all contents links, images, chapter turns, font resizing and pagination. Close midway and reopen to verify progress. Record failures by fixture and keep the release gate open until verified.
-
-## Local setup
-
-Use Node 22.14.0 (`.node-version`) and pnpm 10.17.1 (`packageManager`). With Corepack available, run `corepack enable pnpm` if pnpm is missing.
+Use Node.js 22.14.0 and pnpm 10.17.1. From the repository root, run the following commands.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -61,30 +68,49 @@ pnpm --filter @fuzzy-yeti/api db:generate
 pnpm dev
 ```
 
-Open [the page](http://127.0.0.1:3000) and [API health](http://127.0.0.1:4000/health). Expect “Reading workshop” and a successful response with status `ok`. Both servers bind to loopback. Stop them with Ctrl+C. Node may report an experimental TypeScript stripping warning in development.
+Open the [reading workshop](http://127.0.0.1:3000) or check [API health](http://127.0.0.1:4000/health). No hosted services are required. The browser tools work without a database.
 
-For article import, run both local servers with `pnpm dev`. The browser defaults to the loopback API on port 4000. For other local origins, set `NEXT_PUBLIC_API_ORIGIN` in the web development environment and `WEB_ORIGIN` on the API to the exact frontend origin without a trailing slash. Restart after changing configuration. Static builds read the public API origin at build time.
+### Optional feedback storage
 
-No secrets or hosted services are required. To override the API port, copy `.env.example` to `.env` at the repository root before starting development. Use a free port from 1 to 65535. Keep production data and credentials out of development, CI and frontend code.
+Create an empty local PostgreSQL 17 database and export its connection string as `DATABASE_URL` in your shell. Run the migration before starting the API.
 
-### Local feedback
+```sh
+pnpm --filter @fuzzy-yeti/api db:migrate
+```
 
-Use an empty local PostgreSQL 17 database. Set `DATABASE_URL` in the API process environment and run `pnpm --filter @fuzzy-yeti/api db:migrate` before starting the API. Prisma CLI commands need the variable exported in the shell. The development server can also read it from the root `.env`. Stop a running API before regenerating Prisma on Windows if the query engine is locked. Without a database the other tools still work and submission reports a delivery problem.
+The development API also reads the root `.env` file. See [the example configuration](.env.example). For custom ports, set `NEXT_PUBLIC_API_ORIGIN` for the web app and `WEB_ORIGIN` for the API to the corresponding exact origins without trailing slashes.
 
-The persistence test requires `FEEDBACK_DB_TEST=1` and a migrated, disposable database named `fy_test` on loopback. It exercises expiry, so never use a shared database. Run `pnpm test` with both variables set. CI starts its own PostgreSQL service.
+## Project structure
 
-## Verification
+| Directory                                | Responsibility                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------------- |
+| [apps/web](apps/web)                     | Next.js and React workshop, exported as a static site                      |
+| [apps/api](apps/api)                     | Express API for article retrieval and feedback, with Prisma and PostgreSQL |
+| [packages/epub-core](packages/epub-core) | Shared TypeScript logic for inspecting, editing, and generating books      |
 
-The synthetic books in `apps/web/tests/fixtures` cover EPUB 2 NCX, EPUB 3 nested navigation, Kobo-style spans, missing metadata, invalid markup, oversized content, encryption declarations and hostile content. Several contain an Inter font subset under the included OFL. The local Literata subset has its license in `apps/web/public`. Use only the isolated tests for deliberately malformed or hostile fixtures.
+## Testing
 
-To repeat cross-browser checks, install Firefox and WebKit using `pnpm exec playwright install firefox webkit` in addition to Chromium, then run `pnpm exec playwright test apps/web/tests/browser --browser=all` after building.
+```sh
+pnpm lint
+pnpm format:check
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium --only-shell
+pnpm test:e2e
+```
 
-The creation, editor and conversion tests generate synthetic EPUB 2, EPUB 3 and Kobo-style books. Set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR path with Java 21 on PATH to validate the Chromium downloads locally. The single CI workflow sets this up automatically. Without the variable, local tests still verify the contents and reopen the downloads.
+Playwright uses the static export in `apps/web/out`. No development server is needed. To include Firefox and WebKit, run the following after building.
 
-For Chromium checks, install the test browser once with `pnpm exec playwright install chromium --only-shell`. Run `pnpm build` followed by `pnpm test:e2e`. Playwright serves files from the static export through request interception. No development server is required.
+```sh
+pnpm exec playwright install firefox webkit
+pnpm exec playwright test apps/web/tests/browser --browser=all
+```
 
-Work on short-lived `feature/*` or `fix/*` branches from `main`. Run `pnpm test`, verify manually, then run `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm build`. Use `pnpm format` to apply formatting.
+- **EPUB validation** — Put Java 21 on your path and set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR. Chromium tests then validate generated downloads.
+- **Database tests** — Set `FEEDBACK_DB_TEST=1` and point `DATABASE_URL` at a migrated, disposable loopback database named `fy_test`. The retention test deletes expired rows.
+- **Fixtures** — The [test collection](apps/web/tests/fixtures) includes intentionally malformed and hostile books. Use these only in isolated tests. Font licenses are included for [Inter](apps/web/tests/fixtures/Inter-LICENSE.txt) and [Literata](apps/web/public/Literata-LICENSE.txt).
 
-Serve `apps/web/out` with a local static server and check the heading. With the development servers stopped, run `pnpm --filter @fuzzy-yeti/api start` to check the compiled API. It reads PORT from the process environment. Check that /health returns 200 and an unknown route returns JSON with a request ID and status 404.
+## Contributing
 
-The single [CI workflow](.github/workflows/ci.yml) runs on pull requests to and pushes on `main`. Merge after green CI and local verification. Deployment is reserved for approved releases. See [Engineering](ENGINEERING.md).
+Create a `feature/*` or `fix/*` branch from an up-to-date `main`. Run the checks above, verify the affected workflow locally, and open a pull request against `main`. The [CI workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`.
