@@ -1,4 +1,5 @@
 "use client";
+import { BrandMark } from "./brand";
 import {
   createContext,
   useContext,
@@ -21,7 +22,6 @@ import {
   X,
   Sun,
   Moon,
-  BookOpen,
   Coffee,
   Heart,
   CircleHelp,
@@ -324,8 +324,8 @@ export function Shell({ children }: { children: ReactNode }) {
             aria-label="Fuzzy Yeti home"
             onClick={() => drawer.current?.close()}
           >
-            <BookOpen />
-            Fuzzy Yeti
+            <BrandMark size={34} />
+            <span>Fuzzy Yeti</span>
           </Link>
           {mobile ? (
             <button
@@ -443,6 +443,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Menu />
                 </button>
                 <Link prefetch={false} className="mobilebrand" href="/">
+                  <BrandMark size={28} />
                   Fuzzy Yeti
                 </Link>
                 <div className="crumb">

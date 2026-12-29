@@ -6,6 +6,13 @@ import "./globals.css";
 import "./workshop.css";
 import { Shell } from "../shell";
 export const metadata = {
+  icons: {
+    icon: [16, 32].map((size) => ({
+      url: "/brand/optimized/favicon-" + size + ".png",
+      sizes: size + "x" + size,
+      type: "image/png",
+    })),
+  },
   title: {
     default: "Fuzzy Yeti | Reading workshop",
     template: "%s | Fuzzy Yeti",

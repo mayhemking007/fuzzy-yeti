@@ -45,9 +45,9 @@ html {
 .brand svg:first-child {
   color: var(--gold);
 }
-.brand a svg {
-  width: 26px;
-  height: 26px;
+.brand a,
+.mobilebrand {
+  gap: 6px;
 }
 .shell :is(aside, .drawer) nav {
   display: flex;
@@ -217,7 +217,13 @@ nav section:nth-last-child(2) {
   .shell.slim {
     --side: 72px;
   }
-  .slim aside :is(a span, .brand a) {
+  .slim aside .brand {
+    flex-direction: column;
+    height: auto;
+    gap: 4px;
+    padding-block: 8px;
+  }
+  .slim aside a span {
     display: none;
   }
   .slim aside .brand,
@@ -944,5 +950,12 @@ html:has(dialog[open]) {
   }
   .product-footer > div:last-child span {
     width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar .mobilebrand {
+    font-size: 16px;
+    gap: 3px;
   }
 }

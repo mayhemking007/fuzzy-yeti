@@ -1,3 +1,4 @@
+import { BrandMark } from "./brand";
 import Link from "next/link";
 export const labels: Record<string, string> = {
   tools: "All Tools",
@@ -24,14 +25,7 @@ export function Footer() {
     <footer className="product-footer">
       <div>
         <Link className="footer-brand" href="/" prefetch={false}>
-          <img
-            src="/brand/primary/fuzzy-yeti.png"
-            alt=""
-            width="30"
-            height="30"
-            loading="lazy"
-            decoding="async"
-          />
+          <BrandMark size={30} loading="lazy" />
           Fuzzy Yeti
         </Link>
         <p>Thoughtfully crafted tools for people who love reading.</p>
