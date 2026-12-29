@@ -1,4 +1,5 @@
-import { describe, routes, Guide, Information } from "../../site";
+import { describe, routes, Information } from "../../site";
+import { Guide } from "../../Guide";
 import { tools } from "../../catalogue";
 import { Workshop } from "../../workshop";
 import { notFound } from "next/navigation";

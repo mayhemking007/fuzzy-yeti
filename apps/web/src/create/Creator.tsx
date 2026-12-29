@@ -499,31 +499,49 @@ export default function Creator({ article }: { article: boolean }) {
           export it as EPUB or KEPUB.
         </p>
         <div className="start-card">
-          <PenLine />
-          <h2>
-            {creation
-              ? d.title || "Untitled draft"
-              : "Start with a blank chapter"}
-          </h2>
-          <p>
-            Your draft is kept in this tab. Export your book before refreshing
-            or closing it.
-          </p>
-          <button className="primary" onClick={enter}>
-            {creation ? "Resume draft" : "Start writing"}
-          </button>
-          {creation && (
-            <button
-              onClick={async () => {
-                if (
-                  await ask("Discard the current draft and start a new book?")
-                )
-                  resetDraft();
-              }}
-            >
-              Start new book
+          <div>
+            <PenLine />
+            <h2>
+              {creation
+                ? d.title || "Untitled draft"
+                : "Start with a blank chapter"}
+            </h2>
+            <p>
+              Your draft is kept in this tab. Export your book before refreshing
+              or closing it.
+            </p>
+            <button className="primary" onClick={enter}>
+              {creation ? "Resume draft" : "Start writing"}
             </button>
-          )}
+            {creation && (
+              <button
+                onClick={async () => {
+                  if (
+                    await ask("Discard the current draft and start a new book?")
+                  )
+                    resetDraft();
+                }}
+              >
+                Start new book
+              </button>
+            )}
+          </div>
+          <div className="desk-sketch" aria-hidden="true">
+            <div>
+              <strong>Chapters</strong>
+              <span>01　The village</span>
+              <span>02　The ascent</span>
+              <span>03　First light</span>
+            </div>
+            <div>
+              <strong>The village</strong>Every morning the mountain sent a
+              shadow down to the village. It crossed the lake first, then the
+              school.
+            </div>
+            <div>
+              The Quiet Peak<small>Fuzzy Yeti</small>
+            </div>
+          </div>
         </div>
       </section>
     );

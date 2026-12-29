@@ -428,7 +428,12 @@ export function Shell({ children }: { children: ReactNode }) {
                   Fuzzy Yeti
                 </Link>
                 <div className="crumb">
-                  <span>Workshop &nbsp; / &nbsp;</span>
+                  <span>
+                    <Link prefetch={false} href="/">
+                      Workshop
+                    </Link>{" "}
+                    &nbsp; / &nbsp;
+                  </span>
                   {active?.title ?? labels[path] ?? "Home"}
                 </div>
                 <button

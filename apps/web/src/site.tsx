@@ -1,7 +1,7 @@
 import { SettingsPage } from "./settings";
 import { Feedback } from "./feedback";
 import Link from "next/link";
-import { tools, type Tool } from "./catalogue";
+import { tools } from "./catalogue";
 import { Support } from "./support";
 
 const site = process.env.NEXT_PUBLIC_SITE_ORIGIN;
@@ -74,73 +74,6 @@ export function describe(slug: string) {
         }
       : { robots: { index: false, follow: false } }),
   };
-}
-const guide: Record<Tool["id"], [string, string, string]> = {
-  "epub-reader": [
-    "Choose a reflowable book, then adjust the type size and spacing. Use the contents to jump between chapters.",
-    "Can I resume later?",
-    "Reopen the same file in this browser. Saved progress depends on local storage.",
-  ],
-  "kepub-reader": [
-    "Open a .kepub or .kepub.epub copy. Use the chapter controls to move through the book.",
-    "Will this match my Kobo?",
-    "The browser lays out text independently. Check pagination on your own device.",
-  ],
-  "ebook-preview": [
-    "Choose a screen size, switch orientation and compare the cover in grayscale.",
-    "Is this a device emulator?",
-    "Screen sizes are approximate. Device fonts, margins and firmware can change the result.",
-  ],
-  "edit-epub-metadata": [
-    "Check the title and author, correct the language and save a new copy.",
-    "Does this edit the title page?",
-    "Metadata changes the library record. The printed text inside chapters stays as written.",
-  ],
-  "change-epub-cover": [
-    "Choose an image, review the cover and save a copy. Check it at thumbnail size before transferring.",
-    "Why use grayscale?",
-    "On monochrome screens a title can blend into its background. Check contrast in preview.",
-  ],
-  "manage-epub-chapters": [
-    "Check the reading order before moving or removing a chapter. Reopen the copy and follow its contents links.",
-    "Why is an edit blocked?",
-    "Complex navigation or shared resources can make removal unsafe. Keep the original and review the warning.",
-  ],
-  "article-to-epub": [
-    "Paste formatted text locally or request a public URL. Only an explicit import sends the address to our API. Review headings and images before export.",
-    "What if import fails?",
-    "Paste text you have permission to use. Protected pages and script-dependent sites may be unavailable.",
-  ],
-  "text-to-epub": [
-    "Write or paste text, mark headings, choose a title and download the generated file before closing the tab.",
-    "How large can a draft be?",
-    "Allow up to 30 images and 20 MiB of image data including the cover. Split complex manuscripts into smaller books.",
-  ],
-  "epub-to-kepub": [
-    "Choose an EPUB, review the conversion result and download the Kobo copy. Keep the original until you have checked the result.",
-    "Can I convert a protected book?",
-    "Only DRM-free input is supported. Verify the result on your Kobo before relying on it.",
-  ],
-};
-export function Guide({ id }: { id: Tool["id"] }) {
-  const [steps, question, answer] = guide[id];
-  const next = tools.find((t) => t.id === id)!.related;
-  return (
-    <details className="guide">
-      <summary>How to use {tools.find((t) => t.id === id)?.title}</summary>
-      <p>{steps}</p>
-      <p>
-        {id.endsWith("to-epub")
-          ? "Writing and generation stay in this browser."
-          : "Open DRM-free books up to 32 MiB. Book processing stays on this device."}
-      </p>
-      <h2>{question}</h2>
-      <p>{answer}</p>
-      <Link prefetch={false} href={"/" + next}>
-        {tools.find((t) => t.id === next)?.title} →
-      </Link>
-    </details>
-  );
 }
 export function Information({ slug }: { slug: string }) {
   if (slug === "settings") return <SettingsPage />;

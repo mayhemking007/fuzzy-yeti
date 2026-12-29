@@ -315,35 +315,21 @@ textarea {
   max-height: 90dvh;
   overflow: auto;
 }
-.reference,
-.guide {
+.reference {
   max-width: 68ch;
   overflow-wrap: anywhere;
 }
-.reference h2,
-.guide h2 {
+.reference h2 {
   margin-top: 1.6em;
   font: 500 1.55rem var(--serif);
 }
-.reference p,
-.guide p {
+.reference p {
   margin: 1em 0;
   line-height: 1.75;
 }
-.reference a:not(.primary),
-.guide a {
+.reference a:not(.primary) {
   text-decoration: underline;
   text-underline-offset: 4px;
   color: var(--action);
   display: inline;
-}
-.guide {
-  margin-top: 2rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 1rem;
-}
-.guide summary {
-  cursor: pointer;
-  font-weight: 600;
-  padding: 6px 0;
 }
