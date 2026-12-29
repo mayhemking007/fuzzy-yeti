@@ -95,6 +95,10 @@ pnpm --filter @fuzzy-yeti/api db:migrate
 
 The development API also reads the root `.env` file. See [the example configuration](.env.example). For custom ports, set `NEXT_PUBLIC_API_ORIGIN` for the web app and `WEB_ORIGIN` for the API to the corresponding exact origins without trailing slashes.
 
+## Workshop artwork
+
+The original transparent PNGs live in `apps/web/public/brand/primary`. The workshop uses smaller lossless WebP copies and transparent PNG favicons from `brand/optimized`. The optional publisher imprint uses the primary mark. Mascot illustrations stay outside your ebook.
+
 ## Project structure
 
 | Directory                                | Responsibility                                                             |

@@ -982,6 +982,12 @@ html:has(dialog[open]) {
   text-align: center;
   margin-inline: auto;
 }
+.missing-page img {
+  margin: 0 auto 16px;
+}
+html:not([data-theme="dark"]) :is(.mobilebrand, .footer-brand) img {
+  filter: drop-shadow(0 0 0.8px var(--forest));
+}
 .missing-page a {
   margin: 6px;
 }
