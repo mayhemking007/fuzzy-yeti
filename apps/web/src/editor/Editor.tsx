@@ -22,7 +22,7 @@ import {
   problem,
   type Draft,
 } from "@fuzzy-yeti/epub-core/edit";
-import { Workspace } from "../shell";
+import { Workspace, ReadingLink } from "../shell";
 import { inspect, type Selection } from "../book";
 import { record } from "../events";
 import { tools } from "../catalogue";
@@ -474,19 +474,19 @@ function Desk({
               <p key={c.path}>{c.label}</p>
             ))}
           </details>
-          <Link className="secondary" href="/ebook-preview/" prefetch={false}>
+          <ReadingLink className="secondary" href="/ebook-preview/">
             <MonitorSmartphone />
             Device Preview
-          </Link>
+          </ReadingLink>
           {selection.format === "EPUB" && (
             <Link prefetch={false} href="/epub-to-kepub/">
               Convert to KEPUB
             </Link>
           )}
-          <Link href={read} prefetch={false}>
+          <ReadingLink href={read}>
             <BookOpen />
             Read book
-          </Link>
+          </ReadingLink>
         </section>
       </div>
     </section>

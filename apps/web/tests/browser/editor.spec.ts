@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { serve, origin } from "./export";
+import { returnFromView, openView, serve, origin } from "./export";
 import { fixture } from "./fixture";
 import { openBook } from "@fuzzy-yeti/epub-core";
 import { readFileSync } from "node:fs";
@@ -89,11 +89,15 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
           stdio: "inherit",
         });
       }
-      await e.getByText("Device Preview").click();
+      const preview = await openView(page, e.getByText("Device Preview"));
       await expect(
-        page.frameLocator("iframe").getByText("Pines"),
+        preview.frameLocator("iframe").getByText("Pines"),
       ).toBeVisible();
-      await page.getByLabel("Return to edits").click();
+      await returnFromView(preview, "Return to edits");
+      await expect(e.getByLabel("Chapter 1", { exact: true })).toHaveValue(
+        "Pines",
+      );
+      await e.getByText("Edit Book Metadata").click();
       await expect(
         editor(page).getByLabel("Title", { exact: true }),
       ).toHaveValue("Leaves & Light");
@@ -176,9 +180,9 @@ test("unsaved edits survive a cancelled replacement and local validation errors"
   await expect(e.getByText("Export copy")).toBeDisabled();
   await e.getByLabel("Language code").fill("en");
   await e.getByLabel("Title", { exact: true }).fill("New story");
-  await e.getByText("Read book").click();
-  await expect(page.locator(".identity h2")).toHaveText("New story");
-  await page.getByLabel("Return to edits").click();
+  const reader = await openView(page, e.getByText("Read book"));
+  await expect(reader.locator(".identity h2")).toHaveText("New story");
+  await returnFromView(reader, "Return to edits");
   await page.locator("aside").getByText("Home", { exact: true }).click();
   await page.getByText("Replace Book").click();
   await expect(page.getByRole("dialog")).toContainText("unsaved");

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { serve, origin } from "./export";
+import { openView, serve, origin } from "./export";
 test.beforeEach(serve);
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
@@ -60,7 +60,10 @@ test("preview hands off the passage without writing reader preferences or progre
   await page
     .getByLabel("Book file")
     .setInputFiles("apps/web/tests/fixtures/kobo.kepub.epub");
-  await page.getByText("Read Book").click();
+  const workshop = page;
+  page = await openView(workshop, workshop.getByText("Read Book"));
+  await expect(workshop.locator(".selected")).toBeVisible();
+  expect(await page.evaluate(() => window.opener === null)).toBe(true);
   await button(page, "Next chapter").click();
   await button(page, "Reading settings").click();
   await button(page, "Sepia").click();

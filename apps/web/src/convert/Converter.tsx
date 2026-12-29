@@ -12,7 +12,7 @@ import {
 import { BookError, openBook } from "@fuzzy-yeti/epub-core";
 import { alreadyConverted, checkInput } from "@fuzzy-yeti/epub-core/conversion";
 import type { Selection } from "../book";
-import { Workspace } from "../shell";
+import { Workspace, ReadingLink } from "../shell";
 import { record } from "../events";
 import { convert, type Input } from "./convert";
 import "./convert.css";
@@ -150,16 +150,10 @@ export default function Converter({ selection }: { selection: Selection }) {
               <>
                 <h2>Already a KEPUB</h2>
                 <p>You can open this book directly.</p>
-                <Link
-                  className="secondary"
-                  href="/kepub-reader/"
-                  prefetch={false}
-                >
+                <ReadingLink className="secondary" href="/kepub-reader/">
                   Read book
-                </Link>{" "}
-                <Link href="/ebook-preview/" prefetch={false}>
-                  Device Preview
-                </Link>
+                </ReadingLink>{" "}
+                <ReadingLink href="/ebook-preview/">Device Preview</ReadingLink>
               </>
             ) : converted ? (
               <>

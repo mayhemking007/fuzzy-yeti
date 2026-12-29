@@ -184,7 +184,7 @@ export const questions: Question[] = [
     category: "privacy",
     question: "Why is my book missing in a duplicate tab?",
     answer:
-      "Each tab has its own workspace. Return to the original tab to export unsaved changes or choose the saved file in the new tab.",
+      "Duplicating a tab starts an empty workspace. Read Book and Device Preview deliberately open a separate tab with a local snapshot. Return to the original tab to export unsaved changes or choose the saved file in the new tab.",
     keywords: "window session",
   },
   {

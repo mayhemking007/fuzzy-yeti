@@ -1,12 +1,12 @@
 import { tools } from "../../src/catalogue";
 import { test, expect } from "@playwright/test";
-import { origin, sample, serve } from "./export";
+import { returnFromView, openView, origin, sample, serve } from "./export";
 test.beforeEach(serve);
 test("local file, error recovery, cancellation and workspace continuity", async ({
   page,
 }) => {
   const leaks: string[] = [];
-  page.on("request", (r) => {
+  page.context().on("request", (r) => {
     // WebKit reports browser-local cover object URLs as requests.
     if (r.method() === "GET" && r.url().startsWith("blob:" + origin + "/"))
       return;
@@ -36,12 +36,17 @@ test("local file, error recovery, cancellation and workspace continuity", async 
   });
   await expect(page.locator("main").getByRole("alert")).toContainText("header");
   await expect(page.locator(".sample,.drop")).toHaveCount(0);
-  await page.locator(".selected").getByText("Device Preview").click();
+  const preview = await openView(
+    page,
+    page.locator(".selected").getByText("Device Preview"),
+  );
   await expect(
-    page.getByRole("heading", { name: "Device Preview" }),
+    preview.getByRole("heading", { name: "Device Preview" }),
   ).toBeVisible();
-  await expect(page.getByText("private.kepub.epub")).toBeVisible();
-  await page.getByLabel("Back to workshop").click();
+  await expect(preview.getByText("private.kepub.epub")).toBeVisible();
+  await expect(page.locator(".selected")).toBeVisible();
+  await returnFromView(preview, "Back to workshop");
+
   await page.getByText("Remove Book").click();
   await expect(page.getByText("private.kepub.epub")).toHaveCount(0);
   expect(leaks).toEqual([]);
@@ -112,4 +117,21 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
       (tool?.id === "article-to-epub" ? "Continue to editor" : "Start writing");
     await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   }
+});
+
+test("a blocked reading tab falls back to the selected book in place", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    window.open = () => null;
+  });
+  await page.getByLabel("Book file").setInputFiles({
+    name: "fallback.epub",
+    mimeType: "application/epub+zip",
+    buffer: sample,
+  });
+  await page.getByText("Read Book").click();
+  await expect(page.locator(".reader")).toBeVisible();
+  await page.getByLabel("Back to workshop").click();
+  await expect(page.locator(".selected")).toContainText("fallback.epub");
 });

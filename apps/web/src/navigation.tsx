@@ -31,17 +31,6 @@ export function Footer() {
         </Link>
         <p>Thoughtfully crafted tools for people who love reading.</p>
         <p>Books stay on your device. Public URL imports use our server.</p>
-        <p>
-          Made with care, by{" "}
-          <a
-            href="https://sarthak-chaturvedi.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Sarthak
-          </a>
-          .
-        </p>
       </div>
       <div>
         <strong>Workshop</strong>

@@ -17,7 +17,7 @@ import { ask } from "./dialog";
 import { size, useUrl, summary } from "./summary";
 import { tools, type Tool } from "./catalogue";
 import { inspect } from "./book";
-import { Workspace } from "./shell";
+import { Workspace, ReadingLink } from "./shell";
 import { record } from "./events";
 import dynamic from "next/dynamic";
 const Reader = dynamic(() => import("./reader/Reader"), {
@@ -83,6 +83,7 @@ function Selected({
       </div>
       <div className="book-options">
         {(["Read", "Edit", "Convert"] as const).map((group) => {
+          const Action = group === "Read" ? ReadingLink : Link;
           const actions = tools.filter(
             (t) =>
               t.group === group &&
@@ -101,7 +102,7 @@ function Selected({
             >
               <strong>{group}</strong>
               {actions.map((t) => (
-                <Link
+                <Action
                   key={t.id}
                   prefetch={false}
                   href={t.route}
@@ -109,7 +110,7 @@ function Selected({
                 >
                   <t.Icon />
                   {t.id.endsWith("reader") ? "Read Book" : t.title}
-                </Link>
+                </Action>
               ))}
               {group === "Edit" && book.creator && (
                 <Link

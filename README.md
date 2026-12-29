@@ -43,7 +43,7 @@ Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool or page
 
 ## Privacy and storage
 
-- **Books and drafts** stay on your device. Reading, editing, pasted text, preview, and conversion run locally.
+- **Books and drafts** stay on your device. Read Book and Device Preview open an in-memory snapshot in a separate tab. Later edits stay in the workshop. If the browser blocks new tabs, the view opens in place. Reading, editing, pasted text, preview, and conversion run locally.
 - **Reading progress and preferences** are saved in browser storage when available. Reopen the same file in the same browser to resume. Use **Settings → Clear all Fuzzy Yeti local data** to remove saved state.
 - **Article imports** send the requested URL to the API. Remote image retrieval requires confirmation. If a page needs a login or relies on scripts, paste material you have permission to use instead.
 - **Feedback** sends only the fields you submit. Entries expire after 90 days and are removed by an hourly cleanup.
