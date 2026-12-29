@@ -450,7 +450,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <section aria-label="General">
             {item("Settings", Settings, "settings")}
 
-            {item("Feedback", MessageSquare, "feedback")}
+            {item("Contact", MessageSquare, "feedback")}
             {item("Support Fuzzy Yeti", Heart, "support")}
             {coffeeUrl && item("Buy me a coffee", Coffee, "coffee", coffeeUrl)}
           </section>

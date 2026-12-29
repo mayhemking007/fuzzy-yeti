@@ -50,7 +50,7 @@ test("contact adapts and preserves a private draft", async ({ page }) => {
   await page.goto(origin + "/feedback/?category=bug&tool=epub-reader");
   await expect(page.getByLabel("Tool (optional)")).toHaveValue("epub-reader");
   await expect(page.locator('aside [aria-current="page"]')).toContainText(
-    "Feedback",
+    "Contact",
   );
   await page.goto(origin + "/support/");
   await page.getByRole("link", { name: "Get in touch" }).click();
@@ -147,7 +147,7 @@ test("direct contact, contextual sidebar and privacy-safe defaults", async ({
     await expect(page.getByText("Please write a message.")).toBeVisible();
   }
   await page.goto(origin + "/epub-reader/");
-  await page.locator("aside").getByText("Feedback").click();
+  await page.locator("aside").getByText("Contact").click();
   await expect(category).toHaveValue("feedback");
   await expect(page.getByLabel("Tool (optional)")).toHaveValue("epub-reader");
   await expect(page.locator(".crumb")).toContainText("Feedback");

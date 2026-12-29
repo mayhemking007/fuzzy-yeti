@@ -77,7 +77,7 @@ Open the [reading workshop](http://127.0.0.1:3000) or check [API health](http://
 
 ### Support and contact links
 
-The sidebar keeps Settings, Feedback and Support available. Help & FAQ is in the footer and search. Support offers optional contributions, sharing, product feedback, collaboration and a personal hello. Searching for coffee opens Support.
+The sidebar keeps Settings, Contact and Support available. Help & FAQ is in the footer and search. Support offers optional contributions, sharing, product feedback, collaboration and a personal hello. Searching for coffee opens Support.
 
 To activate contributions, create a Buy Me a Coffee account and copy your public HTTPS profile URL. Set `NEXT_PUBLIC_BUY_ME_A_COFFEE_URL` in `apps/web/.env.local` for local development or as a GitHub production environment variable for the release build. Restart the development server or rebuild and redeploy the static site. Only single-profile paths on buymeacoffee.com or www.buymeacoffee.com are accepted. Missing, blank or invalid values hide the sidebar, Support and footer contribution links. No payment data is collected.
 
