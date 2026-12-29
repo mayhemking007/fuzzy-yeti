@@ -22,6 +22,7 @@ import {
   Sun,
   Moon,
   BookOpen,
+  Coffee,
   Heart,
   CircleHelp,
   ChevronDown,
@@ -282,7 +283,12 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [path, active]);
   function navigation(mobile = false) {
     const rail = collapsed && !mobile;
-    function item(title: string, Icon: LucideIcon, id: string) {
+    function item(
+      title: string,
+      Icon: LucideIcon,
+      id: string,
+      external?: string,
+    ) {
       function hint(el: HTMLElement) {
         if (rail) setHint({ text: title, top: el.getBoundingClientRect().top });
       }
@@ -290,14 +296,19 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link
           prefetch={false}
           key={id}
-          href={"/" + id}
+          href={external ?? "/" + id}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
           aria-current={path === id ? "page" : undefined}
           aria-label={title}
           onFocus={(e) => hint(e.currentTarget)}
           onMouseEnter={(e) => hint(e.currentTarget)}
           onMouseLeave={() => setHint(undefined)}
           onBlur={() => setHint(undefined)}
-          onClick={() => drawer.current?.close()}
+          onClick={() => {
+            drawer.current?.close();
+            if (external) record("support_click");
+          }}
         >
           <Icon />
           <span>{title}</span>
@@ -370,7 +381,14 @@ export function Shell({ children }: { children: ReactNode }) {
             {item("Settings", Settings, "settings")}
             {item("Help & FAQ", CircleHelp, "help")}
             {item("Feedback", MessageSquare, "feedback")}
-            {item("Support Fuzzy Yeti", Heart, "support")}
+            {process.env.NEXT_PUBLIC_COFFEE_URL
+              ? item(
+                  "Buy me a coffee",
+                  Coffee,
+                  "coffee",
+                  process.env.NEXT_PUBLIC_COFFEE_URL,
+                )
+              : item("Support Fuzzy Yeti", Heart, "support")}
           </section>
         </nav>
       </>
@@ -438,7 +456,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </div>
                 <button
                   className="finder"
-                  aria-label="Search tools"
+                  aria-label="Search tools and pages"
                   aria-keyshortcuts="Control+k Meta+k"
                   onClick={(e) => {
                     e.currentTarget.focus();
@@ -446,7 +464,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   }}
                 >
                   <Search />
-                  <span>Search tools</span>
+                  <span>Search tools and pages</span>
                   <kbd>{shortcut}</kbd>
                 </button>
                 <button

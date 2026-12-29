@@ -74,7 +74,7 @@ test("sample edits can be resumed and discarded independently of uploads", async
 test("search and reader overlays dismiss on backdrop and restore focus", async ({
   page,
 }) => {
-  const search = page.getByRole("button", { name: "Search tools" });
+  const search = page.getByRole("button", { name: "Search tools and pages" });
   await search.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.mouse.click(4, 4);

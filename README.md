@@ -16,7 +16,7 @@ To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. T
 
 Choose **Open Sample** on Home to try the reader without replacing your book. Return to Home to pick up where you left off. If you edited the sample, choose **Resume sample** to continue or **Discard sample edits** to start fresh. Sample edits and sample reading progress are temporary.
 
-Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool. Search for “Kobo”, “author”, or “write”. The last ten searches you use to open a tool stay in this browser. Remove them in the search panel or clear them in Settings.
+Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool or page. Search for “Kobo”, “author”, or “write”. The last ten searches you use to open a tool or page stay in this browser. Remove them in the search panel or clear them in Settings.
 
 ## Nine tools, one workspace
 
@@ -75,6 +75,15 @@ pnpm dev
 ```
 
 Open the [reading workshop](http://127.0.0.1:3000) or check [API health](http://127.0.0.1:4000/health). No hosted services are required. The browser tools work without a database.
+
+### Support and contact links
+
+Set these environment variables before building the web app. Both values are public. Rebuild after changing them.
+
+- `NEXT_PUBLIC_COFFEE_URL` takes the HTTPS profile URL on buymeacoffee.com. Without it, the sidebar opens Support and contributions are shown as closed.
+- `SITE_CONTACT` takes a public contact email address. Without it, Contact routes enquiries through Feedback, which needs the local API and database to deliver messages.
+
+Both values are required for a production release.
 
 ### Optional feedback storage
 

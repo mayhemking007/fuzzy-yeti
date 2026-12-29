@@ -2,7 +2,7 @@ import { Dialog } from "./dialog";
 import { useState, useRef, useEffect, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { matches, commitSearch, type Tool } from "./catalogue";
+import { matches, matchingPages, commitSearch } from "./catalogue";
 export function ToolSearch({
   dialog,
   history,
@@ -16,12 +16,16 @@ export function ToolSearch({
     input = useRef<HTMLInputElement>(null);
   const [query, set] = useState(""),
     [index, focus] = useState(0);
-  const results = matches(query);
+  const groups = [
+    { label: "Tools", items: matches(query) },
+    { label: "Pages", items: matchingPages(query) },
+  ];
+  const results = groups.flatMap((group) => group.items);
   function change(q: string) {
     set(q);
     focus(0);
   }
-  function open(t: Tool) {
+  function open(t: { route: string }) {
     if (query.trim()) update(commitSearch(history, query));
     dialog.current?.close();
     router.push(t.route + "/");
@@ -31,20 +35,20 @@ export function ToolSearch({
       document
         .getElementById("result-" + index)
         ?.scrollIntoView({ block: "nearest" });
-  }, [index, dialog]);
+  }, [index, dialog, query]);
   return (
     <Dialog
       ref={dialog}
       className="modal palette"
-      aria-label="Search tools"
+      aria-label="Search tools and pages"
       onClose={() => change("")}
     >
       <div className="flex items-center gap-3">
         <Search />
         <input
           ref={input}
-          placeholder="Find a tool…"
-          aria-label="Find a tool"
+          placeholder="Find a tool or page…"
+          aria-label="Find a tool or page"
           className="min-w-0 flex-1"
           role="combobox"
           aria-autocomplete="list"
@@ -105,26 +109,40 @@ export function ToolSearch({
       <p role="status">
         {query
           ? results.length
-            ? results.length + " matching tools"
-            : "No tools found. Try “cover”, “write” or “Kobo”."
-          : "Suggested tools"}
+            ? results.length === 1
+              ? "1 result"
+              : results.length + " results"
+            : "No results found. Try “cover”, “write” or “Kobo”."
+          : "Search by name or task"}
       </p>
-      <div role="listbox" aria-label="Tools" id="matches">
-        {results.map(({ Icon, title, detail }, i) => (
-          <div
-            key={title}
-            id={"result-" + i}
-            role="option"
-            aria-selected={index === i}
-            onClick={() => open(results[i]!)}
-          >
-            <Icon />
-            <div>
-              <strong>{title}</strong>
-              <div>{detail}</div>
-            </div>
-          </div>
-        ))}
+      <div role="listbox" aria-label="Tools and pages" id="matches">
+        {groups.map(
+          ({ items, label }) =>
+            items.length > 0 && (
+              <div key={label} role="group" aria-label={label}>
+                <div className="eyebrow">{label}</div>
+                {items.map((item) => {
+                  const { Icon, title, detail } = item;
+                  const i = results.indexOf(item);
+                  return (
+                    <div
+                      key={item.id}
+                      id={"result-" + i}
+                      role="option"
+                      aria-selected={index === i}
+                      onClick={() => open(item)}
+                    >
+                      <Icon />
+                      <div>
+                        <strong>{title}</strong>
+                        <div>{detail}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ),
+        )}
       </div>
     </Dialog>
   );

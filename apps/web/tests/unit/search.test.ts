@@ -1,5 +1,10 @@
 import { it, expect } from "vitest";
-import { matches, commitSearch, tools } from "../../src/catalogue";
+import {
+  matchingPages,
+  matches,
+  commitSearch,
+  tools,
+} from "../../src/catalogue";
 it("matches names, descriptions, aliases and categories", () => {
   expect(
     matches("KoBo")
@@ -26,4 +31,23 @@ it("keeps the ten newest distinct committed searches", () => {
     ...list.slice(0, 9),
   ]);
   expect(commitSearch(list, " ")).toEqual(list);
+});
+
+it("finds every information page and respects aliases and punctuation", () => {
+  expect(matchingPages("")).toHaveLength(10);
+  for (const [query, id] of Object.entries({
+    about: "about",
+    email: "contact",
+    coffee: "support",
+    faq: "help",
+    "what's new": "changelog",
+    bug: "feedback",
+    theme: "settings",
+    "privacy policy": "privacy",
+    terms: "terms",
+    licences: "licenses",
+  })) {
+    expect(matchingPages(query)[0]?.id).toBe(id);
+  }
+  expect(matchingPages("Kobo")).toEqual([]);
 });
