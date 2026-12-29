@@ -374,13 +374,6 @@ export function Contact() {
               <input name="website" tabIndex={-1} autoComplete="off" />
             </label>
           </div>
-          <p>
-            Resend emails your message to me. Please leave out sensitive
-            information, private book content and personal documents.{" "}
-            <Link href="/privacy/" prefetch={false}>
-              Privacy Policy
-            </Link>
-          </p>
           {siteKey && <Verification key={generation} onToken={setToken} />}
           <button
             className="primary"
