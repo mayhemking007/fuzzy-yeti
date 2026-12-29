@@ -209,7 +209,7 @@ export const questions: Question[] = [
     category: "privacy",
     question: "How do I report a problem or suggest a feature?",
     answer:
-      "Use Feedback for bugs and suggestions. Use Contact for personal notes. Both forms send your message and any optional fields for review and keep them for about 90 days. Leave private book text out of messages.",
+      "Use Feedback for bugs and suggestions. Use Contact for personal notes. Cloudflare Turnstile checks for spam. Resend sends messages to my inbox, where they may be retained. Your name and email are optional, except for a required partnership reply address. Ebook processing stays separate. If sending fails, use direct email or copy your note. Leave private book text out of messages.",
     keywords: "email retention",
     related: "feedback",
   },

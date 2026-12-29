@@ -333,7 +333,7 @@ export function Shell({ children }: { children: ReactNode }) {
     drawer.current?.close();
     setHint(undefined);
     if (active) record("tool_entry");
-    if (path === "feedback") record("feedback_opened");
+
     // Initial hydration can finish between pointer down and up on a deep link.
     if (previousPath.current !== path) window.scrollTo(0, 0);
     previousPath.current = path;
@@ -441,7 +441,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <section aria-label="General">
             {item("Settings", Settings, "settings")}
 
-            {item("Feedback", MessageSquare, "feedback")}
+            {item("Contact", MessageSquare, "contact")}
             {item("Support Fuzzy Yeti", Heart, "support")}
             {coffeeUrl && item("Buy me a coffee", Coffee, "coffee", coffeeUrl)}
           </section>

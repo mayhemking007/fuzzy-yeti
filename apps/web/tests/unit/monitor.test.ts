@@ -42,3 +42,27 @@ it("sends only opted-in allowlisted diagnostics on the configured origin", async
   record("manual_paste");
   expect(fetch).toHaveBeenCalledTimes(3);
 });
+
+it("records contact actions without mail links, query strings or personal fields", async () => {
+  const fetch = vi.fn().mockResolvedValue({});
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("location", {
+    origin: "https://site.invalid",
+    pathname: "/contact/",
+    search: "?reason=bug&email=private",
+    href: "mailto:private@example.org?body=private",
+  });
+  vi.stubEnv("NEXT_PUBLIC_SITE_ORIGIN", "https://site.invalid");
+  vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
+  const { consent, record, eventNames } = await import("../../src/events");
+  for (const event of eventNames.filter((n) => n.startsWith("contact_")))
+    record(event);
+  expect(fetch).not.toHaveBeenCalled();
+  consent(true);
+  for (const event of eventNames.filter((n) => n.startsWith("contact_")))
+    record(event, "private");
+  expect(fetch).toHaveBeenCalledTimes(6);
+  expect(JSON.stringify(fetch.mock.calls)).not.toMatch(
+    /private|mailto|reason=|example.org/,
+  );
+});

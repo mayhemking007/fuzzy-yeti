@@ -58,7 +58,7 @@ test("release metadata and optional sections follow the published content", asyn
     page.locator("footer a[target=_blank]:not(.coffee-link)"),
   ).toHaveCount(0);
 });
-test("settings links respect the toolbar, contact keeps the subject hidden", async ({
+test("settings links respect the toolbar, contact validates reply addresses", async ({
   page,
 }) => {
   await page.goto(origin + "/settings/");
@@ -75,6 +75,6 @@ test("settings links respect the toolbar, contact keeps the subject hidden", asy
   await expect(page.locator("form input:visible")).toHaveCount(2);
   await page.getByLabel("Email for a reply (optional)").fill("invalid");
   await page.getByLabel("Message", { exact: true }).fill("Hi");
-  await page.getByRole("button", { name: "Send a note" }).click();
+  await expect(page.getByText("A little hiccup.")).toBeVisible();
   await expect(page.locator("form input:invalid")).toHaveCount(1);
 });

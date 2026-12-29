@@ -1,3 +1,4 @@
+import { toolNames } from "../../api/src/contactFields";
 import { pages } from "./pages";
 import {
   FileText,
@@ -16,7 +17,7 @@ const entries = [
   {
     group: "Read",
     id: "epub-reader",
-    title: "EPUB Reader",
+    title: toolNames["epub-reader"],
     sampleAction: "Read sample",
     related: ["ebook-preview", "edit-epub-metadata", "kepub-reader"],
     keywords: "read ebook font",
@@ -27,7 +28,7 @@ const entries = [
   {
     group: "Read",
     id: "kepub-reader",
-    title: "KEPUB Reader",
+    title: toolNames["kepub-reader"],
     sampleAction: "Read sample",
     related: ["epub-reader", "epub-to-kepub", "ebook-preview"],
     keywords: "kobo read",
@@ -38,7 +39,7 @@ const entries = [
   {
     group: "Read",
     id: "ebook-preview",
-    title: "Device Preview",
+    title: toolNames["ebook-preview"],
     sampleAction: "Preview sample",
     related: ["epub-reader", "kepub-reader", "change-epub-cover"],
     keywords: "kobo kindle screen grayscale",
@@ -49,7 +50,7 @@ const entries = [
   {
     group: "Edit",
     id: "edit-epub-metadata",
-    title: "Edit Book Metadata",
+    title: toolNames["edit-epub-metadata"],
     sampleAction: "Edit sample metadata",
     related: ["change-epub-cover", "manage-epub-chapters", "epub-reader"],
     keywords: "author publisher title",
@@ -60,7 +61,7 @@ const entries = [
   {
     group: "Edit",
     id: "change-epub-cover",
-    title: "Change Book Cover",
+    title: toolNames["change-epub-cover"],
     sampleAction: "Change sample cover",
     related: ["ebook-preview", "edit-epub-metadata", "text-to-epub"],
     keywords: "artwork jacket",
@@ -71,7 +72,7 @@ const entries = [
   {
     group: "Edit",
     id: "manage-epub-chapters",
-    title: "Manage Book Chapters",
+    title: toolNames["manage-epub-chapters"],
     sampleAction: "Manage sample chapters",
     related: ["epub-reader", "edit-epub-metadata", "ebook-preview"],
     keywords: "contents order rename",
@@ -82,7 +83,7 @@ const entries = [
   {
     group: "Create",
     id: "article-to-epub",
-    title: "Article to EPUB",
+    title: toolNames["article-to-epub"],
     sampleAction: undefined,
     related: ["text-to-epub", "ebook-preview", "epub-reader"],
     keywords: "blog web url paste",
@@ -93,7 +94,7 @@ const entries = [
   {
     group: "Create",
     id: "text-to-epub",
-    title: "Create New EPUB",
+    title: toolNames["text-to-epub"],
     sampleAction: undefined,
     related: [
       "epub-reader",
@@ -109,7 +110,7 @@ const entries = [
   {
     group: "Convert",
     id: "epub-to-kepub",
-    title: "EPUB to KEPUB",
+    title: toolNames["epub-to-kepub"],
     sampleAction: "Convert sample",
     related: ["kepub-reader", "ebook-preview", "epub-reader"],
     keywords: "kobo convert",
@@ -148,7 +149,7 @@ const destinations = Object.entries(pageKeywords).map(([id, keywords]) => {
     detail,
     Icon: FileText,
     group: "Pages",
-    route: "/" + id,
+    route: id === "feedback" ? "/contact/?reason=feedback" : "/" + id,
   };
 });
 export function matches(

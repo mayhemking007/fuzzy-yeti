@@ -31,8 +31,9 @@ jobs:
       - name: Build approved web bundle
         env:
           RELEASE: "true"
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           SITE_OPERATOR: ${{ vars.SITE_OPERATOR }}
-          SITE_CONTACT: ${{ vars.SITE_CONTACT }}
+          NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
           SITE_JURISDICTION: ${{ vars.SITE_JURISDICTION }}
           NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
           NEXT_PUBLIC_API_ORIGIN: ${{ vars.NEXT_PUBLIC_API_ORIGIN }}

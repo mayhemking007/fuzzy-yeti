@@ -256,12 +256,12 @@ test("support routes suggestions and bugs to editable feedback categories", asyn
     await page.getByRole("link", { name: action }).click();
     const choice = page.getByRole("combobox", { name: "Category" });
     await expect(choice).toHaveValue(category);
-    await choice.selectOption("usability");
-    await expect(choice).toHaveValue("usability");
+    await choice.selectOption("feedback");
+    await expect(choice).toHaveValue("feedback");
   }
   await page.goto(origin + "/feedback/?category=unknown");
   await expect(page.getByRole("combobox", { name: "Category" })).toHaveValue(
-    "general",
+    "feedback",
   );
 });
 test("footer opens support and shares only the workshop root when clipboard is blocked", async ({

@@ -1,15 +1,15 @@
 import { HelpCentre } from "./HelpCentre";
 import { Changelog } from "./Changelog";
 import { SettingsPage } from "./settings";
-import { MessageForm } from "./feedback";
-import Link from "next/link";
+import { Contact, FeedbackRedirect } from "./feedback";
+import { publicEmail } from "./publicEmail";
 import { tools } from "./catalogue";
 import { pages } from "./pages";
-import { About, Contact, Support } from "./workshopPages";
+import { About, Support } from "./workshopPages";
 
 const site = process.env.NEXT_PUBLIC_SITE_ORIGIN;
 const operator = process.env.SITE_OPERATOR,
-  contact = process.env.SITE_CONTACT;
+  contact = publicEmail;
 export const routes = [...Object.keys(pages), ...tools.map((t) => t.id)];
 export function describe(slug: string) {
   const tool = tools.find((t) => t.id === slug);
@@ -19,7 +19,8 @@ export function describe(slug: string) {
         "Page missing",
         "Return to the workshop.",
       ]);
-  const url = site && site + "/" + (slug ? slug + "/" : "");
+  const canonicalSlug = slug === "feedback" ? "contact" : slug;
+  const url = site && site + "/" + (canonicalSlug ? canonicalSlug + "/" : "");
   return {
     title,
     description,
@@ -45,21 +46,7 @@ export function Information({ slug }: { slug: string }) {
   if (slug === "help") return <HelpCentre />;
   if (slug === "changelog") return <Changelog />;
   const [title, intro] = pages[slug as keyof typeof pages];
-  if (slug === "feedback")
-    return (
-      <article className="focused">
-        <h1>{title}</h1>
-        <p className="intro">{intro}</p>
-        <MessageForm />
-        <p className="form-afterword">
-          Just want to say hello?{" "}
-          <Link prefetch={false} href="/contact/">
-            Get in touch
-          </Link>
-          .
-        </p>
-      </article>
-    );
+  if (slug === "feedback") return <FeedbackRedirect />;
   return (
     <article className="reference">
       <h1>{title}</h1>
@@ -80,17 +67,18 @@ export function Information({ slug }: { slug: string }) {
             serve pages and protect the service. Public imports send the
             requested address to our API and the API contacts the source.
             Requested remote images also go through the API. Avoid private or
-            token-bearing links. We do not store books or imported articles in
-            our database. Application logs record request IDs, timings, status
-            and error codes.
+            token-bearing links. We do not retain books or imported articles.
+            Application logs record request IDs, timings, status and error
+            codes.
           </p>
           <h2>Contact and feedback</h2>
           <p>
-            Sending either form stores its fields for review and an optional
-            response. We remove entries after 90 days on an hourly schedule.
-            Restricted backups may retain deleted entries for up to seven
-            additional days. Ask us about access or deletion using the contact
-            below.
+            Cloudflare Turnstile checks for spam on the Contact page. When you
+            submit, our API sends your message and chosen fields through Resend
+            to my inbox, where they may be retained. Name and reply email are
+            optional except that partnership enquiries need an email address.
+            This is separate from local ebook processing. Direct email uses your
+            mail provider. Contact me about access or deletion.
           </p>
           <h2>Optional measurement</h2>
           <p>

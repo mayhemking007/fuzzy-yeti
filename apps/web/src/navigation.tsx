@@ -16,7 +16,11 @@ export const labels: Record<string, string> = {
 };
 function links(...ids: string[]) {
   return ids.map((id) => (
-    <Link key={id} prefetch={false} href={"/" + id}>
+    <Link
+      key={id}
+      prefetch={false}
+      href={id === "feedback" ? "/contact/?reason=feedback" : "/" + id}
+    >
       {labels[id]}
     </Link>
   ));

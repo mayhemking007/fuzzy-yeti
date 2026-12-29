@@ -24,8 +24,9 @@ if (
   (!site ||
     !api ||
     !env.SITE_OPERATOR ||
+    /^[123]x0{8}/.test(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "") ||
     !env.SITE_JURISDICTION ||
-    !/^\S+@\S+\.\S+$/.test(env.SITE_CONTACT ?? "") ||
+    !/^\S+@\S+\.\S+$/.test(env.NEXT_PUBLIC_CONTACT_EMAIL ?? "") ||
     !/^phc_\w+$/.test(env.NEXT_PUBLIC_POSTHOG_KEY ?? ""))
 )
   throw Error("Incomplete release configuration");
@@ -52,9 +53,9 @@ for (const file of readdirSync("out", { recursive: true }).filter((f) =>
     env.NEXT_PUBLIC_POSTHOG_KEY ? "https://us.i.posthog.com" : "",
   ].join(" ");
   const policy =
-    "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' " +
+    "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com 'wasm-unsafe-eval' " +
     hashes.join(" ") +
-    "; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-src 'self' blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data: " +
+    "; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-src 'self' https://challenges.cloudflare.com blob:; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data: " +
     connect;
   writeFileSync(
     path,
@@ -69,6 +70,7 @@ for (const file of readdirSync("out", { recursive: true }).filter((f) =>
     site &&
     file.endsWith("index.html") &&
     !file.includes("404") &&
+    !file.startsWith("feedback") &&
     !file.startsWith("_")
   ) {
     const url =

@@ -109,7 +109,14 @@ export function HelpCentre() {
             {item.related && (
               <>
                 {" "}
-                <Link prefetch={false} href={"/" + item.related}>
+                <Link
+                  prefetch={false}
+                  href={
+                    item.related === "feedback"
+                      ? "/contact/?reason=feedback"
+                      : "/" + item.related
+                  }
+                >
                   {tools.find((t) => t.id === item.related)?.title ??
                     labels[item.related]}
                 </Link>
@@ -125,7 +132,7 @@ export function HelpCentre() {
           <Link href="/contact" prefetch={false}>
             Contact
           </Link>
-          <Link href="/feedback" prefetch={false}>
+          <Link href="/contact/?reason=feedback" prefetch={false}>
             Send feedback
           </Link>
         </div>

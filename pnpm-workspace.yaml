@@ -2,6 +2,4 @@ packages:
   - apps/*
   - packages/*
 overrides:
-  "@prisma/config>deepmerge-ts": "8.0.0"
-  "@prisma/config>effect": "^3.22.1"
   "jsdom>parse5": "^8.1.1"

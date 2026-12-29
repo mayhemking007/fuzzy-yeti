@@ -1,4 +1,4 @@
-import { feedback } from "./feedback.ts";
+import { contact } from "./contact.ts";
 import { articles } from "./articles.ts";
 import { randomUUID } from "node:crypto";
 import express, { type ErrorRequestHandler } from "express";
@@ -36,7 +36,7 @@ export function createApp(log: Logger) {
     next();
   });
   if (process.env.TRUST_ONE_PROXY === "true") app.set("trust proxy", 1);
-  app.use("/api/v1/feedback", feedback());
+  app.use("/api/v1/contact", contact());
   app.use("/api/v1/articles", articles());
   app.get("/health", (_req, res) => {
     res.json({ success: true, data: { status: "ok" } });

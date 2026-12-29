@@ -46,7 +46,7 @@ Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool or page
 - **Books and drafts** stay on your device. Read Book and Device Preview open an in-memory snapshot in a separate tab. Later edits stay in the workshop. If the browser blocks new tabs, the view opens in place. Reading, editing, pasted text, preview, and conversion run locally.
 - **Reading progress and preferences** are saved in browser storage when available. Reopen the same file in the same browser to resume. Use **Settings → Clear all Fuzzy Yeti local data** to remove saved state.
 - **Article imports** send the requested URL to the API. Remote image retrieval requires confirmation. If a page needs a login or relies on scripts, paste material you have permission to use instead.
-- **Feedback** sends only the fields you submit. Entries expire after 90 days and are removed by an hourly cleanup.
+- **Contact and feedback** use Cloudflare Turnstile and Resend. Messages may be retained in the maker’s inbox.
 - **Optional diagnostics** report tool usage, timing ranges, and error categories when enabled with your consent. They exclude book titles, filenames, article URLs, and content. Local builds keep external analytics off.
 
 ## Format support
@@ -70,7 +70,6 @@ Use Node.js 22.14.0 and pnpm 10.17.1. From the repository root, run the followin
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @fuzzy-yeti/api db:generate
 pnpm dev
 ```
 
@@ -78,19 +77,31 @@ Open the [reading workshop](http://127.0.0.1:3000) or check [API health](http://
 
 ### Support and contact links
 
-The sidebar keeps Settings, Feedback and Support available. Help & FAQ is in the footer and search. Support offers optional contributions, sharing, product feedback, collaboration and a personal hello. Searching for coffee opens Support.
+The sidebar keeps Settings, Contact and Support available. Help & FAQ is in the footer and search. Support offers optional contributions, sharing, product feedback, collaboration and a personal hello. Searching for coffee opens Support.
 
 To activate contributions, create a Buy Me a Coffee account and copy your public HTTPS profile URL. Set `NEXT_PUBLIC_BUY_ME_A_COFFEE_URL` in `apps/web/.env.local` for local development or as a GitHub production environment variable for the release build. Restart the development server or rebuild and redeploy the static site. Only single-profile paths on buymeacoffee.com or www.buymeacoffee.com are accepted. Missing, blank or invalid values hide the sidebar, Support and footer contribution links. No payment data is collected.
 
-`SITE_CONTACT` is the public operator email required for the production privacy notice. Contact accepts notes with an optional name and reply email. Links from Support carry the greeting or collaboration reason internally. Feedback handles product issues and ideas. Both forms use the same API and PostgreSQL table. The contact category separates personal messages from feedback. Entries expire after 90 days with hourly cleanup. Delivery requires the API and a migrated database.
+### Contact and feedback
 
-### Local message storage
+Contact and Feedback open one adaptive Contact form. The API validates and rate-limits each request, verifies Cloudflare Turnstile and sends one plain-text message through Resend to a fixed maker inbox. Messages may remain with the provider and in the inbox. Keep drafts in tab memory only. Offer direct email and copy on failure.
 
-Create an empty local PostgreSQL 17 database and export its connection string as `DATABASE_URL` in your shell. Run the migration before starting the API.
+Use **Contact** for a greeting or partnership enquiry and **Feedback** for product feedback, bugs and ideas. The old feedback route redirects to the corresponding category. Only partnership enquiries require a reply email. A successful submission means the provider accepted the request. Inbox delivery can still fail.
 
-```sh
-pnpm --filter @fuzzy-yeti/api db:migrate
-```
+#### Configuration and verification
+
+1. Copy the public settings in [.env.example](.env.example) into `apps/web/.env.local` or the web build environment. Set `NEXT_PUBLIC_CONTACT_EMAIL=hello@fuzzyyeti.site` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Rebuild after changes. Without a widget key, the form still supports direct email and copying.
+2. For incoming mail, verify the destination inbox in [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/get-started/enable-email-routing/). Review any existing mail service before changing root MX records. Add the routing MX and SPF TXT records shown by Cloudflare, avoid duplicate SPF policies, and route hello@fuzzyyeti.site to that verified inbox. Check forwarding from an independent mailbox.
+3. For outbound mail, add a sending subdomain such as mail.fuzzyyeti.site to [Resend](https://resend.com/docs/guides/dns/cloudflare). Copy its exact DKIM TXT, return-path MX (including priority) and SPF TXT values into DNS at the displayed hosts. Leave root inbound MX with Cloudflare. Review DMARC alignment and verify DNS in Resend. Create a sending-only key restricted to that domain. Keep the free plan and review quotas, retention and bounce handling.
+4. Create a managed [Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/) restricted to the web hostname. Set the public site key above and keep the matching secret on the API. Confirm the contact action and hostname in [server verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/). Use separate local keys. CI mocks both providers and uses a public test site key for the build and browser tests.
+5. Set **API only** values `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` (e.g. notifications@mail.fuzzyyeti.site), `CONTACT_TO_EMAIL` (private inbox), `TURNSTILE_SECRET_KEY` and exact `WEB_ORIGIN`. Never put these secrets or the private inbox in public build variables. Confirm the API starts and /health responds without credentials. Missing provider settings must fall back to email.
+6. Keep `TRUST_ONE_PROXY=false` unless the only API ingress is one trusted proxy that sanitizes forwarding headers and blocks direct access. Verify with distinct clients and spoofed headers. The process limits each IP to `CONTACT_RATE_LIMIT` attempts (default 3) per 15 minutes, up to 1,000 active buckets. Restarts reset limits and multiple instances do not share counts.
+7. Smoke-test all five categories with synthetic content after owner configuration. Check subject, Reply-To, spam folder, expired tokens, keyboard controls, copy and fallback. Direct email uses the visitor’s mail client. Copy long messages if that client truncates links. After an ambiguous timeout, retry the unchanged note in this tab to reuse its [Resend idempotency key](https://resend.com/docs/dashboard/emails/idempotency-keys) for up to 24 hours. Sending manually can duplicate a previous submission.
+
+POST /api/v1/contact accepts a UUID v4 id, stable ISO timestamp, category, optional name (100), optional reply email (254), optional tool ID for product feedback, message (1–5,000), empty website honeypot and a fresh Turnstile token. The API rejects compressed bodies and JSON over 32 KiB. Provider responses determine quota availability. No automatic retries, storage or secondary provider.
+
+The opt-in event names are contact_form_opened, contact_submitted, contact_failed, contact_email_clicked, contact_fallback_clicked and contact_message_copied. Never log request bodies, tokens, email addresses, message content or generated mail links. Avoid request capture in proxy logs.
+
+**Existing installations** should inventory any legacy Feedback rows and backups, export only where authorized and review retention and deletion with the owner before retiring the old service. This version does not migrate or erase historical records.
 
 The development API also reads the root `.env` file. See [the example configuration](.env.example). For custom ports, set `NEXT_PUBLIC_API_ORIGIN` for the web app and `WEB_ORIGIN` for the API to the corresponding exact origins without trailing slashes.
 
@@ -106,11 +117,11 @@ The original transparent PNGs live in `apps/web/public/brand/primary`. The works
 
 ## Project structure
 
-| Directory                                | Responsibility                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------- |
-| [apps/web](apps/web)                     | Next.js and React workshop, exported as a static site                      |
-| [apps/api](apps/api)                     | Express API for article retrieval and feedback, with Prisma and PostgreSQL |
-| [packages/epub-core](packages/epub-core) | Shared TypeScript logic for inspecting, editing, and generating books      |
+| Directory                                | Responsibility                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------- |
+| [apps/web](apps/web)                     | Next.js and React workshop, exported as a static site                 |
+| [apps/api](apps/api)                     | Express API for article retrieval and verified contact email          |
+| [packages/epub-core](packages/epub-core) | Shared TypeScript logic for inspecting, editing, and generating books |
 
 ## Testing
 
@@ -132,7 +143,7 @@ pnpm exec playwright test apps/web/tests/browser --browser=all
 ```
 
 - **EPUB validation** — Put Java 21 on your path and set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR. Chromium tests then validate generated downloads.
-- **Database tests** — Set `FEEDBACK_DB_TEST=1` and point `DATABASE_URL` at a migrated, disposable loopback database named `fy_test`. The retention test deletes expired rows.
+- **Contact tests** mock Turnstile and Resend. For the complete browser suite set `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA` for both the local build and Playwright.
 - **Fixtures** — The [test collection](apps/web/tests/fixtures) includes intentionally malformed and hostile books. Use these only in isolated tests. Font licenses are included for [Inter](apps/web/tests/fixtures/Inter-LICENSE.txt) and [Literata](apps/web/public/Literata-LICENSE.txt).
 
 ### Local acceptance checks

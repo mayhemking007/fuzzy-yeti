@@ -11,21 +11,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: fy
-          POSTGRES_PASSWORD: local_ci
-          POSTGRES_DB: fy_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U fy -d fy_test"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql://fy:local_ci@127.0.0.1:5432/fy_test
-      FEEDBACK_DB_TEST: "1"
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,8 +21,6 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @fuzzy-yeti/api db:generate
-      - run: pnpm --filter @fuzzy-yeti/api db:migrate
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
