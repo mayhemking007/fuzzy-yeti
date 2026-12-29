@@ -66,7 +66,7 @@ test("replacement commits only after validation", async ({ page }) => {
   });
   const selected = page.locator(".selected");
   await expect(selected).toContainText("The Quiet Peak");
-  await expect(selected.locator("img")).toBeVisible();
+  await expect(selected.getByAltText("Book cover")).toBeVisible();
   const picker = page.waitForEvent("filechooser");
   await page.getByText("Replace Book").click();
   await (await picker).setFiles([]);

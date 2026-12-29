@@ -1,7 +1,16 @@
-import { ask } from "../dialog";
+import Link from "next/link";
+import { CoverPreview } from "../CoverPreview";
+import { useUrl } from "../summary";
+import { CoverDesigner } from "./CoverDesigner";
+import { ask, Dialog } from "../dialog";
 import { useEffect, useRef, useState, useContext } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
+  PanelLeft,
+  PanelRight,
+  X,
+  PenLine,
   Download,
   Undo2,
   Redo2,
@@ -18,7 +27,7 @@ import { durationSince, record } from "../events";
 import { blank, chapter, history, withinLimits, type Creation } from "./draft";
 import { createDocument, type Editor } from "@tiptap/core";
 import { articleData, retrieveImage } from "./article";
-import { drawCover, cleanHTML } from "./content";
+import { cleanHTML } from "./content";
 import { prepareCover } from "../editor/cover";
 import { Writing } from "./Writing";
 import "./creator.css";
@@ -30,12 +39,47 @@ export default function Creator({ article }: { article: boolean }) {
   const state = creation ?? initial;
   const { draft: d, active, past, future } = state,
     c = d.chapters[active];
-  const route = article ? "article-to-epub" : "text-to-epub";
+  const route: NonNullable<Creation["desk"]> = article
+    ? "article-to-epub"
+    : "text-to-epub";
   const router = useRouter();
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
-    [notice, tell] = useState(""),
-    [cover, show] = useState("");
+    [notice, tell] = useState("");
+  const cover = useUrl(d.cover);
+  const writing = state.desk === route;
+  const [left, setLeft] = useState(true),
+    [right, setRight] = useState(true);
+  const [compact, setCompact] = useState(false);
+  const [panel, setPanel] = useState<"Chapters" | "Book details">("Chapters");
+  const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const mq = matchMedia("(max-width: 960px)");
+    function resize() {
+      drawer.current?.close();
+      setCompact(mq.matches);
+    }
+    resize();
+    mq.addEventListener("change", resize);
+    return () => mq.removeEventListener("change", resize);
+  }, []);
+  function toggle(which: typeof panel) {
+    if (compact) {
+      setPanel(which);
+      drawer.current?.showModal();
+    } else if (which === "Chapters") setLeft(!left);
+    else setRight(!right);
+  }
+  function enter() {
+    setCreation({ ...state, desk: route });
+  }
+  function resetDraft() {
+    setCreation({ ...blank(), desk: route });
+    last.current.key = "";
+    fail("");
+    tell("");
+  }
+
   const task = useRef<AbortController | null>(null),
     last = useRef({ key: "", time: 0 }),
     coverFile = useRef<HTMLInputElement>(null);
@@ -43,15 +87,6 @@ export default function Creator({ article }: { article: boolean }) {
     record("creator_opened");
     return () => task.current?.abort();
   }, []);
-  useEffect(() => {
-    if (!d.cover) {
-      show("");
-      return;
-    }
-    const url = URL.createObjectURL(d.cover);
-    show(url);
-    return () => URL.revokeObjectURL(url);
-  }, [d.cover]);
   function change(
     patch: Partial<Manuscript>,
     key = "",
@@ -169,7 +204,7 @@ export default function Creator({ article }: { article: boolean }) {
             },
             "",
             active,
-            { failed: false },
+            { failed: false, desk: route },
           )
         )
           return;
@@ -230,26 +265,307 @@ export default function Creator({ article }: { article: boolean }) {
       }
     });
   }
-  function setCover(file?: File) {
+
+  function setCover(file: File) {
     void run(async (signal) => {
-      if (!file && !d.title.trim())
-        throw new BookError("Enter a book title first.");
-      const blob = file
-        ? await prepareCover(file)
-        : await drawCover(d.title, d.author);
+      const blob = await prepareCover(file);
       if (!signal.aborted) change({ cover: blob });
     });
   }
+  const source = (
+    <section className="article-import">
+      <h2>{!writing ? "Import from URL" : "Attribution"}</h2>
+      <label>
+        Source URL
+        <input
+          type="url"
+          maxLength={4096}
+          placeholder="https://…"
+          value={d.source}
+          onChange={(e) =>
+            change({ source: e.target.value }, "source", active, {
+              failed: false,
+            })
+          }
+        />
+      </label>
+      <p>The source link is included in the book.</p>
+      {!writing && (
+        <>
+          <p>
+            Our server retrieves the public page when you import. Editing and
+            book creation stay on your device.
+          </p>
+          <button
+            className="primary"
+            disabled={!d.source.trim()}
+            onClick={importArticle}
+          >
+            Import article
+          </button>
+          <p>
+            Or{" "}
+            <button
+              className="focus-writing"
+              onClick={() => editor.current?.commands.focus()}
+            >
+              paste directly in the editor
+            </button>
+            . Only import material you have the right to use.
+          </p>
+        </>
+      )}
+    </section>
+  );
+  const chapters = (
+    <section className="chapter-panel">
+      <h2>Chapters</h2>
+      {d.chapters.map((ch, i) => (
+        <button
+          className="chapter-choice"
+          key={ch.id}
+          aria-current={i === active ? "true" : undefined}
+          onClick={() => {
+            setCreation({ ...state, active: i });
+            drawer.current?.close();
+          }}
+        >
+          {i + 1}. {ch.title || "Untitled"}
+        </button>
+      ))}
+      <div className="moves">
+        <button
+          aria-label="Move chapter up"
+          disabled={!active}
+          onClick={() => move(active - 1)}
+        >
+          <ArrowUp />
+        </button>
+        <button
+          aria-label="Move chapter down"
+          disabled={active === d.chapters.length - 1}
+          onClick={() => move(active + 1)}
+        >
+          <ArrowDown />
+        </button>
+        <button
+          aria-label="Remove chapter"
+          disabled={d.chapters.length === 1}
+          onClick={async () => {
+            if (await ask("Remove this chapter?"))
+              change(
+                { chapters: d.chapters.filter((ch) => ch !== c) },
+                "",
+                Math.max(0, active - 1),
+              );
+          }}
+        >
+          <Trash2 />
+        </button>
+      </div>
+      <button
+        disabled={d.chapters.length >= 500}
+        onClick={() => {
+          drawer.current?.close();
+          change(
+            {
+              chapters: [...d.chapters, chapter(d.chapters.length + 1)],
+            },
+            "",
+            d.chapters.length,
+          );
+        }}
+      >
+        <Plus />
+        Add chapter
+      </button>
+    </section>
+  );
+  const details = (
+    <section className="details-panel">
+      <h2>Book details</h2>
+      {(article || d.source) && source}
+      {(["title", "author", "language", "description"] as const).map((name) => (
+        <label key={name}>
+          {name[0].toUpperCase() + name.slice(1)}
+          {name === "description" ? (
+            <textarea
+              value={d[name]}
+              rows={3}
+              maxLength={5000}
+              onChange={(e) => change({ [name]: e.target.value }, name)}
+            />
+          ) : (
+            <input
+              maxLength={200}
+              value={d[name]}
+              onChange={(e) => change({ [name]: e.target.value }, name)}
+            />
+          )}
+        </label>
+      ))}
+      <h2>Cover</h2>
+      {cover && d.cover && (
+        <CoverPreview
+          src={cover}
+          type={d.cover.type}
+          alt="Draft cover"
+          replace={() => coverFile.current?.click()}
+        />
+      )}
+      <input
+        hidden
+        ref={coverFile}
+        type="file"
+        accept="image/jpeg,image/png"
+        aria-label="Custom cover"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) setCover(f);
+          e.target.value = "";
+        }}
+      />
+      <CoverDesigner
+        title={d.title}
+        author={d.author}
+        apply={(blob) => change({ cover: blob })}
+      />
+      <button onClick={() => coverFile.current?.click()}>Upload cover</button>
+      {cover && (
+        <button onClick={() => change({ cover: undefined })}>
+          Remove cover
+        </button>
+      )}
+    </section>
+  );
+  const page = (
+    <section className="page-editor">
+      {!writing && <h2>Paste article</h2>}
+      <input
+        hidden={!writing}
+        aria-label="Chapter title"
+        className="chapter-name"
+        value={c.title}
+        maxLength={200}
+        onChange={(e) => revise({ title: e.target.value }, "title")}
+      />
+      <Writing
+        key={c.id}
+        chapter={active + 1}
+        body={c.body}
+        base={d.source}
+        fallback={state.failed}
+        onChange={(body, key) => revise({ body }, key)}
+        onReady={(instance) => {
+          editor.current = instance;
+        }}
+        retrieve={retrieveImage}
+        onError={fail}
+        undo={undo}
+      />
+      {!writing && (
+        <button className="primary continue" onClick={enter}>
+          Continue to editor
+        </button>
+      )}
+    </section>
+  );
+  const status = (
+    <>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {(busy || notice) && (
+        <div role="status" className="desk-message">
+          {busy ? (
+            <>
+              Preparing…{" "}
+              <button onClick={() => task.current?.abort()}>Cancel</button>
+            </>
+          ) : (
+            notice
+          )}
+        </div>
+      )}
+    </>
+  );
+  if (!writing && !article)
+    return (
+      <section className="creator writing-start">
+        <p className="intro">
+          Write chapters, add images and design a cover. Preview your book and
+          export it as EPUB or KEPUB.
+        </p>
+        <div className="start-card">
+          <PenLine />
+          <h2>
+            {creation
+              ? d.title || "Untitled draft"
+              : "Start with a blank chapter"}
+          </h2>
+          <p>
+            Your draft is kept in this tab. Export your book before refreshing
+            or closing it.
+          </p>
+          <button className="primary" onClick={enter}>
+            {creation ? "Resume draft" : "Start writing"}
+          </button>
+          {creation && (
+            <button
+              onClick={async () => {
+                if (
+                  await ask("Discard the current draft and start a new book?")
+                )
+                  resetDraft();
+              }}
+            >
+              Start new book
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  if (!writing)
+    return (
+      <section className="creator article-start">
+        <p className="intro">
+          Import a public page or paste formatted text. Pasted content stays in
+          this tab. Export before refreshing or closing it.
+        </p>
+        {(d.title || d.chapters.length > 1) && (
+          <p>
+            Editing chapter {active + 1} of your current draft. Importing will
+            ask before replacing your work.
+          </p>
+        )}
+        {status}
+        <fieldset disabled={busy} inert={busy} className="article-entry">
+          {source}
+          {page}
+        </fieldset>
+      </section>
+    );
   return (
-    <section className="creator">
-      <div className="eyebrow">Writing desk</div>
-
-      <p className="intro">
-        Writing and pasted text stay on this device. Your draft is kept in this
-        tab. Export your book before refreshing or closing it.
-      </p>
-      <fieldset disabled={busy} inert={busy}>
-        <div className="createbar">
+    <section className="creator writing-desk" aria-label="Writing workspace">
+      <div className="desk-head">
+        <Link
+          prefetch={false}
+          href="/"
+          aria-label="Back to workshop"
+          title="Back to workshop"
+        >
+          <ArrowLeft />
+          <span>Workshop</span>
+        </Link>
+        <div className="draft-identity">
+          <h1 title={d.title}>{d.title.trim() || "Untitled book"}</h1>
+          <span>
+            {state.saved === d ? "Draft in this tab" : "Unsaved changes"}
+          </span>
+        </div>
+        <fieldset className="createbar" disabled={busy}>
           <button
             aria-label="Undo"
             title="Undo"
@@ -269,213 +585,79 @@ export default function Creator({ article }: { article: boolean }) {
           <button
             onClick={async () => {
               if (await ask("Discard this draft and start again?")) {
-                setCreation(blank());
-                last.current.key = "";
-                fail("");
-                tell("");
+                resetDraft();
               }
             }}
           >
             Reset
           </button>
-          <span>{state.saved === d ? "" : "Unsaved changes"}</span>
+
           <button onClick={() => make("ebook-preview")}>
             <MonitorSmartphone />
             Preview
           </button>
-          <button onClick={() => make("epub-to-kepub")}>
-            Convert to KEPUB
+          <button
+            aria-label="Convert to KEPUB"
+            onClick={() => make("epub-to-kepub")}
+          >
+            <span>Convert to</span> KEPUB
           </button>
           <button className="primary" onClick={() => make("download")}>
             <Download />
             Export EPUB
           </button>
-        </div>
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
+        </fieldset>
+      </div>
+      {status}
+      <div className="desk-tools">
+        <button
+          aria-expanded={compact ? undefined : left}
+          onClick={() => toggle("Chapters")}
+        >
+          <PanelLeft />
+          Chapters
+        </button>
+        {article && (
+          <button
+            disabled={busy}
+            onClick={() => {
+              setCreation({ ...state, desk: undefined });
+              tell("");
+              fail("");
+            }}
+          >
+            Import or paste
+          </button>
         )}
-        <p role="status">{busy ? "Preparing…" : notice}</p>
-        <div className={article ? "writinggrid article-grid" : "writinggrid"}>
-          <div className="bookpanels">
-            {(article || d.source) && (
-              <section className="article-import">
-                <h2>{article ? "Import article" : "Attribution"}</h2>
-                <label>
-                  Source URL
-                  <input
-                    type="url"
-                    maxLength={4096}
-                    placeholder="https://…"
-                    value={d.source}
-                    onChange={(e) =>
-                      change({ source: e.target.value }, "source", active, {
-                        failed: false,
-                      })
-                    }
-                  />
-                </label>
-                <p>The source link is included in the book.</p>
-                {article && (
-                  <>
-                    <p>
-                      Our server retrieves the public page when you import.
-                      Editing and book creation stay on your device.
-                    </p>
-                    <button
-                      className="primary"
-                      disabled={!d.source.trim()}
-                      onClick={importArticle}
-                    >
-                      Import article
-                    </button>
-                    <p>
-                      Or{" "}
-                      <button
-                        className="focus-writing"
-                        onClick={() => editor.current?.commands.focus()}
-                      >
-                        paste directly in the editor
-                      </button>
-                      . Only import material you have the right to use.
-                    </p>
-                  </>
-                )}
-              </section>
-            )}
-            <details className="chapter-panel" open>
-              <summary>Chapters</summary>
-              {d.chapters.map((ch, i) => (
-                <button
-                  className="chapter-choice"
-                  key={ch.id}
-                  aria-current={i === active ? "true" : undefined}
-                  onClick={() => setCreation({ ...state, active: i })}
-                >
-                  {i + 1}. {ch.title || "Untitled"}
-                </button>
-              ))}
-              <div className="moves">
-                <button
-                  aria-label="Move chapter up"
-                  disabled={!active}
-                  onClick={() => move(active - 1)}
-                >
-                  <ArrowUp />
-                </button>
-                <button
-                  aria-label="Move chapter down"
-                  disabled={active === d.chapters.length - 1}
-                  onClick={() => move(active + 1)}
-                >
-                  <ArrowDown />
-                </button>
-                <button
-                  aria-label="Remove chapter"
-                  disabled={d.chapters.length === 1}
-                  onClick={async () => {
-                    if (await ask("Remove this chapter?"))
-                      change(
-                        { chapters: d.chapters.filter((ch) => ch !== c) },
-                        "",
-                        Math.max(0, active - 1),
-                      );
-                  }}
-                >
-                  <Trash2 />
-                </button>
-              </div>
-              <button
-                disabled={d.chapters.length >= 500}
-                onClick={() =>
-                  change(
-                    {
-                      chapters: [...d.chapters, chapter(d.chapters.length + 1)],
-                    },
-                    "",
-                    d.chapters.length,
-                  )
-                }
-              >
-                <Plus />
-                Add chapter
-              </button>
-            </details>
-          </div>
-          <section className="page-editor">
-            {article && <h2>Write or paste article</h2>}
-            <input
-              aria-label="Chapter title"
-              className="chapter-name"
-              value={c.title}
-              maxLength={200}
-              onChange={(e) => revise({ title: e.target.value }, "title")}
-            />
-            <Writing
-              key={c.id}
-              body={c.body}
-              base={d.source}
-              fallback={state.failed}
-              onChange={(body, key) => revise({ body }, key)}
-              onReady={(instance) => {
-                editor.current = instance;
-              }}
-              retrieve={retrieveImage}
-              onError={fail}
-              undo={undo}
-            />
-          </section>
-          <details className="details-panel" open>
-            <summary>Book details</summary>
-            {(["title", "author", "language", "description"] as const).map(
-              (name) => (
-                <label key={name}>
-                  {name[0].toUpperCase() + name.slice(1)}
-                  {name === "description" ? (
-                    <textarea
-                      value={d[name]}
-                      rows={3}
-                      maxLength={5000}
-                      onChange={(e) => change({ [name]: e.target.value }, name)}
-                    />
-                  ) : (
-                    <input
-                      maxLength={200}
-                      value={d[name]}
-                      onChange={(e) => change({ [name]: e.target.value }, name)}
-                    />
-                  )}
-                </label>
-              ),
-            )}
-            <h2>Cover</h2>
-            {cover && <img src={cover} alt="Draft cover" />}
-            <input
-              hidden
-              ref={coverFile}
-              type="file"
-              accept="image/jpeg,image/png"
-              aria-label="Custom cover"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) setCover(f);
-                e.target.value = "";
-              }}
-            />
-            <button onClick={() => setCover()}>Generate cover</button>
-            <button onClick={() => coverFile.current?.click()}>
-              Upload cover
-            </button>
-            {cover && (
-              <button onClick={() => change({ cover: undefined })}>
-                Remove cover
-              </button>
-            )}
-          </details>
-        </div>
-      </fieldset>
-      {busy && <button onClick={() => task.current?.abort()}>Cancel</button>}
+        <button
+          aria-expanded={compact ? undefined : right}
+          onClick={() => toggle("Book details")}
+        >
+          Book details
+          <PanelRight />
+        </button>
+      </div>
+      <div inert={busy} className="writinggrid">
+        {!compact && left && chapters}
+        {page}
+        {!compact && right && details}
+      </div>
+      <Dialog ref={drawer} className="modal writing-drawer" aria-label={panel}>
+        <button
+          className="drawer-close"
+          aria-label="Close panel"
+          onClick={() => drawer.current?.close()}
+        >
+          <X />
+        </button>
+        {compact && (
+          <div inert={busy}>{panel === "Chapters" ? chapters : details}</div>
+        )}
+        {compact && status}
+      </Dialog>
+      <div className="desk-foot">
+        Draft in this tab. Export before refreshing or closing.
+      </div>
     </section>
   );
 }

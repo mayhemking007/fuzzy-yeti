@@ -35,17 +35,44 @@ test("write chapters, generate a cover, export and preview", async ({
 }, info) => {
   test.setTimeout(60000);
   await page.goto(origin + "/text-to-epub/");
+  await button(page, "Start writing").click();
   await field(page, "Title").fill("Winter & Spring");
   await field(page, "Author").fill("A. Tree");
   await field(page, "Chapter title").fill("First");
   await writing(page).fill("Opening passage");
   await button(page, "Generate cover").click();
+
+  const designer = page.getByRole("dialog", { name: "Design your cover" });
+  const imprint = designer.getByLabel("Include Fuzzy Yeti imprint");
+  await expect(imprint).toBeChecked();
+  await designer.getByLabel("Cover title").fill("A long winter ".repeat(12));
+  for (const template of [
+    "Classic Library",
+    "Mountain Tales",
+    "Minimalist",
+    "Midnight Edition",
+  ]) {
+    await designer.getByLabel("Template").selectOption(template);
+    await expect(
+      designer.getByAltText("Generated cover preview"),
+    ).toHaveJSProperty("naturalWidth", 1200);
+  }
+  await imprint.uncheck();
+  const preview = page.waitForEvent("download");
+  await designer.getByRole("link", { name: "Download cover" }).click();
+  const bytes = readFileSync(await (await preview).path());
+  await button(page, "Apply cover").click();
+  await button(page, "Preview cover").click();
+  await expect(page.getByText("1200 × 1800 px")).toBeVisible();
+  await page.keyboard.press("Escape");
+
   await expect(page.getByAltText("Draft cover")).toBeVisible();
   await button(page, "Add chapter").click();
   await writing(page).fill("Second passage");
   const book = await download(page, info, "Winter & Spring.epub");
   expect(book.toc.map((e) => e.label)).toEqual(["First", "Chapter 2"]);
   expect(book.cover).toBeTruthy();
+  expect(Buffer.from(book.files.get(book.cover!)!).equals(bytes)).toBe(true);
   await button(page, "Preview").click();
   await expect(
     page.frameLocator("iframe").getByText("Opening passage"),
@@ -89,8 +116,9 @@ test("independent rich paste, offline formatting and privacy", async ({
   });
   await page.goto(origin + "/article-to-epub/");
   await expect(field(page, "Source URL")).toBeVisible();
-  await field(page, "Title").fill("Diary");
   await paste(page, rich);
+  await button(page, "Continue to editor").click();
+  await field(page, "Title").fill("Diary");
   await expect(writing(page)).toContainText("Field notes");
   const output = await download(page, info, "Diary.epub");
   const xhtml = new TextDecoder().decode(output.files.get("EPUB/ch1.xhtml"));
@@ -129,7 +157,7 @@ test("failed URL preserves draft and URL for manual recovery", async ({
     });
   });
   await field(page, "Source URL").fill(source);
-  await field(page, "Title").fill("Recovery");
+
   await writing(page).fill("Keep my draft");
   await button(page, "Import article").click();
   await expect(page.locator(".creator [role=alert]")).toContainText("Paste");
@@ -137,6 +165,10 @@ test("failed URL preserves draft and URL for manual recovery", async ({
   await expect(writing(page)).toContainText("Keep my draft");
   await writing(page).press("End");
   await paste(page, "<p>Recovered content</p>");
+  await button(page, "Continue to editor").click();
+  await button(page, "Book details").click();
+  await field(page, "Title").fill("Recovery");
+  await button(page, "Close panel").click();
   const book = await download(page, info, "Recovery.epub");
   const html = new TextDecoder().decode(book.files.get("EPUB/ch1.xhtml"));
   expect(html).toContain("Recovered content");
@@ -229,6 +261,7 @@ test("keyboard paste preserves supplied HTML or uses clipboard text", async ({
   page,
 }) => {
   await page.goto(origin + "/text-to-epub/");
+  await button(page, "Start writing").click();
   await writing(page).waitFor();
   await page.evaluate(() => {
     document.addEventListener(
@@ -260,6 +293,7 @@ test("paste image bytes, undo, redo, and omit an unresolved image", async ({
   page,
 }) => {
   await page.goto(origin + "/text-to-epub/");
+  await button(page, "Start writing").click();
   await writing(page).focus();
   await writing(page).evaluate(async (node) => {
     const canvas = document.createElement("canvas");
@@ -287,8 +321,10 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   page,
 }) => {
   await page.goto(origin + "/text-to-epub/");
+  await button(page, "Start writing").click();
   await field(page, "Title").fill("Keep this");
   await writing(page).fill("Before");
+  await page.getByLabel("Back to workshop").click();
   await page.getByLabel("Open settings").click();
   await page
     .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
@@ -302,4 +338,25 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   await writing(page).fill("After");
   await button(page, "Preview").click();
   await expect(page.frameLocator("iframe").getByText("After")).toBeVisible();
+});
+
+test("long chapters scroll independently and mobile panels preserve writing", async ({
+  page,
+}) => {
+  await page.goto(origin + "/text-to-epub/");
+  await button(page, "Start writing").click();
+  await paste(page, "<p>Long paragraph</p>".repeat(150));
+  const region = page.locator(".writing-scroll");
+  await region.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  expect(await region.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  await expect(page.locator(".formatbar")).toBeInViewport();
+  await expect(button(page, "Export EPUB")).toBeInViewport();
+  await button(page, "Chapters").click();
+  await expect(button(page, "Add chapter")).toBeHidden();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await button(page, "Book details").click();
+  await field(page, "Title").fill("A long story");
+  await page.keyboard.press("Escape");
+  await expect(writing(page)).toContainText("Long paragraph");
+  await expect(button(page, "Export EPUB")).toBeInViewport();
 });

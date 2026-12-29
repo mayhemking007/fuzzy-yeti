@@ -1,5 +1,8 @@
+import { CoverPreview } from "../CoverPreview";
+import { CoverDesigner } from "../create/CoverDesigner";
+import { useUrl, coverArt } from "../summary";
 import { ask } from "../dialog";
-import { useState, useEffect, useContext, useRef } from "react";
+import { useState, useMemo, useEffect, useContext, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowUp,
@@ -12,7 +15,7 @@ import {
   MonitorSmartphone,
   ImagePlus,
 } from "lucide-react";
-import { openBook, BookError, raster, type Book } from "@fuzzy-yeti/epub-core";
+import { openBook, BookError } from "@fuzzy-yeti/epub-core";
 import {
   startEditing,
   editedFile,
@@ -86,13 +89,6 @@ export default function Editor({
   return <Desk session={edit} selection={selection} slug={slug} />;
 }
 
-function art(source: Book, cover: Draft["cover"]) {
-  if (cover !== undefined) return cover;
-  if (!source.cover) return;
-  const bytes = source.files.get(source.cover),
-    type = source.resources.get(source.cover);
-  if (bytes && type && raster(bytes, type)) return new Blob([bytes], { type });
-}
 function Desk({
   session: s,
   selection,
@@ -107,21 +103,17 @@ function Desk({
   const [busy, wait] = useState(""),
     [error, fail] = useState(""),
     [message, tell] = useState("");
-  const [url, show] = useState(""),
-    [gray, grayscale] = useState(false);
+  const cover = useMemo(
+    () => (d.cover === undefined ? coverArt(source) : (d.cover ?? undefined)),
+    [source, d.cover],
+  );
+  const url = useUrl(cover);
+  const [gray, grayscale] = useState(false);
   const coverInput = useRef<HTMLInputElement>(null),
     drag = useRef<number | null>(null),
     typing = useRef("");
   const task = useRef<AbortController | null>(null);
   useEffect(() => () => task.current?.abort(), []);
-  useEffect(() => {
-    const blob = art(source, d.cover);
-    const src = blob ? URL.createObjectURL(blob) : "";
-    show(src);
-    return () => {
-      if (src) URL.revokeObjectURL(src);
-    };
-  }, [source, d.cover]);
   const issue = problem(d),
     dirty = d !== s.saved,
     chapters = d.chapters;
@@ -331,6 +323,14 @@ function Desk({
                 <ImagePlus />
                 Choose cover
               </button>
+              <CoverDesigner
+                title={d.title}
+                author={d.author}
+                apply={(cover) => {
+                  update({ cover });
+                  return true;
+                }}
+              />
               <button
                 disabled={!(d.cover === undefined ? source.cover : d.cover)}
                 onClick={async () => {
@@ -440,11 +440,17 @@ function Desk({
         </fieldset>
         <section className="editproof" aria-label="Live preview">
           <div className="eyebrow">Live preview</div>
-          {url ? (
-            <img
-              style={{ filter: gray ? "grayscale(1)" : undefined }}
+          {url && cover ? (
+            <CoverPreview
               src={url}
+              type={cover.type}
+              gray={gray}
               alt="Current cover"
+              replace={
+                slug === "change-epub-cover"
+                  ? () => coverInput.current?.click()
+                  : "/change-epub-cover"
+              }
             />
           ) : (
             <div className="blank-art">

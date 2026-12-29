@@ -8,7 +8,8 @@ type Request = {
 };
 function request(message: string, action: string, value?: string) {
   return new Promise<string | null>((resolve) => {
-    if (document.querySelector("dialog[open]")) return resolve(null);
+    if (document.querySelector("dialog[open]:not(.writing-drawer)"))
+      return resolve(null);
     window.dispatchEvent(
       new CustomEvent<Request>("fy-confirm", {
         detail: { message, action, value, resolve },

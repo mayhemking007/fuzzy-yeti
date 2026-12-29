@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FolderOpen, LockKeyhole, BookOpen, RefreshCw, X } from "lucide-react";
+import { CoverPreview } from "./CoverPreview";
 import { Catalogue } from "./cards";
 import { ask } from "./dialog";
 import { size, useUrl, summary } from "./summary";
@@ -38,17 +39,23 @@ function Selected({
 }) {
   const { book, edit, setBook, creation } = useContext(Workspace);
   const d = edit?.current ?? (book?.creator ? creation?.draft : undefined);
-  const art = useUrl(
-    d?.cover === undefined ? book?.summary?.cover : (d.cover ?? undefined),
-  );
+  const cover =
+    d?.cover === undefined ? book?.summary?.cover : (d.cover ?? undefined);
+  const art = useUrl(cover);
   if (!book) return null;
   const dirty = book.creator
     ? creation?.draft !== creation?.saved
     : edit?.current !== edit?.saved;
   return (
     <section className="selected" aria-label="Selected book">
-      {art ? (
-        <img className="jacket" src={art} alt="Book cover" />
+      {art && cover ? (
+        <CoverPreview
+          className="jacket"
+          src={art}
+          type={cover.type}
+          alt="Book cover"
+          replace={book.creator ? "/" + book.creator : "/change-epub-cover"}
+        />
       ) : (
         <div className="jacket">
           <BookOpen />
@@ -351,7 +358,7 @@ export function Workshop({ slug }: { slug: string }) {
       "article-to-epub";
     return (
       <>
-        <h1>
+        <h1 className="creation-title">
           {
             tools.find(
               (t) => t.id === (article ? "article-to-epub" : "text-to-epub"),
