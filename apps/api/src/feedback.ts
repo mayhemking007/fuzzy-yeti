@@ -9,9 +9,9 @@ export function expireFeedback(now = Date.now()) {
     where: { createdAt: { lt: new Date(now - 90 * 86400000) } },
   });
 }
-const input = z.strictObject({
+const common = {
   id: z.uuidv4(),
-  category: z.enum(["bug", "feature", "usability", "general"]),
+
   message: z
     .string()
     .trim()
@@ -19,20 +19,44 @@ const input = z.strictObject({
     .max(5000)
     .regex(/^[^\u0000]+$/u),
   email: z.email().max(254).optional(),
-  tool: z
-    .enum([
-      "epub-reader",
-      "kepub-reader",
-      "ebook-preview",
-      "edit-epub-metadata",
-      "change-epub-cover",
-      "manage-epub-chapters",
-      "article-to-epub",
-      "text-to-epub",
-      "epub-to-kepub",
-    ])
-    .optional(),
-});
+};
+const input = z.union([
+  z.strictObject({
+    ...common,
+    category: z.literal("contact"),
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(100)
+      .regex(/^[^\r\n\u0000]+$/u)
+      .optional(),
+    subject: z
+      .string()
+      .trim()
+      .min(1)
+      .max(150)
+      .regex(/^[^\r\n\u0000]+$/u)
+      .optional(),
+  }),
+  z.strictObject({
+    ...common,
+    category: z.enum(["bug", "feature", "usability", "general"]),
+    tool: z
+      .enum([
+        "epub-reader",
+        "kepub-reader",
+        "ebook-preview",
+        "edit-epub-metadata",
+        "change-epub-cover",
+        "manage-epub-chapters",
+        "article-to-epub",
+        "text-to-epub",
+        "epub-to-kepub",
+      ])
+      .optional(),
+  }),
+]);
 export function feedback() {
   const router = express.Router();
   browserAccess(router);

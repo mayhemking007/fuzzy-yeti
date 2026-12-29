@@ -79,7 +79,13 @@ export function SettingsPage() {
         Changes are saved automatically in this browser when storage is
         available.
       </p>
-      <section>
+      <nav aria-label="Settings sections">
+        <a href="#appearance">Appearance</a>
+        <a href="#reading">Reading preferences</a>
+        <a href="#privacy">Privacy and local data</a>
+        <a href="#about">About Fuzzy Yeti</a>
+      </nav>
+      <section tabIndex={-1} id="appearance">
         <h2>Appearance</h2>
         <div className="filters">
           {(["light", "dark", "system"] as const).map((t) => (
@@ -98,7 +104,7 @@ export function SettingsPage() {
           directly.
         </p>
       </section>
-      <section>
+      <section tabIndex={-1} id="reading">
         <h2>Reading preferences</h2>
         <p>These settings affect the reader only.</p>
         <div className="reader-options">
@@ -144,7 +150,7 @@ export function SettingsPage() {
           ))}
         </div>
       </section>
-      <section>
+      <section tabIndex={-1} id="privacy">
         <h2>Privacy and local data</h2>
         <TelemetrySettings key={generation} />
         {actions.map(([name, detail, run]) => (
@@ -177,7 +183,7 @@ export function SettingsPage() {
           ? "Browser storage is unavailable. Some changes may last only for this tab."
           : status}
       </div>
-      <section>
+      <section tabIndex={-1} id="about">
         <h2>About Fuzzy Yeti</h2>
         <p>
           Books and drafts stay in this tab until you reload or close it.

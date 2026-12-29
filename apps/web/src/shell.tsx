@@ -1,4 +1,6 @@
 "use client";
+import { coffeeUrl } from "./coffee";
+import { BrandMark } from "./brand";
 import {
   createContext,
   useContext,
@@ -21,10 +23,9 @@ import {
   X,
   Sun,
   Moon,
-  BookOpen,
   Coffee,
   Heart,
-  CircleHelp,
+  ExternalLink,
   ChevronDown,
   Search,
   type LucideIcon,
@@ -100,6 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const generated = useBookSession();
   const [temporary, open] = useState<"sample" | "generated">();
   const path = usePathname().replace(/\/$/, "").slice(1);
+  const previousPath = useRef(path);
   const active = tools.find((t) => t.id === path);
   const inTool = active && active.group !== "Create";
   // The dashboard always shows the user's selection, even during a sample launch.
@@ -279,7 +281,9 @@ export function Shell({ children }: { children: ReactNode }) {
     setHint(undefined);
     if (active) record("tool_entry");
     if (path === "feedback") record("feedback_opened");
-    window.scrollTo(0, 0);
+    // Initial hydration can finish between pointer down and up on a deep link.
+    if (previousPath.current !== path) window.scrollTo(0, 0);
+    previousPath.current = path;
   }, [path, active]);
   function navigation(mobile = false) {
     const rail = collapsed && !mobile;
@@ -296,6 +300,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link
           prefetch={false}
           key={id}
+          className={external ? "coffee-link" : undefined}
           href={external ?? "/" + id}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
@@ -307,11 +312,14 @@ export function Shell({ children }: { children: ReactNode }) {
           onBlur={() => setHint(undefined)}
           onClick={() => {
             drawer.current?.close();
-            if (external) record("support_click");
+            if (id === "support") record("support_click");
           }}
         >
           <Icon />
           <span>{title}</span>
+          {external && (
+            <ExternalLink className="coffee-arrow" aria-hidden="true" />
+          )}
         </Link>
       );
     }
@@ -324,8 +332,8 @@ export function Shell({ children }: { children: ReactNode }) {
             aria-label="Fuzzy Yeti home"
             onClick={() => drawer.current?.close()}
           >
-            <BookOpen />
-            Fuzzy Yeti
+            <BrandMark size={32} />
+            <span>Fuzzy Yeti</span>
           </Link>
           {mobile ? (
             <button
@@ -379,16 +387,10 @@ export function Shell({ children }: { children: ReactNode }) {
           })}
           <section aria-label="General">
             {item("Settings", Settings, "settings")}
-            {item("Help & FAQ", CircleHelp, "help")}
+
             {item("Feedback", MessageSquare, "feedback")}
-            {process.env.NEXT_PUBLIC_COFFEE_URL
-              ? item(
-                  "Buy me a coffee",
-                  Coffee,
-                  "coffee",
-                  process.env.NEXT_PUBLIC_COFFEE_URL,
-                )
-              : item("Support Fuzzy Yeti", Heart, "support")}
+            {item("Support Fuzzy Yeti", Heart, "support")}
+            {coffeeUrl && item("Buy me a coffee", Coffee, "coffee", coffeeUrl)}
           </section>
         </nav>
       </>
@@ -443,6 +445,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Menu />
                 </button>
                 <Link prefetch={false} className="mobilebrand" href="/">
+                  <BrandMark size={28} />
                   Fuzzy Yeti
                 </Link>
                 <div className="crumb">

@@ -1,3 +1,4 @@
+import { brandMarkPath } from "../brand";
 export const templates = [
   "Classic Library",
   "Mountain Tales",
@@ -121,7 +122,7 @@ export async function drawCover(
   );
   if (branded) {
     const logo = new Image();
-    logo.src = "/brand/primary/fuzzy-yeti.png";
+    logo.src = brandMarkPath;
     await logo.decode();
     c.drawImage(logo, 469, 1613, 62, (62 * logo.height) / logo.width);
     c.font = "32px Georgia,serif";

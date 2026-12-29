@@ -78,14 +78,13 @@ Open the [reading workshop](http://127.0.0.1:3000) or check [API health](http://
 
 ### Support and contact links
 
-Set these environment variables before building the web app. Both values are public. Rebuild after changing them.
+The sidebar keeps Settings, Feedback and Support available. Help & FAQ is in the footer and search. Support offers optional contributions, sharing, product feedback, collaboration and a personal hello. Searching for coffee opens Support.
 
-- `NEXT_PUBLIC_COFFEE_URL` takes the HTTPS profile URL on buymeacoffee.com. Without it, the sidebar opens Support and contributions are shown as closed.
-- `SITE_CONTACT` takes a public contact email address. Without it, Contact routes enquiries through Feedback, which needs the local API and database to deliver messages.
+To activate contributions, create a Buy Me a Coffee account and copy your public HTTPS profile URL. Set `NEXT_PUBLIC_BUY_ME_A_COFFEE_URL` in `apps/web/.env.local` for local development or as a GitHub production environment variable for the release build. Restart the development server or rebuild and redeploy the static site. Only single-profile paths on buymeacoffee.com or www.buymeacoffee.com are accepted. Missing, blank or invalid values hide the sidebar, Support and footer contribution links. No payment data is collected.
 
-Both values are required for a production release.
+`SITE_CONTACT` is the public operator email required for the production privacy notice. Contact accepts notes with an optional name and reply email. Links from Support carry the greeting or collaboration reason internally. Feedback handles product issues and ideas. Both forms use the same API and PostgreSQL table. The contact category separates personal messages from feedback. Entries expire after 90 days with hourly cleanup. Delivery requires the API and a migrated database.
 
-### Optional feedback storage
+### Local message storage
 
 Create an empty local PostgreSQL 17 database and export its connection string as `DATABASE_URL` in your shell. Run the migration before starting the API.
 
@@ -94,6 +93,16 @@ pnpm --filter @fuzzy-yeti/api db:migrate
 ```
 
 The development API also reads the root `.env` file. See [the example configuration](.env.example). For custom ports, set `NEXT_PUBLIC_API_ORIGIN` for the web app and `WEB_ORIGIN` for the API to the corresponding exact origins without trailing slashes.
+
+## Workshop pages
+
+The shell centres the workspace beside the sidebar. Use `editorial` for information pages, adding `journal` for introductions with divided sections. Use `focused` for a single form and `preferences` for Settings. Full-screen tools keep their own layout.
+
+Add a question in [helpContent.ts](apps/web/src/helpContent.ts) with a unique ID, category, question and answer. Include optional keywords and a related tool or page ID. Help search runs in the browser. Add new updates at the top of [releases.ts](apps/web/src/releases.ts). Supply a title and description, then any relevant feature, improvement or fix lists and media. Leave version and ISO date unset until confirmed.
+
+## Workshop artwork
+
+The original transparent PNGs live in `apps/web/public/brand/primary`. The workshop uses smaller lossless WebP copies and transparent PNG favicons from `brand/optimized`. The optional publisher imprint uses the primary mark. The home illustration sits beside the introduction where space allows. File controls use upload icons. About, Help, Contact, Support and missing pages use decorative illustrations. Editors and exported chapters stay free of mascots.
 
 ## Project structure
 

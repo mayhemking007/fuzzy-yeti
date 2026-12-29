@@ -1,8 +1,16 @@
 "use client";
+import { YetiMascot } from "./brand";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FolderOpen, LockKeyhole, BookOpen, RefreshCw, X } from "lucide-react";
+import {
+  FileUp,
+  FolderOpen,
+  LockKeyhole,
+  BookOpen,
+  RefreshCw,
+  X,
+} from "lucide-react";
 import { CoverPreview } from "./CoverPreview";
 import { Catalogue } from "./cards";
 import { ask } from "./dialog";
@@ -286,7 +294,7 @@ function Entry({ tool }: { tool?: Tool }) {
                 void choose(e.dataTransfer.files);
               }}
             >
-              <div className="drawing" aria-hidden="true" />
+              <FileUp aria-hidden="true" className="upload-icon" />
               <h2>
                 {drag
                   ? "Drop to select"
@@ -433,12 +441,15 @@ export function Workshop({ slug }: { slug: string }) {
   return (
     <>
       <header className="welcome">
-        <h1>
-          Your books, <em>your way.</em>
-        </h1>
-        <p className="intro">
-          Read, edit, create and convert ebooks. All in one place.
-        </p>
+        <div>
+          <h1>
+            Your books, <em>your way.</em>
+          </h1>
+          <p className="intro">
+            Read, edit, create and convert ebooks. All in one place.
+          </p>
+        </div>
+        {!book && <YetiMascot variant="book-lover" size={112} />}
       </header>
       <Entry />
       <Catalogue selected={!!book} />

@@ -10,6 +10,7 @@ enum Category {
   feature
   usability
   general
+  contact
 }
 enum Status {
   open
@@ -20,6 +21,8 @@ model Feedback {
   category Category
   message String @db.VarChar(5000)
   email String? @db.VarChar(254)
+  name String? @db.VarChar(100)
+  subject String? @db.VarChar(150)
   tool String?
   status Status @default(open)
   createdAt DateTime @default(now()) @db.Timestamptz(3)

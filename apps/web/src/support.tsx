@@ -1,25 +1,24 @@
 "use client";
 import { useState } from "react";
-import { Coffee, Copy } from "lucide-react";
-import { record } from "./events";
+import { Coffee, Copy, ExternalLink } from "lucide-react";
+import { coffeeUrl } from "./coffee";
 
 export function CoffeeLink() {
-  const url = process.env.NEXT_PUBLIC_COFFEE_URL;
-  return url ? (
+  return coffeeUrl ? (
     <div>
       <p>
-        Contributions are optional. Buy Me a Coffee handles them on its own
-        site.
+        If the workshop has been useful, you can buy me a coffee. Every
+        contribution is appreciated, but never expected.
       </p>
       <a
-        className="primary"
-        href={url}
+        className="primary coffee-link"
+        href={coffeeUrl}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => record("support_click")}
       >
-        <Coffee /> Buy me a coffee ↗
+        <Coffee /> Buy me a coffee <ExternalLink size={14} aria-hidden="true" />
       </a>
+      <p>Entirely optional. The tools are free to use.</p>
     </div>
   ) : (
     <p>
@@ -34,7 +33,7 @@ export function Share() {
   return (
     <>
       <button
-        className="secondary"
+        className="secondary copy-link"
         onClick={async () => {
           const link = window.location.origin + "/";
           try {

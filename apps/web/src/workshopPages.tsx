@@ -1,28 +1,25 @@
+import { YetiMascot } from "./brand";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bug,
-  CircleHelp,
-  Handshake,
-  Lightbulb,
-  Mail,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { MessageForm } from "./feedback";
 import { CoffeeLink, Share } from "./support";
 
 export function About() {
   return (
-    <article className="journal">
-      <header>
-        <div className="eyebrow">About Fuzzy Yeti</div>
-        <h1>
-          A little workshop for people who <em>love books.</em>
-        </h1>
-        <p>
-          Read an ebook, mend its cover, turn an essay into an EPUB or prepare a
-          copy for your Kobo. Fuzzy Yeti brings those small jobs together in
-          your browser.
-        </p>
+    <article className="editorial journal">
+      <header className="yeti-intro">
+        <div>
+          <div className="eyebrow">About Fuzzy Yeti</div>
+          <h1>
+            Meet <em>Fuzzy Yeti.</em>
+          </h1>
+          <p>
+            Read an ebook, mend its cover, turn an essay into an EPUB or prepare
+            a copy for your Kobo. Fuzzy Yeti brings those small jobs together in
+            your browser.
+          </p>
+        </div>
+        <YetiMascot variant="friendly" size={176} />
       </header>
       <section className="essay">
         <h2>Why a workshop?</h2>
@@ -94,105 +91,48 @@ export function About() {
   );
 }
 
-export function Contact({ email }: { email?: string }) {
-  const address = email ? "mailto:" + email : "/feedback/";
-  const topics = [
-    {
-      Icon: Mail,
-      title: "General enquiries",
-      text: "Ask a question about the workshop or one of its tools.",
-      href: address,
-      label: email || "Send a question",
-    },
-    {
-      Icon: Bug,
-      title: "Report a problem",
-      text: "Tell us which tool you used, your browser and what happened. Leave out book text and private details.",
-      href: "/feedback/?category=bug",
-      label: "Report a bug",
-    },
-    {
-      Icon: Lightbulb,
-      title: "Suggest a feature",
-      text: "Describe what you want to do and where the current tools fall short.",
-      href: "/feedback/?category=feature",
-      label: "Share an idea",
-    },
-    {
-      Icon: Handshake,
-      title: "Partnerships and sponsorships",
-      text: "Tell us how a collaboration would help readers or writers.",
-      href: address,
-      label: email ? "Email a proposal" : "Send a proposal",
-    },
-    {
-      Icon: ShieldCheck,
-      title: "Privacy enquiries",
-      text: "Ask how files, article imports or feedback are handled.",
-      href: address,
-      label: "Ask a privacy question",
-    },
-    {
-      Icon: CircleHelp,
-      title: "Help & FAQ",
-      text: "Check supported formats, recover from import errors or find out how to keep your work.",
-      href: "/help",
-      label: "Browse help",
-    },
-  ];
+export function Contact() {
   return (
-    <article className="journal">
+    <article className="editorial contact-page">
       <header>
-        <div className="eyebrow">Contact</div>
+        <YetiMascot variant="messenger" size={144} />
         <h1>
-          Let’s <em>talk.</em>
+          Say <em>hello.</em>
         </h1>
+        <p>I built Fuzzy Yeti because I love books and making useful things.</p>
         <p>
-          Choose a topic to get your note to the right place. If you’d like a
-          reply through Feedback, include your email address.
+          Have a book recommendation, a question, an idea for working together,
+          or just want to say hi? I’d love to hear from you.
+        </p>
+        <p>You don’t need a particular reason to reach out.</p>
+        <p>
+          Have an issue with a tool or an idea for a feature?{" "}
+          <Link prefetch={false} href="/feedback/">
+            Send feedback instead
+          </Link>
+          .
         </p>
       </header>
-      <div className="directory">
-        {topics.map(({ Icon, title, text, href, label }) => (
-          <section key={title}>
-            <Icon />
-            <div>
-              <h2>{title}</h2>
-              <p>{text}</p>
-              <div className="journal-actions">
-                {href.startsWith("mailto:") ? (
-                  <a href={href}>{label} ↗</a>
-                ) : (
-                  <Link prefetch={false} href={href}>
-                    {label} <ArrowRight />
-                  </Link>
-                )}
-                {Icon === ShieldCheck && (
-                  <Link prefetch={false} href="/privacy">
-                    Privacy policy
-                  </Link>
-                )}
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
+      <MessageForm contact />
     </article>
   );
 }
-
 export function Support() {
   return (
-    <article className="journal">
-      <header>
-        <div className="eyebrow">Support Fuzzy Yeti</div>
-        <h1>
-          Keep the workshop <em>going.</em>
-        </h1>
-        <p>
-          Fuzzy Yeti is an independent collection of tools for readers and
-          writers. Every tool is free to use. Here are a few ways to help.
-        </p>
+    <article className="editorial journal">
+      <header className="yeti-intro">
+        <div>
+          <div className="eyebrow">Support Fuzzy Yeti</div>
+          <h1>
+            Keep the workshop <em>going.</em>
+          </h1>
+          <p>
+            Fuzzy Yeti is an independent collection of tools for readers and
+            writers. Every tool is free to use. If the workshop has been useful
+            to you, here are a few ways to help keep it going.
+          </p>
+        </div>
+        <YetiMascot variant="coffee-lover" size={160} />
       </header>
       <section className="essay">
         <h2>Buy me a coffee</h2>
@@ -234,8 +174,21 @@ export function Support() {
           <p>
             Have a partnership or sponsorship in mind for the reading community?
           </p>
-          <Link prefetch={false} href="/contact">
+          <Link prefetch={false} href="/contact/?reason=collaboration">
             Get in touch <ArrowRight />
+          </Link>
+        </div>
+      </section>
+      <section className="essay">
+        <h2>A conversation counts, too.</h2>
+        <div>
+          <p>
+            A book recommendation or a simple hello can make my day. If you’d
+            like to talk about books, building things or anything in between,
+            I’d love to hear from you.
+          </p>
+          <Link prefetch={false} href="/contact/?reason=hello">
+            Say hi to the person behind Fuzzy Yeti <ArrowRight />
           </Link>
         </div>
       </section>
