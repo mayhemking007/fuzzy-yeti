@@ -324,10 +324,15 @@ nav section:nth-last-child(2) {
 .drop small {
   margin-top: 10px;
 }
-.drawing {
-  width: 126px;
-  height: 62px;
-  margin-bottom: 6px;
+.upload-yeti {
+  pointer-events: none;
+  flex: none;
+}
+@media (max-width: 760px) {
+  .upload-yeti {
+    width: 82px;
+    height: 82px;
+  }
 }
 .sample {
   display: grid;

@@ -1,4 +1,5 @@
 "use client";
+import { YetiMascot } from "./brand";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -286,7 +287,11 @@ function Entry({ tool }: { tool?: Tool }) {
                 void choose(e.dataTransfer.files);
               }}
             >
-              <div className="drawing" aria-hidden="true" />
+              <YetiMascot
+                variant="book-lover"
+                size={tool ? 94 : 110}
+                className="upload-yeti"
+              />
               <h2>
                 {drag
                   ? "Drop to select"
