@@ -1,0 +1,497 @@
+.guide {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+  margin: 34px 0 12px;
+}
+.guide > section,
+.guide > nav {
+  border-top: 1px solid var(--rule);
+  padding: 30px 0;
+}
+.guide h2 {
+  font: 500 clamp(23px, 2.5vw, 29px)/1.25 var(--serif);
+  margin: 0 0 16px;
+}
+.guide h3 {
+  font: 500 19px/1.3 var(--serif);
+}
+.guide p {
+  margin: 7px 0 0;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 78ch;
+}
+.guide .instructions,
+.guide nav > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 24px;
+}
+.instructions li {
+  counter-increment: step;
+}
+.instructions li:before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  font: italic 500 24px var(--serif);
+  color: var(--rust);
+  margin-bottom: 10px;
+}
+.instructions {
+  counter-reset: step;
+}
+.guide summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 550;
+  padding: 14px 0;
+  gap: 16px;
+}
+.guide summary::-webkit-details-marker {
+  display: none;
+}
+.guide summary:after {
+  content: "+";
+  font: 22px var(--serif);
+  color: var(--action);
+}
+.guide details[open] summary:after {
+  content: "−";
+}
+.guide details + details {
+  border-top: 1px solid var(--rule);
+}
+.guide details p {
+  margin: 0 0 18px;
+}
+.guide nav a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  padding-block: 6px;
+  align-items: start;
+}
+.guide nav a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.guide nav a svg {
+  color: var(--rust);
+  margin-top: 2px;
+}
+.guide nav p,
+.instructions p,
+.reading-triptych p {
+  font-size: 14px;
+}
+.proof-stage,
+.reading-triptych > figure > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border-radius: 9px;
+  gap: clamp(12px, 4cqw, 62px);
+  padding: 24px;
+  margin-top: 20px;
+}
+.proof-stage figure {
+  text-align: center;
+  min-width: 0;
+}
+.proof-stage figcaption {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.proof-stage > svg {
+  color: var(--rust);
+  flex: none;
+}
+.proof-stage .cover,
+.plain-jacket {
+  width: 116px;
+  aspect-ratio: 2/3;
+  font: 500 19px/1.05 var(--serif);
+  margin: 0 auto;
+  transform: none;
+  padding: 15px 8px;
+}
+.plain-jacket {
+  display: grid;
+  align-content: center;
+  gap: 25px;
+  background: var(--forest);
+  color: var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
+  border-radius: 4px;
+}
+.guide .plain-jacket small {
+  color: inherit;
+  font-size: 12px;
+}
+.proof-change-epub-cover figure:last-child .cover,
+.book-record .cover {
+  width: 74px;
+  font-size: 12px;
+  padding: 9px 4px;
+}
+.proof-change-epub-cover figure:last-child .cover {
+  filter: grayscale(1);
+}
+.proof-change-epub-cover {
+  align-items: end;
+}
+.proof-change-epub-cover > svg {
+  align-self: center;
+}
+.mini-leaf {
+  background: var(--raised);
+  text-align: left;
+  font: 12px/1.55 var(--serif);
+  padding: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+  overflow-wrap: normal;
+  color: var(--ink);
+}
+.mini-leaf strong {
+  display: block;
+  margin-bottom: 0.65em;
+  font-weight: 600;
+  font-size: 1.1em;
+}
+.reading-triptych {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.reading-triptych > figure > div {
+  height: 182px;
+  padding: 14px;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.reading-triptych .mini-leaf {
+  flex: 1;
+  min-width: 0;
+  height: 134px;
+  font-size: 10px;
+  border: 1px solid var(--rule);
+  padding: 8px;
+}
+.atmosphere .mini-leaf {
+  background: var(--contrast);
+  color: var(--action);
+}
+html[data-theme="dark"] .atmosphere .mini-leaf:first-child {
+  background: var(--action);
+  color: var(--contrast);
+}
+.atmosphere .mini-leaf:nth-child(2) {
+  background: color-mix(in srgb, var(--gold), white 50%);
+  color: var(--forest);
+}
+.atmosphere .mini-leaf:last-child {
+  background: var(--forest);
+  color: var(--raised);
+}
+html[data-theme="dark"] .atmosphere .mini-leaf:last-child {
+  color: var(--ink);
+}
+.type-comparison .mini-leaf:first-child {
+  font-family: "Inter Variable", sans-serif;
+}
+.type-comparison .mini-leaf:last-child {
+  font-size: 14px;
+  padding: 14px;
+  line-height: 1.75;
+}
+.immersive-proof > div {
+  flex: 1;
+  min-width: 0;
+}
+.immersive-proof > div .mini-leaf {
+  height: 110px;
+}
+.tool-proof header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 4px;
+}
+.immersive-proof header {
+  justify-content: space-between;
+}
+.tool-proof header svg {
+  width: 14px;
+  height: 14px;
+}
+.sim {
+  width: 124px;
+  height: 164px;
+  padding: 8px 8px 14px;
+  background: var(--ink);
+  border-radius: 10px;
+  position: relative;
+}
+.sim .mini-leaf {
+  height: 100%;
+  padding: 8px;
+  font-size: 10px;
+  filter: grayscale(1);
+}
+.sim-Kindle {
+  width: 116px;
+  height: 155px;
+  padding-bottom: 19px;
+}
+.sim-Mobile {
+  width: 78px;
+  height: 149px;
+  padding: 5px;
+}
+.sim-Mobile .mini-leaf {
+  font-size: 8px;
+  padding: 6px;
+}
+.sim-Tablet {
+  width: 140px;
+  height: 188px;
+}
+.sim-Desktop {
+  width: 218px;
+  height: 135px;
+  margin-bottom: 22px;
+  border-radius: 6px;
+}
+.sim-Desktop:after {
+  content: "";
+  position: absolute;
+  width: 42%;
+  height: 22px;
+  background: var(--ink);
+  bottom: -21px;
+  left: 29%;
+  clip-path: polygon(
+    35% 0,
+    65% 0,
+    70% 75%,
+    100% 85%,
+    100% 100%,
+    0 100%,
+    0 85%,
+    30% 75%
+  );
+}
+.proof-ebook-preview {
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 3cqw;
+}
+.kepub-note {
+  max-width: 37ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+.kepub-note b {
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: var(--rust);
+}
+.kepub-note strong {
+  display: block;
+  font: 500 23px var(--serif);
+  color: var(--ink);
+  margin: 9px 0;
+}
+.proof-edit-epub-metadata figure,
+.proof-manage-epub-chapters figure {
+  flex: 1;
+  max-width: 390px;
+}
+.proof-edit-epub-metadata figcaption,
+.proof-manage-epub-chapters figcaption {
+  margin: 0 0 10px;
+  text-align: left;
+  color: var(--rust);
+}
+.book-record,
+.proof-manage-epub-chapters ol {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 16px;
+  text-align: left;
+  font-size: 14px;
+}
+.book-record {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+}
+.book-record > svg {
+  width: 74px;
+  height: 110px;
+  background: var(--paper);
+  padding: 17px;
+  color: var(--muted);
+}
+.book-record span,
+.book-record small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.book-record strong {
+  font: 500 18px var(--serif);
+}
+.proof-manage-epub-chapters {
+  align-items: start;
+}
+.proof-manage-epub-chapters li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+}
+.proof-manage-epub-chapters li + li {
+  border-top: 1px solid var(--rule);
+}
+.proof-manage-epub-chapters li span {
+  color: var(--muted);
+}
+.proof-manage-epub-chapters svg {
+  margin-left: auto;
+  color: var(--rust);
+}
+.web-proof {
+  max-width: 190px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.web-proof .mini-leaf {
+  height: 142px;
+}
+.proof-article-to-epub figure:first-child .mini-leaf {
+  font-family: "Inter Variable", sans-serif;
+}
+.proof-text-to-epub figure > svg,
+.proof-epub-to-kepub figure > svg {
+  width: 38px;
+  height: 38px;
+  color: var(--rust);
+  margin: auto;
+  stroke-width: 1.35;
+}
+.proof-text-to-epub figure {
+  flex: 1;
+  position: relative;
+}
+.proof-text-to-epub figure + figure:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 19px;
+  width: 4cqw;
+  border-top: 1px solid var(--rule);
+}
+@container (max-width:860px) {
+  .reading-triptych {
+    grid-template-columns: 1fr;
+  }
+  .reading-triptych figure {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+  .reading-triptych > figure > div {
+    margin: 0;
+  }
+  .proof-stage {
+    padding: 18px;
+    gap: 14px;
+  }
+  .proof-stage .book-record {
+    gap: 8px;
+    padding: 10px;
+  }
+}
+@container (max-width:620px) {
+  .reading-triptych figure {
+    grid-template-columns: 1fr;
+  }
+  .proof-stage {
+    flex-wrap: wrap;
+  }
+  .proof-edit-epub-metadata,
+  .proof-manage-epub-chapters,
+  .proof-article-to-epub {
+    flex-direction: column;
+    align-items: center;
+  }
+  .proof-edit-epub-metadata figure,
+  .proof-manage-epub-chapters figure {
+    width: 100%;
+  }
+  .proof-article-to-epub > svg {
+    transform: rotate(90deg);
+  }
+  .proof-text-to-epub figure {
+    flex: 1 0 25%;
+  }
+  .proof-text-to-epub figure + figure:before {
+    display: none;
+  }
+  .proof-epub-to-kepub {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+  }
+  .proof-epub-to-kepub > svg {
+    display: none;
+  }
+  .proof-change-epub-cover > svg {
+    display: none;
+  }
+  .proof-change-epub-cover .cover,
+  .plain-jacket {
+    width: clamp(68px, 24cqw, 88px);
+    font-size: 13px;
+  }
+  .sim-Desktop {
+    max-width: 100%;
+  }
+  .guide nav > div,
+  .guide .instructions {
+    gap: 15px;
+  }
+}
+
+@container (max-width:350px) {
+  .proof-change-epub-cover {
+    gap: 6px;
+    padding: 14px 6px;
+  }
+  .proof-change-epub-cover figcaption {
+    font-size: 12px;
+  }
+  .proof-change-epub-cover figure:last-child .cover {
+    width: 58px;
+    font-size: 10px;
+  }
+  .proof-epub-to-kepub {
+    gap: 14px 6px;
+    padding: 16px 6px;
+  }
+}

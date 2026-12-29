@@ -1,3 +1,4 @@
+import { tools } from "../../src/catalogue";
 import { test, expect } from "@playwright/test";
 import { origin, sample, serve } from "./export";
 test.beforeEach(serve);
@@ -104,20 +105,11 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
     .locator(".tool-card")
     .evaluateAll((rows) => rows.map((row) => row.getAttribute("href")))) {
     await page.goto(origin + href);
-    await expect(
-      page.getByText(
-        href?.includes("-reader")
-          ? "Read sample"
-          : href?.includes("ebook-preview")
-            ? "Preview sample"
-            : /edit-epub|change-epub|manage-epub/.test(href ?? "")
-              ? "Edit sample"
-              : href?.includes("epub-to-kepub")
-                ? "Convert sample"
-                : href?.includes("article-to-epub")
-                  ? "Continue to editor"
-                  : "Start writing",
-      ),
-    ).toBeVisible();
+    const tool = tools.find((t) => href === t.route || href === t.route + "/");
+    expect(tool).toBeDefined();
+    const name =
+      tool?.sampleAction ??
+      (tool?.id === "article-to-epub" ? "Continue to editor" : "Start writing");
+    await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
   }
 });

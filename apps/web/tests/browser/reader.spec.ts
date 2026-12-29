@@ -65,7 +65,7 @@ test("page turns, nested contents, reading settings and resume", async ({
   await page
     .getByRole("button", { name: "Reading settings", exact: true })
     .click();
-  await page.getByText("Sepia").click();
+  await page.getByRole("button", { name: "Sepia", exact: true }).click();
   await page.getByLabel("Typeface").selectOption("Publisher");
   await page.getByLabel("Font size").press("ArrowRight");
   await page.getByText("Scroll", { exact: true }).click();

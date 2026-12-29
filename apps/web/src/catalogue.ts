@@ -15,7 +15,8 @@ const entries = [
     group: "Read",
     id: "epub-reader",
     title: "EPUB Reader",
-    related: ["ebook-preview", "edit-epub-metadata"],
+    sampleAction: "Read sample",
+    related: ["ebook-preview", "edit-epub-metadata", "kepub-reader"],
     keywords: "read ebook font",
     inputs: ["EPUB"],
     Icon: BookOpen,
@@ -25,7 +26,8 @@ const entries = [
     group: "Read",
     id: "kepub-reader",
     title: "KEPUB Reader",
-    related: ["epub-reader", "ebook-preview"],
+    sampleAction: "Read sample",
+    related: ["epub-reader", "epub-to-kepub", "ebook-preview"],
     keywords: "kobo read",
     inputs: ["KEPUB"],
     Icon: BookMarked,
@@ -35,7 +37,8 @@ const entries = [
     group: "Read",
     id: "ebook-preview",
     title: "Device Preview",
-    related: ["change-epub-cover", "epub-reader"],
+    sampleAction: "Preview sample",
+    related: ["epub-reader", "kepub-reader", "change-epub-cover"],
     keywords: "kobo kindle screen grayscale",
     inputs: ["EPUB", "KEPUB"],
     Icon: Tablet,
@@ -45,7 +48,8 @@ const entries = [
     group: "Edit",
     id: "edit-epub-metadata",
     title: "Edit Book Metadata",
-    related: ["manage-epub-chapters", "change-epub-cover"],
+    sampleAction: "Edit sample metadata",
+    related: ["change-epub-cover", "manage-epub-chapters", "epub-reader"],
     keywords: "author publisher title",
     inputs: ["EPUB", "KEPUB"],
     Icon: Tags,
@@ -55,7 +59,8 @@ const entries = [
     group: "Edit",
     id: "change-epub-cover",
     title: "Change Book Cover",
-    related: ["ebook-preview", "edit-epub-metadata"],
+    sampleAction: "Change sample cover",
+    related: ["ebook-preview", "edit-epub-metadata", "text-to-epub"],
     keywords: "artwork jacket",
     inputs: ["EPUB", "KEPUB"],
     Icon: Cover,
@@ -65,7 +70,8 @@ const entries = [
     group: "Edit",
     id: "manage-epub-chapters",
     title: "Manage Book Chapters",
-    related: ["epub-reader", "edit-epub-metadata"],
+    sampleAction: "Manage sample chapters",
+    related: ["epub-reader", "edit-epub-metadata", "ebook-preview"],
     keywords: "contents order rename",
     inputs: ["EPUB", "KEPUB"],
     Icon: ListTree,
@@ -75,7 +81,8 @@ const entries = [
     group: "Create",
     id: "article-to-epub",
     title: "Article to EPUB",
-    related: ["text-to-epub", "ebook-preview"],
+    sampleAction: undefined,
+    related: ["text-to-epub", "ebook-preview", "epub-reader"],
     keywords: "blog web url paste",
     inputs: ["URL", "Text"],
     Icon: Newspaper,
@@ -85,7 +92,13 @@ const entries = [
     group: "Create",
     id: "text-to-epub",
     title: "Create New EPUB",
-    related: ["epub-reader", "change-epub-cover"],
+    sampleAction: undefined,
+    related: [
+      "epub-reader",
+      "change-epub-cover",
+      "ebook-preview",
+      "article-to-epub",
+    ],
     keywords: "write text manuscript",
     inputs: ["Text"],
     Icon: PenLine,
@@ -95,7 +108,8 @@ const entries = [
     group: "Convert",
     id: "epub-to-kepub",
     title: "EPUB to KEPUB",
-    related: ["kepub-reader", "ebook-preview"],
+    sampleAction: "Convert sample",
+    related: ["kepub-reader", "ebook-preview", "epub-reader"],
     keywords: "kobo convert",
     inputs: ["EPUB"],
     Icon: ArrowLeftRight,
@@ -107,16 +121,6 @@ export const tools = entries.map((t) => ({
   route: "/" + t.id,
   seoDescription:
     t.detail + " Work with ebooks in Fuzzy Yeti’s browser workshop.",
-  sampleAction:
-    t.group === "Create"
-      ? undefined
-      : t.group === "Convert"
-        ? "Convert sample"
-        : t.group === "Edit"
-          ? "Edit sample"
-          : t.id === "ebook-preview"
-            ? "Preview sample"
-            : "Read sample",
   processing:
     t.id === "article-to-epub" ? "Local paste · Server import" : "On device",
 }));

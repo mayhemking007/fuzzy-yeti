@@ -161,15 +161,25 @@ test("tool guides show relevant examples, help and related routes on mobile", as
     const guide = page.getByRole("region", { name: "Tool guide" });
     await expect(guide.locator(".tool-proof")).toBeVisible();
     await expect(guide.locator("p").first()).toBeVisible();
-    await expect(guide.getByRole("link")).toHaveCount(2);
+    await expect(guide.getByRole("link")).toHaveCount(tool.related.length);
     for (const id of tool.related) {
       const target = tools.find((t) => t.id === id)!;
       await expect(
-        guide.getByRole("link", { name: target.title }),
+        guide
+          .getByRole("link")
+          .filter({ has: page.getByText(target.title, { exact: true }) }),
       ).toHaveAttribute("href", new RegExp("^/" + id + "/?$"));
     }
-    await guide.locator("summary").click();
-    await expect(guide.locator("details p")).toBeVisible();
+    await expect(guide.locator(".instructions li").first()).toBeVisible();
+    expect(await guide.locator("details").count()).toBeGreaterThanOrEqual(3);
+    for (const faq of await guide.locator("details").all()) {
+      const question = faq.locator("summary");
+      await expect(faq.locator("p")).toBeHidden();
+      await question.press("Enter");
+      await expect(faq.locator("p")).toBeVisible();
+      await question.press("Space");
+      await expect(faq.locator("p")).toBeHidden();
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(360);

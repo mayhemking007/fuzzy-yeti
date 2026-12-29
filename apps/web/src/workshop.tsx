@@ -325,7 +325,12 @@ function Entry({ tool }: { tool?: Tool }) {
               Peak
             </div>
             <h3>The Quiet Peak</h3>
-            <p>Fuzzy Yeti · Short story</p>
+            <p>
+              Fuzzy Yeti ·{" "}
+              {tool?.id === "kepub-reader" || tool?.group === "Convert"
+                ? "EPUB sample"
+                : "Short story"}
+            </p>
             {!resumeSample && (
               <button
                 className="secondary"
