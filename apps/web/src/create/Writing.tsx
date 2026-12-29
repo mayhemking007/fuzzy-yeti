@@ -21,6 +21,7 @@ import { cleanHTML, Picture, imageData, notes } from "./content";
 import { record } from "../events";
 
 type Props = {
+  chapter: number;
   body: Block;
   base: string;
   fallback: boolean;
@@ -245,6 +246,7 @@ export function Writing(props: Props) {
         .setMeta("field", key + pos),
     );
   }
+  const words = editor.getText().trim().split(/\s+/).filter(Boolean).length;
   return (
     <>
       <div
@@ -313,76 +315,78 @@ export function Writing(props: Props) {
           e.target.value = "";
         }}
       />
-      <EditorContent editor={editor} />
-      {pictures.map(({ pos, remote, missing, caption, alt }, i) => (
-        <div className="picture-options" key={pos}>
-          <strong>
-            Image {i + 1}
-            {missing ? " · Not embedded" : ""}
-          </strong>
-          <label>
-            Caption
-            <input
-              value={caption}
-              maxLength={1000}
-              onChange={(e) => describe(pos, "caption", e.target.value)}
-            />
-          </label>
-          <label>
-            Alternative text
-            <input
-              value={alt}
-              maxLength={500}
-              onChange={(e) => describe(pos, "alt", e.target.value)}
-            />
-          </label>
-          {missing && remote && props.retrieve && (
-            <>
-              <p>
-                Our server can retrieve this image from{" "}
-                {new URL(remote).hostname}. Only its URL will be sent.
-              </p>
-              <button
-                onClick={async () => {
-                  if (
-                    await ask(
-                      "Send this image URL to our server for retrieval?\n" +
-                        remote,
-                    )
-                  ) {
-                    request.current?.abort();
-                    request.current = new AbortController();
-                    void insert(
-                      props.retrieve!(remote, request.current.signal),
-                      pos,
-                    );
-                  }
-                }}
-              >
-                Retrieve image
-              </button>
-            </>
-          )}
-          <button
-            onClick={() => {
-              replace.current = pos;
-              picker.current?.click();
-            }}
-          >
-            Replace image
-          </button>
-          <button
-            onClick={() =>
-              editor.commands.deleteRange({ from: pos, to: pos + 1 })
-            }
-          >
-            Omit image
-          </button>
-        </div>
-      ))}
+      <div className="writing-scroll">
+        <EditorContent editor={editor} />
+        {pictures.map(({ pos, remote, missing, caption, alt }, i) => (
+          <div className="picture-options" key={pos}>
+            <strong>
+              Image {i + 1}
+              {missing ? " · Not embedded" : ""}
+            </strong>
+            <label>
+              Caption
+              <input
+                value={caption}
+                maxLength={1000}
+                onChange={(e) => describe(pos, "caption", e.target.value)}
+              />
+            </label>
+            <label>
+              Alternative text
+              <input
+                value={alt}
+                maxLength={500}
+                onChange={(e) => describe(pos, "alt", e.target.value)}
+              />
+            </label>
+            {missing && remote && props.retrieve && (
+              <>
+                <p>
+                  Our server can retrieve this image from{" "}
+                  {new URL(remote).hostname}. Only its URL will be sent.
+                </p>
+                <button
+                  onClick={async () => {
+                    if (
+                      await ask(
+                        "Send this image URL to our server for retrieval?\n" +
+                          remote,
+                      )
+                    ) {
+                      request.current?.abort();
+                      request.current = new AbortController();
+                      void insert(
+                        props.retrieve!(remote, request.current.signal),
+                        pos,
+                      );
+                    }
+                  }}
+                >
+                  Retrieve image
+                </button>
+              </>
+            )}
+            <button
+              onClick={() => {
+                replace.current = pos;
+                picker.current?.click();
+              }}
+            >
+              Replace image
+            </button>
+            <button
+              onClick={() =>
+                editor.commands.deleteRange({ from: pos, to: pos + 1 })
+              }
+            >
+              Omit image
+            </button>
+          </div>
+        ))}
+      </div>
       <div className="wordcount">
-        {editor.getText().trim().split(/\s+/).filter(Boolean).length} words ·
-        This chapter
+        Chapter {props.chapter} · {words} words · About {Math.ceil(words / 225)}{" "}
+        min read
       </div>
     </>
   );

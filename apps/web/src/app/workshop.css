@@ -198,12 +198,17 @@ nav section:nth-last-child(2) {
 }
 .mobilebrand,
 .mobilemenu,
-.content:has(.reader, .preview) > .topbar,
-.content:has(.reader, .preview, .creator, .editor) > .product-footer,
-.content:has(.reader, .preview, .editor, .creator) .guide {
+.shell:has(.writing-desk) > aside,
+.content:has(.writing-desk) .creation-title,
+.content:has(.reader, .preview, .writing-desk) > .topbar,
+.content:has(.reader, .preview, .writing-desk, .editor) > .product-footer,
+.content:has(.reader, .preview, .editor, .writing-desk) .guide {
   display: none;
 }
-.content:has(.reader, .preview) > main {
+.shell .content:has(.writing-desk) {
+  margin: 0;
+}
+.content:has(.reader, .preview, .writing-desk) > main {
   padding: 0;
   margin: 0;
   width: 100%;

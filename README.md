@@ -26,7 +26,7 @@ Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool. Search
 | KEPUB Reader         | Read a Kobo edition directly in your browser.                                 |
 | Device Preview       | Compare screen sizes, orientation, grayscale, and cover appearance.           |
 | Edit Book Metadata   | Correct the title, author, language, and description.                         |
-| Change Book Cover    | Replace or remove the book’s declared cover image.                            |
+| Change Book Cover    | Preview, download, generate, replace or remove a cover.                       |
 | Manage Book Chapters | Rename chapters and reorder or remove them where the book’s structure allows. |
 | Article to EPUB      | Paste formatted content or import a public article by URL.                    |
 | Create New EPUB      | Write chapters, add images and tables, and generate a cover.                  |
@@ -36,7 +36,7 @@ Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool. Search
 
 1. Open **Article to EPUB**. Paste formatted text directly, or enter a public URL and select **Import article**.
 2. Review the headings, links, and images. You can fetch remote images individually, replace them with local files, or leave them out.
-3. Set the title and author. Upload a cover or generate one from the book details.
+3. Set the title and author. Upload a cover or choose one of four local templates. You can edit the cover text and turn off the Fuzzy Yeti imprint before applying it. Uploaded artwork stays unchanged.
 4. Select **Preview** to read the result, then **Export EPUB** to download it. For a Kobo copy, choose **Convert to KEPUB**.
 
 **Save before you leave.** The two creation tools share one draft in the current tab. Download your work before reloading, closing the tab, or clearing local data. If you want both formats, download each separately.

@@ -114,7 +114,9 @@ test("navigation, drawer keyboard focus and responsive layout", async ({
               ? "Edit sample"
               : href?.includes("epub-to-kepub")
                 ? "Convert sample"
-                : "Export EPUB",
+                : href?.includes("article-to-epub")
+                  ? "Continue to editor"
+                  : "Start writing",
       ),
     ).toBeVisible();
   }

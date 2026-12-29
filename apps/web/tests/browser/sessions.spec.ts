@@ -28,6 +28,7 @@ test("sample reading and generated preview preserve the edited upload", async ({
   await expect(selected).toContainText("My edition");
   await expect(selected).toContainText("original.epub");
   await page.locator("aside").getByText("Create New EPUB").click();
+  await page.getByRole("button", { name: "Start writing" }).click();
   await page.getByLabel("Title", { exact: true }).fill("New manuscript");
   await page.locator(".tiptap").fill("Only in the draft");
   await page.getByRole("button", { name: "Preview", exact: true }).click();
@@ -36,7 +37,7 @@ test("sample reading and generated preview preserve the edited upload", async ({
   ).toBeVisible();
   await page.getByLabel("Return to writing").click();
   await expect(page.locator(".tiptap")).toContainText("Only in the draft");
-  await home(page);
+  await page.getByLabel("Back to workshop").click();
   await expect(selected).toContainText("My edition");
   await page.reload();
   await expect(page.locator(".drop")).toBeVisible();
