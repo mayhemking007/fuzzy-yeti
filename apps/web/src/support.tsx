@@ -11,7 +11,7 @@ export function CoffeeLink() {
         contribution is appreciated, but never expected.
       </p>
       <a
-        className="primary"
+        className="primary coffee-link"
         href={coffeeUrl}
         target="_blank"
         rel="noopener noreferrer"
@@ -33,7 +33,7 @@ export function Share() {
   return (
     <>
       <button
-        className="secondary"
+        className="secondary copy-link"
         onClick={async () => {
           const link = window.location.origin + "/";
           try {

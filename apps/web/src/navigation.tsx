@@ -51,7 +51,12 @@ export function Footer() {
         <strong>Connect</strong>
         {links("contact", "feedback", "support")}
         {coffeeUrl && (
-          <a href={coffeeUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            className="coffee-link"
+            href={coffeeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Buy me a coffee
           </a>
         )}

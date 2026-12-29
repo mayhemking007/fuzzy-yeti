@@ -1096,8 +1096,23 @@ html:not([data-theme="dark"]) :is(.mobilebrand, .footer-brand) img {
   }
 }
 
-.shell nav a.coffee-link {
-  color: #ffc29e;
+.shell {
+  --coffee: #ffc29e;
+}
+.shell nav a.coffee-link,
+html[data-theme="dark"] .product-footer .coffee-link {
+  color: var(--coffee);
+}
+.product-footer .coffee-link {
+  color: var(--rust);
+}
+.journal .coffee-link {
+  background: var(--coffee);
+  color: var(--forest);
+  margin-bottom: 12px;
+}
+.journal :is(.coffee-link, .copy-link) {
+  margin-top: 0;
 }
 .shell nav .coffee-link .coffee-arrow {
   margin-left: auto;
