@@ -12,8 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { Suspense } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   House,
   LayoutGrid,
@@ -131,8 +130,6 @@ export function Shell({ children }: { children: ReactNode }) {
   const generated = useBookSession();
   const [temporary, open] = useState<"sample" | "generated">();
   const path = usePathname().replace(/\/$/, "").slice(1);
-  const [feedback, setFeedback] = useState(false);
-  const current = path === "contact" && feedback ? "feedback" : path;
   const previousPath = useRef(path);
   const active = tools.find((t) => t.id === path);
   const inTool = active && active.group !== "Create";
@@ -357,16 +354,10 @@ export function Shell({ children }: { children: ReactNode }) {
           prefetch={false}
           key={id}
           className={external ? "coffee-link" : undefined}
-          href={
-            external ??
-            (id === "feedback"
-              ? "/contact/?reason=feedback" +
-                (active ? "&tool=" + active.id : "")
-              : "/" + id)
-          }
+          href={external ?? "/" + id}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
-          aria-current={current === id ? "page" : undefined}
+          aria-current={path === id ? "page" : undefined}
           aria-label={title}
           onFocus={(e) => hint(e.currentTarget)}
           onMouseEnter={(e) => hint(e.currentTarget)}
@@ -450,7 +441,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <section aria-label="General">
             {item("Settings", Settings, "settings")}
 
-            {item("Contact", MessageSquare, "feedback")}
+            {item("Contact", MessageSquare, "contact")}
             {item("Support Fuzzy Yeti", Heart, "support")}
             {coffeeUrl && item("Buy me a coffee", Coffee, "coffee", coffeeUrl)}
           </section>
@@ -481,9 +472,6 @@ export function Shell({ children }: { children: ReactNode }) {
             <a className="skip" href="#main">
               Skip to content
             </a>
-            <Suspense fallback={null}>
-              <ContactNavigation update={setFeedback} />
-            </Suspense>
             <aside>{navigation()}</aside>
             {hint && (
               <span
@@ -520,7 +508,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     </Link>{" "}
                     &nbsp; / &nbsp;
                   </span>
-                  {active?.title ?? labels[current] ?? "Home"}
+                  {active?.title ?? labels[path] ?? "Home"}
                 </div>
                 <button
                   className="finder"
@@ -580,12 +568,4 @@ export function Shell({ children }: { children: ReactNode }) {
       </Appearance.Provider>
     </Workspace.Provider>
   );
-}
-
-function ContactNavigation({ update }: { update: (v: boolean) => void }) {
-  const params = useSearchParams();
-  useEffect(() => {
-    update(["feedback", "bug", "feature"].includes(params.get("reason") ?? ""));
-  }, [params, update]);
-  return null;
 }

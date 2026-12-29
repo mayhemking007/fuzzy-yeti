@@ -148,11 +148,14 @@ test("direct contact, contextual sidebar and privacy-safe defaults", async ({
   }
   await page.goto(origin + "/epub-reader/");
   await page.locator("aside").getByText("Contact").click();
-  await expect(category).toHaveValue("feedback");
-  await expect(page.getByLabel("Tool (optional)")).toHaveValue("epub-reader");
-  await expect(page.locator(".crumb")).toContainText("Feedback");
-  await page.getByRole("button", { name: "Just saying hello" }).click();
+  await expect(category).toHaveValue("hello");
+  await expect(page.getByLabel("Tool (optional)")).toHaveCount(0);
   await expect(page.locator(".crumb")).toContainText("Contact");
+  await page.locator("footer").getByText("Feedback").click();
+  await expect(category).toHaveValue("feedback");
+  await expect(page.locator(".crumb")).toContainText("Contact");
+  await page.locator("aside").getByText("Contact").click();
+  await expect(category).toHaveValue("hello");
   await page.goto(origin + "/feedback/");
   await expect(page).toHaveURL(origin + "/contact/?reason=feedback");
 });
