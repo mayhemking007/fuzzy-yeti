@@ -1,3 +1,4 @@
+import { YetiMascot } from "./brand";
 import { SettingsPage } from "./settings";
 import { Feedback } from "./feedback";
 import Link from "next/link";
@@ -43,8 +44,26 @@ export function Information({ slug }: { slug: string }) {
   const [title, intro] = pages[slug as keyof typeof pages];
   return (
     <article className="reference">
-      <h1>{title}</h1>
-      <p className="intro">{intro}</p>
+      {slug === "help" || slug === "feedback" ? (
+        <header className="yeti-intro">
+          <div>
+            <h1>{title}</h1>
+            <p className="intro">
+              {slug === "help" && <strong>A little curious? </strong>}
+              {intro}
+            </p>
+          </div>
+          <YetiMascot
+            variant={slug === "help" ? "curious" : "messenger"}
+            size={slug === "help" ? 144 : 120}
+          />
+        </header>
+      ) : (
+        <>
+          <h1>{title}</h1>
+          <p className="intro">{intro}</p>
+        </>
+      )}
       {slug === "feedback" && <Feedback />}
       {slug === "changelog" && (
         <>

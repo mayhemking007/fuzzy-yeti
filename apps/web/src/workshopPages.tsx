@@ -1,3 +1,4 @@
+import { YetiMascot } from "./brand";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,16 +14,19 @@ import { CoffeeLink, Share } from "./support";
 export function About() {
   return (
     <article className="journal">
-      <header>
-        <div className="eyebrow">About Fuzzy Yeti</div>
-        <h1>
-          A little workshop for people who <em>love books.</em>
-        </h1>
-        <p>
-          Read an ebook, mend its cover, turn an essay into an EPUB or prepare a
-          copy for your Kobo. Fuzzy Yeti brings those small jobs together in
-          your browser.
-        </p>
+      <header className="yeti-intro">
+        <div>
+          <div className="eyebrow">About Fuzzy Yeti</div>
+          <h1>
+            Meet <em>Fuzzy Yeti.</em>
+          </h1>
+          <p>
+            Read an ebook, mend its cover, turn an essay into an EPUB or prepare
+            a copy for your Kobo. Fuzzy Yeti brings those small jobs together in
+            your browser.
+          </p>
+        </div>
+        <YetiMascot variant="friendly" size={200} />
       </header>
       <section className="essay">
         <h2>Why a workshop?</h2>
@@ -142,15 +146,18 @@ export function Contact({ email }: { email?: string }) {
   ];
   return (
     <article className="journal">
-      <header>
-        <div className="eyebrow">Contact</div>
-        <h1>
-          Let’s <em>talk.</em>
-        </h1>
-        <p>
-          Choose a topic to get your note to the right place. If you’d like a
-          reply through Feedback, include your email address.
-        </p>
+      <header className="yeti-intro">
+        <div>
+          <div className="eyebrow">Contact</div>
+          <h1>
+            Let’s <em>talk books.</em>
+          </h1>
+          <p>
+            Choose a topic to get your note to the right place. If you’d like a
+            reply through Feedback, include your email address.
+          </p>
+        </div>
+        <YetiMascot variant="messenger" size={140} />
       </header>
       <div className="directory">
         {topics.map(({ Icon, title, text, href, label }) => (
@@ -195,7 +202,15 @@ export function Support() {
         </p>
       </header>
       <section className="essay">
-        <h2>Buy me a coffee</h2>
+        <div>
+          <h2>Buy me a coffee</h2>
+          <YetiMascot
+            variant="coffee-lover"
+            size={120}
+            className="coffee-yeti"
+            loading="lazy"
+          />
+        </div>
         <CoffeeLink />
       </section>
       <section className="essay">

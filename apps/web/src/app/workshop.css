@@ -964,3 +964,48 @@ html:has(dialog[open]) {
     gap: 3px;
   }
 }
+
+.yeti-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.yeti-intro img {
+  flex: none;
+}
+.coffee-yeti {
+  display: block;
+  margin: 10px auto 0;
+}
+.missing-page {
+  text-align: center;
+  margin-inline: auto;
+}
+.missing-page a {
+  margin: 6px;
+}
+@media (max-width: 760px) {
+  .yeti-intro {
+    gap: 12px;
+  }
+  .yeti-intro img,
+  .coffee-yeti {
+    width: 92px;
+    height: auto;
+  }
+  .journal .yeti-intro img[width="200"],
+  .missing-page img {
+    width: 136px;
+    height: auto;
+  }
+}
+@media (max-width: 540px) {
+  .yeti-intro {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .yeti-intro img {
+    align-self: center;
+  }
+}
