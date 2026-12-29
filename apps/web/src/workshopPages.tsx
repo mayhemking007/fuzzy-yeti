@@ -6,7 +6,7 @@ import { CoffeeLink, Share } from "./support";
 
 export function About() {
   return (
-    <article className="journal">
+    <article className="editorial journal">
       <header className="yeti-intro">
         <div>
           <div className="eyebrow">About Fuzzy Yeti</div>
@@ -93,34 +93,33 @@ export function About() {
 
 export function Contact() {
   return (
-    <article className="reference">
-      <header className="yeti-intro">
-        <div>
-          <h1>
-            Say <em>hello.</em>
-          </h1>
-          <p className="intro">
-            I built Fuzzy Yeti because I love books and making useful things.
-            Have a question, a book recommendation or an idea for working
-            together? I’d love to hear from you.
-          </p>
-        </div>
-        <YetiMascot variant="messenger" size={124} />
+    <article className="editorial contact-page">
+      <header>
+        <YetiMascot variant="messenger" size={144} />
+        <h1>
+          Say <em>hello.</em>
+        </h1>
+        <p>I built Fuzzy Yeti because I love books and making useful things.</p>
+        <p>
+          Have a book recommendation, a question, an idea for working together,
+          or just want to say hi? I’d love to hear from you.
+        </p>
+        <p>You don’t need a particular reason to reach out.</p>
+        <p>
+          Have an issue with a tool or an idea for a feature?{" "}
+          <Link prefetch={false} href="/feedback/">
+            Send feedback instead
+          </Link>
+          .
+        </p>
       </header>
       <MessageForm contact />
-      <p>
-        Have a product issue or an idea for a tool?{" "}
-        <Link prefetch={false} href="/feedback/">
-          Send feedback
-        </Link>
-        .
-      </p>
     </article>
   );
 }
 export function Support() {
   return (
-    <article className="journal">
+    <article className="editorial journal">
       <header className="yeti-intro">
         <div>
           <div className="eyebrow">Support Fuzzy Yeti</div>

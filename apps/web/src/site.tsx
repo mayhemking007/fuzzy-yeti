@@ -1,4 +1,5 @@
-import { YetiMascot } from "./brand";
+import { HelpCentre } from "./HelpCentre";
+import { Changelog } from "./Changelog";
 import { SettingsPage } from "./settings";
 import { MessageForm } from "./feedback";
 import Link from "next/link";
@@ -41,94 +42,28 @@ export function Information({ slug }: { slug: string }) {
   if (slug === "contact") return <Contact />;
   if (slug === "support") return <Support />;
   if (slug === "settings") return <SettingsPage />;
+  if (slug === "help") return <HelpCentre />;
+  if (slug === "changelog") return <Changelog />;
   const [title, intro] = pages[slug as keyof typeof pages];
+  if (slug === "feedback")
+    return (
+      <article className="focused">
+        <h1>{title}</h1>
+        <p className="intro">{intro}</p>
+        <MessageForm />
+        <p className="form-afterword">
+          Just want to say hello?{" "}
+          <Link prefetch={false} href="/contact/">
+            Get in touch
+          </Link>
+          .
+        </p>
+      </article>
+    );
   return (
     <article className="reference">
-      {slug === "help" ? (
-        <header className="yeti-intro">
-          <div>
-            <h1>{title}</h1>
-            <p className="intro">{intro}</p>
-          </div>
-          <YetiMascot variant="curious" size={112} />
-        </header>
-      ) : (
-        <>
-          <h1>{title}</h1>
-          <p className="intro">{intro}</p>
-        </>
-      )}
-      {slug === "feedback" && <MessageForm />}
-      {slug === "changelog" && (
-        <>
-          <h2>Workshop navigation</h2>
-          <p>
-            Search tools and pages by name or task with Ctrl K or ⌘ K. Select a
-            book to see its cover and available actions. Use Settings to manage
-            reading preferences and clear individual kinds of local data.
-          </p>
-        </>
-      )}
-      {slug === "help" && (
-        <>
-          <h2>Frequently asked questions</h2>
-          <details>
-            <summary>Where are my books saved?</summary>
-            <p>
-              Selected files and writing drafts stay in memory until the tab
-              closes or reloads. Download your work before leaving.
-            </p>
-          </details>
-          <details>
-            <summary>Can I search without sending my query?</summary>
-            <p>
-              Yes. Searches run locally. Only searches used to open tools or
-              pages appear in your recent history.
-            </p>
-          </details>
-          <details>
-            <summary>Why does my device look different?</summary>
-            <p>
-              Device Preview estimates layout. Firmware, fonts and screen
-              contrast can change the result.
-            </p>
-          </details>
-        </>
-      )}
-      {slug === "help" && (
-        <>
-          <h2>Start with a copy</h2>
-          <p>
-            Choose a DRM-free EPUB or KEPUB up to 32 MiB on the{" "}
-            <Link prefetch={false} href="/">
-              reading desk
-            </Link>
-            . Try the sample first. Fixed layouts, scripts and encrypted files
-            may be unavailable. If a book fails, try a smaller reflowable
-            edition.
-          </p>
-          <h2>Keep your work</h2>
-          <p>
-            Move between tools using the sidebar. Download before reloading or
-            closing the tab. Reopen the downloaded copy to check chapters,
-            covers and links. Unsaved drafts cannot be recovered after a reload.
-          </p>
-          <h2>Make an article</h2>
-          <p>
-            Use{" "}
-            <Link prefetch={false} href="/article-to-epub">
-              Article to EPUB
-            </Link>{" "}
-            to paste permitted text. If a public import fails, switch to paste
-            and check image permissions. No sign-in is needed.
-          </p>
-          <h2>Report a problem</h2>
-          <p>
-            Open Feedback in the sidebar. Include steps and your browser,
-            leaving out private text and addresses.
-          </p>
-        </>
-      )}
+      <h1>{title}</h1>
+      <p className="intro">{intro}</p>
       {slug === "privacy" && (
         <>
           <h2>On this device</h2>

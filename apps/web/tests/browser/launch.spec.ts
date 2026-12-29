@@ -81,7 +81,7 @@ test("static pages and local indexing safeguards", async ({ page }) => {
   await expect(page.locator("aside a[href*=support]")).toBeVisible();
   if (coffee) {
     const links = page.getByRole("link", { name: /Buy me a coffee/i });
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(3);
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("href", coffee);
       await expect(link).toHaveAttribute("target", "_blank");
@@ -107,9 +107,7 @@ test("static pages and local indexing safeguards", async ({ page }) => {
     await expect(footer.locator('a[href="/' + slug + '/"]')).toBeVisible();
   }
   await page.goto(origin + "/contact/");
-  await expect(
-    page.getByRole("button", { name: "Send message" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send a note" })).toBeVisible();
   expect(readFileSync("apps/web/out/robots.txt", "utf8")).toContain(
     "Disallow: /",
   );
@@ -206,15 +204,15 @@ test("Contact keeps personal notes separate and supports optional subjects", asy
   await page.goto(origin + "/support/");
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.getByRole("link", { name: "Get in touch" }).click();
-  await expect(page.getByLabel("Subject (optional)")).toHaveValue(
-    "Collaboration or partnership",
-  );
+  await expect(
+    page.locator('input[type="hidden"][name="subject"]'),
+  ).toHaveValue("Collaboration or partnership");
   await page.goto(origin + "/support/");
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.getByRole("link", { name: /Say hi/ }).click();
-  await expect(page.getByLabel("Subject (optional)")).toHaveValue(
-    "Just saying hello",
-  );
+  await expect(
+    page.locator('input[type="hidden"][name="subject"]'),
+  ).toHaveValue("Just saying hello");
   const sent: string[] = [];
   await page.route("**/api/v1/feedback", (route) => {
     const headers = {
@@ -231,7 +229,7 @@ test("Contact keeps personal notes separate and supports optional subjects", asy
       json: { data: { received: true } },
     });
   });
-  const button = page.getByRole("button", { name: "Send message" }),
+  const button = page.getByRole("button", { name: "Send a note" }),
     input = page.getByLabel("Message", { exact: true });
   await input.fill("  ");
   await button.click();

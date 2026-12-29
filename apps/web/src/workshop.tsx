@@ -449,7 +449,7 @@ export function Workshop({ slug }: { slug: string }) {
             Read, edit, create and convert ebooks. All in one place.
           </p>
         </div>
-        {!book && <YetiMascot variant="book-lover" size={84} />}
+        {!book && <YetiMascot variant="book-lover" size={112} />}
       </header>
       <Entry />
       <Catalogue selected={!!book} />

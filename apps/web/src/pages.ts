@@ -5,7 +5,7 @@ export const pages = {
   ],
   feedback: [
     "Feedback",
-    "Report a bug, suggest a feature or tell us about your experience.",
+    "Help make Fuzzy Yeti a little better. Report a bug, suggest a feature or tell me about your experience.",
   ],
   contact: [
     "Contact",

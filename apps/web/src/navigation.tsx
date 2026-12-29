@@ -1,3 +1,4 @@
+import { coffeeUrl } from "./coffee";
 import { BrandMark } from "./brand";
 import Link from "next/link";
 export const labels: Record<string, string> = {
@@ -30,6 +31,17 @@ export function Footer() {
         </Link>
         <p>Thoughtfully crafted tools for people who love reading.</p>
         <p>Books stay on your device. Public URL imports use our server.</p>
+        <p>
+          Made with care, by{" "}
+          <a
+            href="https://sarthak-chaturvedi.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Sarthak
+          </a>
+          .
+        </p>
       </div>
       <div>
         <strong>Workshop</strong>
@@ -38,6 +50,11 @@ export function Footer() {
       <div>
         <strong>Connect</strong>
         {links("contact", "feedback", "support")}
+        {coffeeUrl && (
+          <a href={coffeeUrl} target="_blank" rel="noopener noreferrer">
+            Buy me a coffee
+          </a>
+        )}
       </div>
       <div>
         <span>© {new Date().getFullYear()} Fuzzy Yeti</span>
