@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, useRef } from "react";
 import { tools } from "./catalogue";
 import { apiOrigin } from "./origin";
 
@@ -72,12 +73,9 @@ export function Feedback() {
       <fieldset disabled={busy}>
         <label>
           Category
-          <select name="category">
-            <option value="general">General</option>
-            <option value="bug">Bug</option>
-            <option value="usability">Usability</option>
-            <option value="feature">Feature idea</option>
-          </select>
+          <Suspense fallback={<Category />}>
+            <RequestedCategory />
+          </Suspense>
         </label>
         <label>
           Tool (optional)
@@ -104,5 +102,24 @@ export function Feedback() {
       </fieldset>
       <p role="status">{notice}</p>
     </form>
+  );
+}
+
+function Category({ initial = "general" }: { initial?: string }) {
+  return (
+    <select key={initial} name="category" defaultValue={initial}>
+      <option value="general">General</option>
+      <option value="bug">Bug</option>
+      <option value="usability">Usability</option>
+      <option value="feature">Feature idea</option>
+    </select>
+  );
+}
+function RequestedCategory() {
+  const value = useSearchParams().get("category");
+  return (
+    <Category
+      initial={value === "bug" || value === "feature" ? value : "general"}
+    />
   );
 }

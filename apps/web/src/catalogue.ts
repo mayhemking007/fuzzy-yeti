@@ -1,4 +1,6 @@
+import { pages } from "./pages";
 import {
+  FileText,
   BookOpen,
   Tablet,
   Tags,
@@ -124,12 +126,39 @@ export const tools = entries.map((t) => ({
   processing:
     t.id === "article-to-epub" ? "Local paste · Server import" : "On device",
 }));
-export function matches(query: string) {
-  const words = query.trim().toLowerCase().split(/\s+/);
-  return tools
+const pageKeywords = {
+  about: "story principles",
+  contact: "sponsorship partnerships email",
+  support: "donate donation coffee share",
+  help: "questions faq",
+  changelog: "whats new updates releases",
+  feedback: "bug report feature suggestion",
+  settings: "preferences theme",
+  privacy: "data",
+  terms: "legal",
+  licenses: "licences credits",
+} satisfies Record<Exclude<keyof typeof pages, "" | "tools">, string>;
+const destinations = Object.entries(pageKeywords).map(([id, keywords]) => {
+  const [title, detail] = pages[id as keyof typeof pageKeywords];
+  return {
+    id,
+    keywords,
+    title,
+    detail,
+    Icon: FileText,
+    group: "Pages",
+    route: "/" + id,
+  };
+});
+export function matches(
+  query: string,
+  items: readonly (Tool | (typeof destinations)[number])[] = tools,
+) {
+  const words = query.trim().toLowerCase().replace(/[’']/g, "").split(/\s+/);
+  return items
     .map((tool) => {
       const fields = [tool.title, tool.group, tool.keywords, tool.detail].map(
-        (s) => s.toLowerCase(),
+        (s) => s.toLowerCase().replace(/[’']/g, ""),
       );
       const rank = words.map((w) => fields.findIndex((f) => f.includes(w)));
       return {
@@ -140,6 +169,9 @@ export function matches(query: string) {
     .filter((t) => isFinite(t.score))
     .sort((a, b) => a.score - b.score)
     .map((t) => t.tool);
+}
+export function matchingPages(query: string) {
+  return matches(query, destinations);
 }
 export function commitSearch(list: string[], query: string) {
   const q = query.trim();

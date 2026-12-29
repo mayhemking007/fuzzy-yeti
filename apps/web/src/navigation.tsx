@@ -7,7 +7,7 @@ export const labels: Record<string, string> = {
   contact: "Contact",
   feedback: "Feedback",
   support: "Support Fuzzy Yeti",
-  privacy: "Privacy",
+  privacy: "Privacy Policy",
   terms: "Terms",
   licenses: "Licenses",
   changelog: "What’s New",
@@ -23,9 +23,19 @@ export function Footer() {
   return (
     <footer className="product-footer">
       <div>
-        <h2>Fuzzy Yeti</h2>
+        <Link className="footer-brand" href="/" prefetch={false}>
+          <img
+            src="/brand/primary/fuzzy-yeti.png"
+            alt=""
+            width="30"
+            height="30"
+            loading="lazy"
+            decoding="async"
+          />
+          Fuzzy Yeti
+        </Link>
         <p>Thoughtfully crafted tools for people who love reading.</p>
-        <p>Books stay on your device. Public imports use our server.</p>
+        <p>Books stay on your device. Public URL imports use our server.</p>
       </div>
       <div>
         <strong>Workshop</strong>

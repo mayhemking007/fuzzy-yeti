@@ -5,12 +5,12 @@ test.beforeEach(serve);
 test("palette, history, settings, keyboard and filtered catalogue", async ({
   page,
 }) => {
-  const trigger = page.getByRole("button", { name: "Search tools" }),
-    query = page.getByRole("combobox", { name: "Find a tool" });
+  const trigger = page.getByRole("button", { name: "Search tools and pages" }),
+    query = page.getByRole("combobox", { name: "Find a tool or page" });
   await trigger.click();
   await expect(query).toBeFocused();
   await query.fill("abcxyz");
-  await expect(page.getByText(/No tools found/)).toBeVisible();
+  await expect(page.getByText(/No results found/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   expect(
@@ -215,4 +215,75 @@ test("grouped actions and workshop breadcrumb retain the selected file", async (
   await page.locator(".crumb a").click();
   await expect(page).toHaveURL(origin + "/");
   await expect(panel).toContainText(filename);
+});
+
+test("page search navigates across groups and keeps the selected upload", async ({
+  page,
+}) => {
+  await page.getByLabel("Book file").setInputFiles({
+    name: "my-book.epub",
+    mimeType: "application/epub+zip",
+    buffer: sample,
+  });
+  await expect(page.locator(".selected")).toContainText("my-book.epub");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search tools and pages" });
+  const input = dialog.getByRole("combobox");
+  await expect(
+    dialog.getByRole("group", { name: "Tools" }).getByRole("option"),
+  ).toHaveCount(9);
+  const pages = dialog.getByRole("group", { name: "Pages" });
+  await expect(pages.getByRole("option")).toHaveCount(10);
+  await input.press("ArrowUp");
+  await expect(pages.getByRole("option").last()).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await input.fill("coffee");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/support/);
+  await page.locator(".crumb a").click();
+  await expect(page.locator(".selected")).toContainText("my-book.epub");
+});
+test("contact routes suggestions and bugs to editable feedback categories", async ({
+  page,
+}) => {
+  for (const [action, category] of [
+    ["Report a bug", "bug"],
+    ["Share an idea", "feature"],
+  ] as const) {
+    await page.goto(origin + "/contact/");
+    await page.getByRole("link", { name: action }).click();
+    const choice = page.getByRole("combobox", { name: "Category" });
+    await expect(choice).toHaveValue(category);
+    await choice.selectOption("usability");
+    await expect(choice).toHaveValue("usability");
+  }
+  await page.goto(origin + "/feedback/?category=unknown");
+  await expect(page.getByRole("combobox", { name: "Category" })).toHaveValue(
+    "general",
+  );
+});
+test("footer opens support and shares only the workshop root when clipboard is blocked", async ({
+  page,
+}) => {
+  await expect(page.getByRole("button", { name: "Choose File" })).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page
+    .locator("footer")
+    .getByRole("link", { name: "Support Fuzzy Yeti" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Keep the workshop going.",
+  );
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    }),
+  );
+  await page.getByRole("button", { name: "Copy workshop link" }).click();
+  await expect(page.locator("main [role=status]")).toHaveText(
+    "Copy this link to share the workshop — " + origin + "/",
+  );
 });

@@ -36,7 +36,7 @@ export function SettingsPage() {
   const actions = [
     [
       "Clear search history",
-      "Remove recently used tool searches.",
+      "Remove recent tool and page searches.",
       () => history.clear(),
     ],
     [
