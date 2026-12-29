@@ -1,6 +1,6 @@
 import { fixture } from "./fixture";
 import { test, expect, type Page } from "@playwright/test";
-import { serve, origin } from "./export";
+import { returnFromView, openView, serve, origin } from "./export";
 test.beforeEach(serve);
 test("malformed books fail safely and allow recovery", async ({ page }) => {
   await page.goto(origin + "/kepub-reader/");
@@ -31,10 +31,13 @@ test("keyboard page position survives reopening with a smaller viewport", async 
 });
 const frame = (page: Page) => page.frameLocator("iframe");
 async function open(page: Page, name: string) {
+  await page.goto(
+    origin + (name.includes("kepub") ? "/kepub-reader/" : "/epub-reader/"),
+  );
   await page
     .getByLabel("Book file")
     .setInputFiles("apps/web/tests/fixtures/" + name + ".epub");
-  await page.getByText("Read Book").click();
+
   await expect(frame(page).getByText("First snow")).toBeVisible();
 }
 test("sample opens locally and leaves focus mode", async ({ page }) => {
@@ -138,7 +141,8 @@ test("a passage inside one long paragraph survives reflow and workspace changes"
   await page
     .getByLabel("Book file")
     .setInputFiles(await fixture(false, false, false, text));
-  await page.getByText("Read Book").click();
+  await expect(page.locator(".selected")).toBeVisible();
+  await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
   const para = frame(page).locator("p").filter({ hasText: "Passage 1299" });
   await expect(para).toBeAttached();
   const progress = page.getByLabel("Reading progress");
@@ -219,7 +223,7 @@ test("a passage inside one long paragraph survives reflow and workspace changes"
 test("immersive fallback keeps theme, progress, and keyboard controls", async ({
   page,
 }) => {
-  await page.evaluate(() =>
+  await page.addInitScript(() =>
     Object.defineProperty(document, "fullscreenEnabled", { value: false }),
   );
   await open(page, "three");
@@ -275,23 +279,24 @@ test("the passage follows a reordered chapter and falls back after removal", asy
   page,
 }) => {
   await page.getByLabel("Book file").setInputFiles(await fixture(false));
-  await page.getByText("Read Book").click();
+  await expect(page.locator(".selected")).toBeVisible();
+  await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
   await page.getByLabel("Next chapter").click();
   await expect(page.locator(".running")).toHaveText("Oak");
   await page.getByLabel("Back to workshop").click();
   await page.locator(".selected").getByText("Manage Book Chapters").click();
   const editor = page.locator(".editor");
   await editor.getByLabel("Move chapter 2 down").click();
-  await editor.getByText("Read book").click();
-  await expect(page.locator(".running")).toHaveText("Oak");
-  await expect(page.getByLabel("Next chapter")).toBeDisabled();
-  await page.getByLabel("Return to edits").click();
+  const reordered = await openView(page, editor.getByText("Read book"));
+  await expect(reordered.locator(".running")).toHaveText("Oak");
+  await expect(reordered.getByLabel("Next chapter")).toBeDisabled();
+  await returnFromView(reordered, "Return to edits");
   await editor.getByText("Manage Book Chapters").click();
   await editor.getByLabel("Remove chapter 3").click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Continue" })
     .click();
-  await editor.getByText("Read book").click();
-  await expect(page.locator(".running")).toHaveText("Pine");
+  const removed = await openView(page, editor.getByText("Read book"));
+  await expect(removed.locator(".running")).toHaveText("Pine");
 });

@@ -165,7 +165,8 @@ function ReadingDesk({
   file: File;
   onError: (error: string) => void;
 }) {
-  const sample = useContext(Workspace).book?.source === "sample";
+  const selection = useContext(Workspace).book;
+  const sample = selection?.source === "sample";
   const session = previewFor(file);
   const root = useRef<HTMLDivElement>(null);
   const focusToggle = useRef<HTMLButtonElement>(null);
@@ -516,6 +517,14 @@ function ReadingDesk({
     >
       <div className="readerbar">
         <Link
+          onClick={
+            selection?.readingTab
+              ? (e) => {
+                  e.preventDefault();
+                  window.close();
+                }
+              : undefined
+          }
           href={
             converted
               ? "/epub-to-kepub/"

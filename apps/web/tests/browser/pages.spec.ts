@@ -54,13 +54,9 @@ test("release metadata and optional sections follow the published content", asyn
     await expect(entries.nth(i).locator("h3")).toHaveCount(
       [r.features, r.improvements, r.fixes].filter((a) => a?.length).length,
     );
-  const creator = page.getByRole("link", { name: "Sarthak", exact: true });
-  await expect(creator).toHaveAttribute(
-    "href",
-    "https://sarthak-chaturvedi.com",
-  );
-  await expect(creator).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(creator).toHaveAttribute("target", "_blank");
+  await expect(
+    page.locator("footer a[target=_blank]:not(.coffee-link)"),
+  ).toHaveCount(0);
 });
 test("settings links respect the toolbar, contact keeps the subject hidden", async ({
   page,

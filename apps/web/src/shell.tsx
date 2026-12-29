@@ -1,4 +1,5 @@
 "use client";
+import { openReadingTab, receiveReadingTab } from "./readingTab";
 import { coffeeUrl } from "./coffee";
 import { BrandMark } from "./brand";
 import {
@@ -68,6 +69,33 @@ export const Workspace = createContext<{
   book: null,
   setBook: () => {},
 });
+export function ReadingLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+  prefetch?: false;
+}) {
+  const { book, edit } = useContext(Workspace);
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      className={className}
+      title="Opens in a new tab"
+      aria-description="Opens in a new tab"
+      onClick={(event) => {
+        if (book && openReadingTab(event.currentTarget.href, book, edit))
+          event.preventDefault();
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
 function useBookSession() {
   const [book, select] = useState<Selection | null>(null);
   const [edit, updateEdit] = useState<Session>();
@@ -95,6 +123,7 @@ function useBookSession() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const [transfer, setTransfer] = useState<"waiting" | "failed">();
   const [creation, storeCreation] = useState<Creation>();
   const uploaded = useBookSession();
   const sample = useBookSession();
@@ -113,6 +142,30 @@ export function Shell({ children }: { children: ReactNode }) {
         ? generated
         : uploaded;
   const { book, edit, setEdit, converted, setConverted, dirty } = session;
+  useEffect(() => {
+    if (
+      active?.group !== "Read" ||
+      location.hash !== "#reading" ||
+      !window.opener
+    )
+      return;
+    setTransfer("waiting");
+    return receiveReadingTab(
+      (selection, snapshot) => {
+        const target =
+          selection.source === "sample"
+            ? sample
+            : selection.source === "generated"
+              ? generated
+              : uploaded;
+        target.replace({ ...selection, readingTab: true });
+        target.setEdit(snapshot);
+        if (selection.source !== "upload") open(selection.source);
+        setTransfer(undefined);
+      },
+      () => setTransfer("failed"),
+    );
+  }, []);
   const draftDirty = creation?.draft !== creation?.saved;
   const unsaved = uploaded.dirty || sample.dirty || draftDirty;
   function setCreation(next?: Creation) {
@@ -488,7 +541,19 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               </div>
               <main id="main" tabIndex={-1}>
-                {children}
+                {transfer === "waiting" ? (
+                  <p role="status">Opening book locally…</p>
+                ) : (
+                  <>
+                    {transfer === "failed" && (
+                      <p role="alert">
+                        The book could not be opened. Try again from the
+                        original tab or choose the file here.
+                      </p>
+                    )}
+                    {children}
+                  </>
+                )}
               </main>
               <Footer />
             </div>

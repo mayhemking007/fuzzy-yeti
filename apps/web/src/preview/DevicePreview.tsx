@@ -1,5 +1,6 @@
+import { Workspace } from "../shell";
 import { Dialog } from "../dialog";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -72,6 +73,7 @@ export function DevicePreview({
   warning,
   reset,
 }: Props) {
+  const readingTab = useContext(Workspace).book?.readingTab;
   const [left, setLeft] = useState(true),
     [right, setRight] = useState(true);
   const [view, setView] = useState(session.view);
@@ -201,6 +203,14 @@ export function DevicePreview({
     <div className="preview" data-paper={session.settings.appearance}>
       <header className="preview-head">
         <Link
+          onClick={
+            readingTab
+              ? (e) => {
+                  e.preventDefault();
+                  window.close();
+                }
+              : undefined
+          }
           href={
             converted
               ? "/epub-to-kepub/"
