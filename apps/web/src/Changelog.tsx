@@ -47,7 +47,7 @@ export function Changelog() {
       ))}
       <p>
         Have an idea for the next update?{" "}
-        <Link prefetch={false} href="/feedback">
+        <Link prefetch={false} href="/contact/?reason=feedback">
           Share your feedback
         </Link>
         .

@@ -253,7 +253,12 @@ function Entry({ tool }: { tool?: Tool }) {
       </div>
       {error && (
         <p className="error" role="alert">
-          {error}
+          {error}{" "}
+          <Link
+            href={"/contact/?reason=bug" + (tool ? "&tool=" + tool.id : "")}
+          >
+            Report a bug
+          </Link>
         </p>
       )}
       <input

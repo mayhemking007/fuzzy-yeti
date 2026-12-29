@@ -3,8 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy",
     "dev": "node --env-file-if-exists=../../.env --watch --experimental-strip-types src/server.ts",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "build": "tsc",
@@ -12,18 +10,17 @@
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
-    "@prisma/client": "~6.19.3",
     "express": "^5.1.0",
     "image-size": "^2.4.0",
     "ipaddr.js": "^2.5.0",
     "jsdom": "^26.1.0",
     "pino": "^10",
+    "resend": "^6.51.2",
     "zod": "^4"
   },
   "devDependencies": {
     "@types/express": "^5",
     "@types/jsdom": "^21.1.7",
-    "@types/node": "^22",
-    "prisma": "~6.19.3"
+    "@types/node": "^22"
   }
 }

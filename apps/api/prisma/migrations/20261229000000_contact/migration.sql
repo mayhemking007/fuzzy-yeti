@@ -1,2 +1,0 @@
-ALTER TYPE "Category" ADD VALUE 'contact';
-ALTER TABLE "Feedback" ADD COLUMN "name" VARCHAR(100), ADD COLUMN "subject" VARCHAR(150);

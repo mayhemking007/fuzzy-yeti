@@ -38,7 +38,7 @@ test("brand links, icons and empty book selection", async ({ page }) => {
 test("compact pages display their own decorative artwork", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto(origin + "/feedback/");
-  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page).toHaveURL(/contact\/\?reason=feedback/);
   for (const [path, variant] of Object.entries({
     "/about/": "friendly",
 

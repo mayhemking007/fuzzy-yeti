@@ -1293,3 +1293,81 @@ html[data-theme="dark"] .product-footer .coffee-link {
     padding-inline: 8px;
   }
 }
+
+.contact-choices {
+  display: grid;
+  gap: 2px;
+  margin: 18px 0;
+  border-block: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.contact-choices button,
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.contact-choices button {
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-align: left;
+}
+.contact-choices button[aria-pressed="true"],
+.contact-choices button:hover {
+  background: var(--surface);
+  color: var(--rust);
+}
+.contact-choices button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--rust);
+  font-weight: 600;
+}
+.contact-page header strong + p {
+  margin-top: 4px;
+}
+.contact-actions button {
+  color: var(--action);
+  padding: 8px;
+  font-weight: 600;
+}
+.contact-page .feedback h2 {
+  margin: 0 0 18px;
+  font: 600 clamp(22px, 2vw, 30px)/1.2 var(--serif);
+}
+.contact-page .feedback fieldset {
+  min-inline-size: 0;
+}
+.contact-page .feedback {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-fallback {
+  border-top: 1px solid var(--rule);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.contact-fallback h3 {
+  font: 600 21px var(--serif);
+  margin-bottom: 6px;
+}
+.contact-page [role="status"]:not(:empty) {
+  display: block;
+  margin-top: 12px;
+}
+.contact-page .feedback .primary {
+  margin-top: 8px;
+}
+@media (max-width: 1100px) {
+  .contact-page .feedback-options {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.feedback label[for="contact-message"] {
+  margin: 0;
+}
+.feedback #contact-message {
+  margin-bottom: 14px;
+}

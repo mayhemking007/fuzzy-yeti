@@ -1,7 +1,7 @@
 import { YetiMascot } from "./brand";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { MessageForm } from "./feedback";
+
 import { CoffeeLink, Share } from "./support";
 
 export function About() {
@@ -68,11 +68,11 @@ export function About() {
           <p>
             What slowed you down? What would make your next book easier to
             prepare?{" "}
-            <Link prefetch={false} href="/feedback/?category=bug">
+            <Link prefetch={false} href="/contact/?reason=bug">
               Report a problem
             </Link>{" "}
             or{" "}
-            <Link prefetch={false} href="/feedback/?category=feature">
+            <Link prefetch={false} href="/contact/?reason=feature">
               suggest a feature
             </Link>{" "}
             to help guide the next improvement.
@@ -91,32 +91,6 @@ export function About() {
   );
 }
 
-export function Contact() {
-  return (
-    <article className="editorial contact-page">
-      <header>
-        <YetiMascot variant="messenger" size={144} />
-        <h1>
-          Say <em>hello.</em>
-        </h1>
-        <p>I built Fuzzy Yeti because I love books and making useful things.</p>
-        <p>
-          Have a book recommendation, a question, an idea for working together,
-          or just want to say hi? I’d love to hear from you.
-        </p>
-        <p>You don’t need a particular reason to reach out.</p>
-        <p>
-          Have an issue with a tool or an idea for a feature?{" "}
-          <Link prefetch={false} href="/feedback/">
-            Send feedback instead
-          </Link>
-          .
-        </p>
-      </header>
-      <MessageForm contact />
-    </article>
-  );
-}
 export function Support() {
   return (
     <article className="editorial journal">
@@ -156,13 +130,13 @@ export function Support() {
             helps decide what to improve.
           </p>
           <div className="journal-actions">
-            <Link prefetch={false} href="/feedback/?category=bug">
+            <Link prefetch={false} href="/contact/?reason=bug">
               Report a bug
             </Link>
-            <Link prefetch={false} href="/feedback/?category=feature">
+            <Link prefetch={false} href="/contact/?reason=feature">
               Suggest a feature
             </Link>
-            <Link prefetch={false} href="/feedback">
+            <Link prefetch={false} href="/contact/?reason=feedback">
               Send feedback
             </Link>
           </div>
@@ -174,7 +148,7 @@ export function Support() {
           <p>
             Have a partnership or sponsorship in mind for the reading community?
           </p>
-          <Link prefetch={false} href="/contact/?reason=collaboration">
+          <Link prefetch={false} href="/contact/?reason=partnership">
             Get in touch <ArrowRight />
           </Link>
         </div>

@@ -15,45 +15,6 @@ async function accessibilityIssues(page: Page) {
     ),
   );
 }
-test("feedback is opt-in, retains failed drafts and retries idempotently", async ({
-  page,
-}) => {
-  const sent: string[] = [];
-  await page.route("**/api/v1/feedback", (route) => {
-    const req = route.request();
-    const headers = {
-      "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Allow-Methods": "POST",
-    };
-    if (req.method() === "OPTIONS")
-      return route.fulfill({ status: 204, headers });
-    sent.push(req.postData()!);
-    return route.fulfill({
-      status: sent.length === 1 ? 503 : 201,
-      headers,
-      json: { data: { received: true } },
-    });
-  });
-  await page.locator("aside").getByText("Feedback").click();
-  const input = page.getByLabel("Your feedback");
-  await input.fill("Test note");
-  expect(sent).toHaveLength(0);
-  const submit = page.getByRole("button", { name: "Send feedback" });
-  await submit.click();
-  await expect(page.getByText(/could not be confirmed/)).toBeVisible();
-  await expect(input).toHaveValue("Test note");
-  await submit.click();
-  await expect(page.getByText(/feedback was received/)).toBeVisible();
-  expect(sent).toHaveLength(2);
-  expect(sent[0]).toBe(sent[1]);
-  expect(Object.keys(JSON.parse(sent[0]!)).sort()).toEqual([
-    "category",
-    "id",
-    "message",
-  ]);
-  await expect(input).toHaveValue("");
-});
 test("static pages and local indexing safeguards", async ({ page }) => {
   for (const slug of [
     ...tools.map((t) => t.id),
@@ -104,7 +65,13 @@ test("static pages and local indexing safeguards", async ({ page }) => {
     "terms",
     "licenses",
   ]) {
-    await expect(footer.locator('a[href="/' + slug + '/"]')).toBeVisible();
+    await expect(
+      footer.locator(
+        slug === "feedback"
+          ? 'a[href*="reason=feedback"]'
+          : 'a[href="/' + slug + '/"]',
+      ),
+    ).toBeVisible();
   }
   await page.goto(origin + "/contact/");
   await expect(page.getByRole("button", { name: "Send a note" })).toBeVisible();
@@ -126,7 +93,6 @@ test("workshop accessibility and narrow screens", async ({
     "privacy",
     "settings",
     "about",
-    "feedback",
     "contact",
     "changelog",
     "terms",
@@ -196,60 +162,6 @@ test("active workspace controls remain accessible on tablet and desktop", async 
     }
   }
   expect(failures).toEqual([]);
-});
-
-test("Contact keeps personal notes separate and supports optional subjects", async ({
-  page,
-}) => {
-  await page.goto(origin + "/support/");
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  await page.getByRole("link", { name: "Get in touch" }).click();
-  await expect(
-    page.locator('input[type="hidden"][name="subject"]'),
-  ).toHaveValue("Collaboration or partnership");
-  await page.goto(origin + "/support/");
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  await page.getByRole("link", { name: /Say hi/ }).click();
-  await expect(
-    page.locator('input[type="hidden"][name="subject"]'),
-  ).toHaveValue("Just saying hello");
-  const sent: string[] = [];
-  await page.route("**/api/v1/feedback", (route) => {
-    const headers = {
-      "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Allow-Methods": "POST",
-    };
-    if (route.request().method() === "OPTIONS")
-      return route.fulfill({ status: 204, headers });
-    sent.push(route.request().postData()!);
-    return route.fulfill({
-      status: sent.length === 1 ? 503 : 201,
-      headers,
-      json: { data: { received: true } },
-    });
-  });
-  const button = page.getByRole("button", { name: "Send a note" }),
-    input = page.getByLabel("Message", { exact: true });
-  await input.fill("  ");
-  await button.click();
-  await expect(page.getByText("Please write a message.")).toBeVisible();
-  await input.fill("Hi there");
-  await page.getByLabel("Name (optional)").fill(" Reader ");
-  await button.click();
-  await expect(page.getByText(/could not be confirmed/)).toBeVisible();
-  await expect(input).toHaveValue("Hi there");
-  await button.click();
-  await expect(page.getByText(/Thanks for reaching out/)).toBeVisible();
-  expect(sent).toHaveLength(2);
-  expect(sent[1]).toBe(sent[0]);
-  expect(JSON.parse(sent[0]!)).toEqual({
-    id: expect.any(String),
-    category: "contact",
-    name: "Reader",
-    subject: "Just saying hello",
-    message: "Hi there",
-  });
 });
 
 const profile = coffeeUrl;
