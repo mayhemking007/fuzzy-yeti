@@ -72,37 +72,53 @@ function Selected({
           {(d ? d.author : book.summary?.author) || "Author unavailable"} ·{" "}
           {book.file.name}
         </p>
-        <div className="book-actions">
-          {tools
-            .filter(
-              (t) =>
-                t.inputs.some((f) => f === book.format) &&
-                !(
-                  t.group === "Convert" && book.summary?.convertible === false
-                ) &&
-                !(book.creator && t.group === "Edit"),
-            )
-            .map((t) => (
-              <Link
-                className={t.id.endsWith("reader") ? "primary" : ""}
-                key={t.id}
-                prefetch={false}
-                href={t.route}
-              >
-                <t.Icon />
-                {t.id.endsWith("reader") ? "Read Book" : t.title}
-              </Link>
-            ))}
-          {book.creator && (
-            <Link
-              href={
-                book.creator.startsWith("/") ? book.creator : "/" + book.creator
-              }
+      </div>
+      <div className="book-options">
+        {(["Read", "Edit", "Convert"] as const).map((group) => {
+          const actions = tools.filter(
+            (t) =>
+              t.group === group &&
+              t.inputs.some((format) => format === book.format) &&
+              !(group === "Convert" && book.summary?.convertible === false) &&
+              !(group === "Edit" && book.creator),
+          );
+          if (!actions.length && !(group === "Edit" && book.creator))
+            return null;
+          return (
+            <div
+              key={group}
+              role="group"
+              aria-label={group}
+              className="book-actions"
             >
-              Continue writing
-            </Link>
-          )}
-        </div>
+              <strong>{group}</strong>
+              {actions.map((t) => (
+                <Link
+                  key={t.id}
+                  prefetch={false}
+                  href={t.route}
+                  className={t.id.endsWith("reader") ? "primary" : ""}
+                >
+                  <t.Icon />
+                  {t.id.endsWith("reader") ? "Read Book" : t.title}
+                </Link>
+              ))}
+              {group === "Edit" && book.creator && (
+                <Link
+                  href={
+                    book.creator.startsWith("/")
+                      ? book.creator
+                      : "/" + book.creator
+                  }
+                >
+                  Continue writing
+                </Link>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="book-management">
         <div className="book-actions">
           {replace && (
             <button disabled={busy} onClick={replace}>
@@ -278,7 +294,10 @@ function Entry({ tool }: { tool?: Tool }) {
                     ? "Checking book…"
                     : "Drop your book here"}
               </h2>
-              <p>DRM-free EPUB or KEPUB · Up to 32 MiB</p>
+              <p>
+                DRM-free {tool?.group === "Convert" ? "EPUB" : "EPUB or KEPUB"}{" "}
+                · Up to 32 MiB
+              </p>
 
               <button
                 className="primary"
@@ -369,51 +388,32 @@ export function Workshop({ slug }: { slug: string }) {
       </>
     );
   }
-  if (tool?.group === "Convert")
-    return book ? (
-      <Converter key={book.source} selection={book} />
-    ) : (
-      <>
-        <h1>{tool.title}</h1>
-        <p className="intro">
-          Prepare a copy for Kobo. Conversion runs in this browser and your
-          original stays on this device.
-        </p>
-        <Entry tool={tool} />
-      </>
-    );
-  if (tool?.group === "Edit")
-    return book ? (
-      <Editor key={book.source} slug={slug} selection={book} />
-    ) : (
-      <>
-        <h1>{tool.title}</h1>
-        <p className="intro">
-          {tool.detail} Edit a local copy. Your original stays unchanged.
-        </p>
-        <Entry tool={tool} />
-      </>
-    );
-  if (tool && (preview || tool.id.endsWith("-reader")))
-    return book ? (
+  if (tool) {
+    if (!book)
+      return (
+        <>
+          <h1>{tool.title}</h1>
+          <p className="intro">
+            {tool.detail}{" "}
+            {tool.group === "Edit" &&
+              "Export a separate copy and keep your original unchanged."}
+          </p>
+          <Entry tool={tool} />
+        </>
+      );
+    if (tool.group === "Convert")
+      return <Converter key={book.source} selection={book} />;
+    if (tool.group === "Edit")
+      return <Editor key={book.source} slug={slug} selection={book} />;
+    return (
       <Reader
         key={slug + book.source}
         preview={preview}
         file={book.file}
         clear={() => setBook(null)}
       />
-    ) : (
-      <>
-        <h1>{tool.title}</h1>
-        <p className="intro">
-          {preview
-            ? "Compare approximate device layouts and covers locally. Actual device rendering may vary."
-            : "Read DRM-free, reflowable EPUB and KEPUB books locally. Up to 32 MiB per file."}
-        </p>
-        <Entry tool={tool} />
-      </>
     );
-
+  }
   if (slug === "tools")
     return (
       <>

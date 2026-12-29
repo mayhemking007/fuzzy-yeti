@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { origin, serve, sample } from "./export";
+import { tools } from "../../src/catalogue";
 test.beforeEach(serve);
 test("palette, history, settings, keyboard and filtered catalogue", async ({
   page,
@@ -139,4 +140,69 @@ test("navigation state survives reload", async ({ page }) => {
     "aria-current",
     "page",
   );
+});
+
+test("tool guides show relevant examples, help and related routes on mobile", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const tool of tools) {
+    await page.goto(origin + tool.route + "/");
+    // Wait for the live entry UI and fonts before WebKit scrolls to the FAQ.
+    if (tool.group === "Create") {
+      await expect(page.locator(".creator")).toBeVisible();
+    } else {
+      await expect(
+        page.getByRole("button", { name: "Choose File" }),
+      ).toBeEnabled();
+    }
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const guide = page.getByRole("region", { name: "Tool guide" });
+    await expect(guide.locator(".tool-proof")).toBeVisible();
+    await expect(guide.locator("p").first()).toBeVisible();
+    await expect(guide.getByRole("link")).toHaveCount(2);
+    for (const id of tool.related) {
+      const target = tools.find((t) => t.id === id)!;
+      await expect(
+        guide.getByRole("link", { name: target.title }),
+      ).toHaveAttribute("href", new RegExp("^/" + id + "/?$"));
+    }
+    await guide.locator("summary").click();
+    await expect(guide.locator("details p")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(360);
+  }
+  await page.locator(".guide nav a").first().click();
+  await expect(page).toHaveURL(/kepub-reader/);
+});
+test("grouped actions and workshop breadcrumb retain the selected file", async ({
+  page,
+}) => {
+  const filename = "mountain".repeat(25) + ".epub";
+  await page.getByLabel("Book file").setInputFiles({
+    name: filename,
+    mimeType: "application/epub+zip",
+    buffer: sample,
+  });
+  const panel = page.locator(".selected");
+  await expect(
+    panel.getByRole("group", { name: "Read" }).locator(".primary"),
+  ).toHaveText("Read Book");
+  await expect(
+    panel.getByRole("group", { name: "Edit" }).getByRole("link"),
+  ).toHaveCount(3);
+  await expect(panel.getByRole("group", { name: "Convert" })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(panel).toContainText(filename);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator("aside").getByText("All Tools", { exact: true }).click();
+  await expect(page).toHaveURL(/tools/);
+  await page.locator(".crumb a").click();
+  await expect(page).toHaveURL(origin + "/");
+  await expect(panel).toContainText(filename);
 });

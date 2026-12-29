@@ -77,17 +77,17 @@ export function describe(slug: string) {
 }
 const guide: Record<Tool["id"], [string, string, string]> = {
   "epub-reader": [
-    "Choose a reflowable book, then adjust the type size and spacing. Use the contents to jump between chapters.",
+    "Read a reflowable book in pages or scroll continuously. Jump to a chapter, change the paper colour or go fullscreen for fewer distractions.",
     "Can I resume later?",
     "Reopen the same file in this browser. Saved progress depends on local storage.",
   ],
   "kepub-reader": [
-    "Open a .kepub or .kepub.epub copy. Use the chapter controls to move through the book.",
+    "KEPUB is Kobo’s version of EPUB. Open a .kepub or .kepub.epub file to check its text and chapters before transferring it to your Kobo.",
     "Will this match my Kobo?",
     "The browser lays out text independently. Check pagination on your own device.",
   ],
   "ebook-preview": [
-    "Choose a screen size, switch orientation and compare the cover in grayscale.",
+    "Compare Kobo, Kindle, mobile, tablet and desktop layouts. Rotate the preview or check your cover in grayscale. Actual devices may differ.",
     "Is this a device emulator?",
     "Screen sizes are approximate. Device fonts, margins and firmware can change the result.",
   ],
@@ -97,12 +97,12 @@ const guide: Record<Tool["id"], [string, string, string]> = {
     "Metadata changes the library record. The printed text inside chapters stays as written.",
   ],
   "change-epub-cover": [
-    "Choose an image, review the cover and save a copy. Check it at thumbnail size before transferring.",
+    "Upload a JPEG or PNG up to 10 MiB or design a cover from a template. Check the new artwork at thumbnail size before exporting.",
     "Why use grayscale?",
     "On monochrome screens a title can blend into its background. Check contrast in preview.",
   ],
   "manage-epub-chapters": [
-    "Check the reading order before moving or removing a chapter. Reopen the copy and follow its contents links.",
+    "Rename a chapter, move it in the reading order or remove it. Reopen the copy and follow its contents links.",
     "Why is an edit blocked?",
     "Complex navigation or shared resources can make removal unsafe. Keep the original and review the warning.",
   ],
@@ -112,34 +112,109 @@ const guide: Record<Tool["id"], [string, string, string]> = {
     "Paste text you have permission to use. Protected pages and script-dependent sites may be unavailable.",
   ],
   "text-to-epub": [
-    "Write or paste text, mark headings, choose a title and download the generated file before closing the tab.",
+    "Organize your writing into chapters, add book details and design a cover. Preview the result and export your EPUB before closing the tab.",
     "How large can a draft be?",
     "Allow up to 30 images and 20 MiB of image data including the cover. Split complex manuscripts into smaller books.",
   ],
   "epub-to-kepub": [
-    "Choose an EPUB, review the conversion result and download the Kobo copy. Keep the original until you have checked the result.",
+    "Make a separate edition for Kobo’s KEPUB reader. Conversion runs in your browser. Review the result and download the copy before transferring it.",
     "Can I convert a protected book?",
     "Only DRM-free input is supported. Verify the result on your Kobo before relying on it.",
   ],
 };
+function Example({ id }: { id: Tool["id"] }) {
+  switch (id) {
+    case "epub-reader":
+      return (
+        <div className="type-proof">
+          <span>Aa</span>
+          <span>Aa</span>
+          <span>Aa</span>
+        </div>
+      );
+    case "edit-epub-metadata":
+      return (
+        <dl>
+          {[
+            ["Title", "The Quiet Peak"],
+            ["Author", "Fuzzy Yeti"],
+            ["Language", "English"],
+            ["Description", "A short mountain story"],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case "change-epub-cover":
+      return (
+        <div className="cover-proof-pair">
+          <span>The Quiet Peak</span> →{" "}
+          <span className="cover">The Quiet Peak</span>
+        </div>
+      );
+    case "manage-epub-chapters":
+      return (
+        <ol>
+          {["The approach", "Above the clouds", "Journey home"].map(
+            (name, i) => (
+              <li key={name}>
+                {i + 1}. {name}{" "}
+                <small>{["Rename", "Move up", "Remove"][i]}</small>
+              </li>
+            ),
+          )}
+        </ol>
+      );
+    case "ebook-preview":
+      return (
+        <div className="device-proof">
+          {["Kobo", "Kindle", "Mobile", "Tablet", "Desktop"].map((label) => (
+            <span key={label}>{label}</span>
+          ))}
+        </div>
+      );
+    case "kepub-reader":
+      return <>Book.kepub.epub</>;
+    case "epub-to-kepub":
+      return <>EPUB → Conversion → KEPUB</>;
+    case "article-to-epub":
+      return <>Public URL or pasted text → EPUB</>;
+    case "text-to-epub":
+      return <>Chapters → Cover → EPUB</>;
+  }
+}
 export function Guide({ id }: { id: Tool["id"] }) {
   const [steps, question, answer] = guide[id];
-  const next = tools.find((t) => t.id === id)!.related;
+  const tool = tools.find((t) => t.id === id)!;
   return (
-    <details className="guide">
-      <summary>How to use {tools.find((t) => t.id === id)?.title}</summary>
-      <p>{steps}</p>
-      <p>
-        {id.endsWith("to-epub")
-          ? "Writing and generation stay in this browser."
-          : "Open DRM-free books up to 32 MiB. Book processing stays on this device."}
-      </p>
-      <h2>{question}</h2>
-      <p>{answer}</p>
-      <Link prefetch={false} href={"/" + next}>
-        {tools.find((t) => t.id === next)?.title} →
-      </Link>
-    </details>
+    <section className="guide" aria-label="Tool guide">
+      <div className="tool-proof" aria-hidden="true">
+        <Example id={id} />
+      </div>
+      <div>
+        <h2>How to use {tool.title}</h2>
+        <p>{steps}</p>
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      </div>
+      <nav aria-label="Related tools">
+        <h2>Related tools</h2>
+        {tool.related.map((next) => {
+          const item = tools.find((t) => t.id === next)!;
+          return (
+            <Link key={next} prefetch={false} href={item.route}>
+              <item.Icon />
+              {item.title}
+            </Link>
+          );
+        })}
+      </nav>
+    </section>
   );
 }
 export function Information({ slug }: { slug: string }) {

@@ -12,7 +12,7 @@ Use the theme button to cycle through Paper, Sepia, and Dark. Under **Aa**, choo
 
 Switch to **Device Preview** to see how the passage reflows on a smaller screen. Hide either side panel for more room, or zoom in without changing the simulated viewport. Choose **Read** to continue from the passage you reached in the preview. Page numbers can change with the layout. The reader and preview keep separate display settings.
 
-To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. The selected book follows you between tools.
+To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. The selected book follows you between tools. Use the Workshop link to return home. Select the cover to inspect it or use the Read, Edit and Convert actions available for your file.
 
 Choose **Open Sample** on Home to try the reader without replacing your book. Return to Home to pick up where you left off. If you edited the sample, choose **Resume sample** to continue or **Discard sample edits** to start fresh. Sample edits and sample reading progress are temporary.
 
