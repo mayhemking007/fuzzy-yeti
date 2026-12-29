@@ -25,7 +25,7 @@ export function Footer() {
     <footer className="product-footer">
       <div>
         <Link className="footer-brand" href="/" prefetch={false}>
-          <BrandMark size={30} loading="lazy" />
+          <BrandMark size={26} loading="lazy" />
           Fuzzy Yeti
         </Link>
         <p>Thoughtfully crafted tools for people who love reading.</p>

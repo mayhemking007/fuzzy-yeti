@@ -15,6 +15,7 @@ function Artwork({
 }: { src: string; height?: number } & ArtworkProps) {
   return (
     <img
+      style={{ objectFit: "contain" }}
       src={src}
       width={size}
       height={height}

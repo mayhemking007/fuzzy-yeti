@@ -245,14 +245,14 @@ test("page search navigates across groups and keeps the selected upload", async 
   await page.locator(".crumb a").click();
   await expect(page.locator(".selected")).toContainText("my-book.epub");
 });
-test("contact routes suggestions and bugs to editable feedback categories", async ({
+test("support routes suggestions and bugs to editable feedback categories", async ({
   page,
 }) => {
   for (const [action, category] of [
     ["Report a bug", "bug"],
-    ["Share an idea", "feature"],
+    ["Suggest a feature", "feature"],
   ] as const) {
-    await page.goto(origin + "/contact/");
+    await page.goto(origin + "/support/");
     await page.getByRole("link", { name: action }).click();
     const choice = page.getByRole("combobox", { name: "Category" });
     await expect(choice).toHaveValue(category);

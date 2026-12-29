@@ -354,15 +354,7 @@
 .creator .chapter-name[hidden] {
   display: none;
 }
-.writer-yeti {
-  position: absolute;
-  top: 86px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
 .writing-scroll {
-  position: relative;
   min-height: 0;
   overflow: auto;
   scrollbar-width: thin;

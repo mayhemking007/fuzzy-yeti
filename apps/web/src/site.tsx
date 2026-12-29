@@ -1,6 +1,6 @@
 import { YetiMascot } from "./brand";
 import { SettingsPage } from "./settings";
-import { Feedback } from "./feedback";
+import { MessageForm } from "./feedback";
 import Link from "next/link";
 import { tools } from "./catalogue";
 import { pages } from "./pages";
@@ -38,25 +38,19 @@ export function describe(slug: string) {
 }
 export function Information({ slug }: { slug: string }) {
   if (slug === "about") return <About />;
-  if (slug === "contact") return <Contact email={contact} />;
+  if (slug === "contact") return <Contact />;
   if (slug === "support") return <Support />;
   if (slug === "settings") return <SettingsPage />;
   const [title, intro] = pages[slug as keyof typeof pages];
   return (
     <article className="reference">
-      {slug === "help" || slug === "feedback" ? (
+      {slug === "help" ? (
         <header className="yeti-intro">
           <div>
             <h1>{title}</h1>
-            <p className="intro">
-              {slug === "help" && <strong>A little curious? </strong>}
-              {intro}
-            </p>
+            <p className="intro">{intro}</p>
           </div>
-          <YetiMascot
-            variant={slug === "help" ? "curious" : "messenger"}
-            size={slug === "help" ? 144 : 120}
-          />
+          <YetiMascot variant="curious" size={112} />
         </header>
       ) : (
         <>
@@ -64,7 +58,7 @@ export function Information({ slug }: { slug: string }) {
           <p className="intro">{intro}</p>
         </>
       )}
-      {slug === "feedback" && <Feedback />}
+      {slug === "feedback" && <MessageForm />}
       {slug === "changelog" && (
         <>
           <h2>Workshop navigation</h2>
@@ -155,9 +149,9 @@ export function Information({ slug }: { slug: string }) {
             our database. Application logs record request IDs, timings, status
             and error codes.
           </p>
-          <h2>Feedback</h2>
+          <h2>Contact and feedback</h2>
           <p>
-            Sending the form stores its fields for review and an optional
+            Sending either form stores its fields for review and an optional
             response. We remove entries after 90 days on an hourly schedule.
             Restricted backups may retain deleted entries for up to seven
             additional days. Ask us about access or deletion using the contact

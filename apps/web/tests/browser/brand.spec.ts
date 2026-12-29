@@ -24,20 +24,24 @@ test("brand links, icons and empty book selection", async ({ page }) => {
   await page.getByLabel("Collapse navigation").click();
   await expect(page.getByLabel("Expand navigation")).toBeVisible();
   await expect(mark).toBeVisible();
-  await expect(page.locator(".upload-yeti")).toBeVisible();
+  await expect(page.locator(".upload-icon")).toBeVisible();
+  await expect(page.locator(".drop img")).toHaveCount(0);
+  await expect(page.locator(".welcome img")).toBeVisible();
   await page.getByLabel("Book file").setInputFiles({
     name: "local.epub",
     mimeType: "application/epub+zip",
     buffer: sample,
   });
-  await expect(page.locator(".upload-yeti")).toHaveCount(0);
+  await expect(page.locator(".upload-icon")).toHaveCount(0);
+  await expect(page.locator(".welcome img")).toHaveCount(0);
 });
 test("compact pages display their own decorative artwork", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(origin + "/feedback/");
+  await expect(page.locator("main img")).toHaveCount(0);
   for (const [path, variant] of Object.entries({
-    "/": "book-lover",
     "/about/": "friendly",
-    "/feedback/": "messenger",
+
     "/contact/": "messenger",
     "/support/": "coffee-lover",
     "/help/": "curious",

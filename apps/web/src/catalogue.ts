@@ -128,7 +128,8 @@ export const tools = entries.map((t) => ({
 }));
 const pageKeywords = {
   about: "story principles",
-  contact: "sponsorship partnerships email",
+  contact:
+    "hello book recommendation collaboration sponsorship partnerships email",
   support: "donate donation coffee share",
   help: "questions faq",
   changelog: "whats new updates releases",

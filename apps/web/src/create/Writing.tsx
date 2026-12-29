@@ -1,4 +1,3 @@
-import { YetiMascot } from "../brand";
 import { ask, linkPrompt } from "../dialog";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { TableKit } from "@tiptap/extension-table";
@@ -318,11 +317,6 @@ export function Writing(props: Props) {
       />
       <div className="writing-scroll">
         <EditorContent editor={editor} />
-        {props.body.content?.length === 1 &&
-          props.body.content[0]?.type === "paragraph" &&
-          !props.body.content[0].content?.length && (
-            <YetiMascot variant="writer" size={88} className="writer-yeti" />
-          )}
         {pictures.map(({ pos, remote, missing, caption, alt }, i) => (
           <div className="picture-options" key={pos}>
             <strong>

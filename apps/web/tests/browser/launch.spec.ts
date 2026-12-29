@@ -1,3 +1,4 @@
+import { coffeeUrl } from "../../src/coffee";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
@@ -75,7 +76,9 @@ test("static pages and local indexing safeguards", async ({ page }) => {
     expect(html).toContain("<h1");
   }
   await page.goto(origin + "/support/");
-  const coffee = process.env.NEXT_PUBLIC_COFFEE_URL;
+  const coffee = coffeeUrl;
+  await expect(page.locator("aside a[href*=help]")).toHaveCount(0);
+  await expect(page.locator("aside a[href*=support]")).toBeVisible();
   if (coffee) {
     const links = page.getByRole("link", { name: /Buy me a coffee/i });
     await expect(links).toHaveCount(2);
@@ -104,16 +107,9 @@ test("static pages and local indexing safeguards", async ({ page }) => {
     await expect(footer.locator('a[href="/' + slug + '/"]')).toBeVisible();
   }
   await page.goto(origin + "/contact/");
-  const general = page
-    .locator("main .directory section")
-    .first()
-    .getByRole("link");
-  await expect(general).toHaveAttribute(
-    "href",
-    process.env.SITE_CONTACT
-      ? "mailto:" + process.env.SITE_CONTACT
-      : "/feedback/",
-  );
+  await expect(
+    page.getByRole("button", { name: "Send message" }),
+  ).toBeVisible();
   expect(readFileSync("apps/web/out/robots.txt", "utf8")).toContain(
     "Disallow: /",
   );
@@ -203,3 +199,90 @@ test("active workspace controls remain accessible on tablet and desktop", async 
   }
   expect(failures).toEqual([]);
 });
+
+test("Contact keeps personal notes separate and supports optional subjects", async ({
+  page,
+}) => {
+  await page.goto(origin + "/support/");
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.getByRole("link", { name: "Get in touch" }).click();
+  await expect(page.getByLabel("Subject (optional)")).toHaveValue(
+    "Collaboration or partnership",
+  );
+  await page.goto(origin + "/support/");
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.getByRole("link", { name: /Say hi/ }).click();
+  await expect(page.getByLabel("Subject (optional)")).toHaveValue(
+    "Just saying hello",
+  );
+  const sent: string[] = [];
+  await page.route("**/api/v1/feedback", (route) => {
+    const headers = {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "POST",
+    };
+    if (route.request().method() === "OPTIONS")
+      return route.fulfill({ status: 204, headers });
+    sent.push(route.request().postData()!);
+    return route.fulfill({
+      status: sent.length === 1 ? 503 : 201,
+      headers,
+      json: { data: { received: true } },
+    });
+  });
+  const button = page.getByRole("button", { name: "Send message" }),
+    input = page.getByLabel("Message", { exact: true });
+  await input.fill("  ");
+  await button.click();
+  await expect(page.getByText("Please write a message.")).toBeVisible();
+  await input.fill("Hi there");
+  await page.getByLabel("Name (optional)").fill(" Reader ");
+  await button.click();
+  await expect(page.getByText(/could not be confirmed/)).toBeVisible();
+  await expect(input).toHaveValue("Hi there");
+  await button.click();
+  await expect(page.getByText(/Thanks for reaching out/)).toBeVisible();
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toBe(sent[0]);
+  expect(JSON.parse(sent[0]!)).toEqual({
+    id: expect.any(String),
+    category: "contact",
+    name: "Reader",
+    subject: "Just saying hello",
+    message: "Hi there",
+  });
+});
+
+const profile = coffeeUrl;
+if (profile)
+  test("coffee opens separately and keeps a local draft", async ({
+    page,
+    context,
+  }) => {
+    await context.route("https://**.buymeacoffee.com/**", (route) =>
+      route.fulfill({ body: "Profile" }),
+    );
+    await context.route("https://buymeacoffee.com/**", (route) =>
+      route.fulfill({ body: "Profile" }),
+    );
+    await page.goto(origin + "/text-to-epub/");
+    await page.getByRole("button", { name: "Start writing" }).click();
+    await page.locator(".creator .tiptap").fill("Keep this chapter");
+    await page.getByLabel("Back to workshop").click();
+    await page.getByLabel("Collapse navigation").click();
+    const coffee = page.locator("aside .coffee-link");
+    await coffee.focus();
+    await expect(page.locator(".rail-tip")).toHaveText("Buy me a coffee");
+    await expect(coffee.locator(".coffee-arrow")).toBeHidden();
+    const popup = page.waitForEvent("popup");
+    await coffee.click();
+    const tab = await popup;
+    await tab.waitForURL(profile);
+    await tab.close();
+    await page.getByLabel("Expand navigation").click();
+    await page.locator("aside").getByText("Create New EPUB").click();
+    await expect(page.locator(".creator .tiptap")).toContainText(
+      "Keep this chapter",
+    );
+  });

@@ -18,13 +18,7 @@ for (const origin of [site, api])
     (!origin.startsWith("https://") || new URL(origin).origin !== origin)
   )
     throw Error("Use a bare HTTPS origin");
-if (
-  env.NEXT_PUBLIC_COFFEE_URL &&
-  !/^https:\/\/buymeacoffee\.com\/[a-z0-9_-]+\/?$/i.test(
-    env.NEXT_PUBLIC_COFFEE_URL,
-  )
-)
-  throw Error("Expected a Buy Me a Coffee profile");
+
 if (
   env.RELEASE === "true" &&
   (!site ||
@@ -32,7 +26,6 @@ if (
     !env.SITE_OPERATOR ||
     !env.SITE_JURISDICTION ||
     !/^\S+@\S+\.\S+$/.test(env.SITE_CONTACT ?? "") ||
-    !env.NEXT_PUBLIC_COFFEE_URL ||
     !/^phc_\w+$/.test(env.NEXT_PUBLIC_POSTHOG_KEY ?? ""))
 )
   throw Error("Incomplete release configuration");

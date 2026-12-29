@@ -39,9 +39,11 @@ test("write chapters, generate a cover, export and preview", async ({
   await field(page, "Title").fill("Winter & Spring");
   await field(page, "Author").fill("A. Tree");
   await field(page, "Chapter title").fill("First");
-  await expect(page.locator(".writer-yeti")).toBeVisible();
+  await expect(page.locator('.writing-scroll img[src*="/brand/"]')).toHaveCount(
+    0,
+  );
   await writing(page).fill("Opening passage");
-  await expect(page.locator(".writer-yeti")).toHaveCount(0);
+
   await button(page, "Generate cover").click();
 
   const designer = page.getByRole("dialog", { name: "Design your cover" });
@@ -145,7 +147,7 @@ test("independent rich paste, offline formatting and privacy", async ({
   await button(page, "Continue to editor").click();
   await field(page, "Title").fill("Diary");
   await expect(writing(page)).toContainText("Field notes");
-  await expect(page.locator(".writer-yeti")).toHaveCount(0);
+
   const output = await download(page, info, "Diary.epub");
   const xhtml = new TextDecoder().decode(output.files.get("EPUB/ch1.xhtml"));
   for (const tag of [
@@ -263,7 +265,7 @@ test("URL import requires replacement confirmation and image consent", async ({
     .getByRole("button", { name: "Continue" })
     .click();
   await expect(writing(page)).toContainText("A long walk");
-  await expect(page.locator(".writer-yeti")).toHaveCount(0);
+
   await expect(field(page, "Author")).toHaveValue("Ada");
   await button(page, "Export EPUB").click();
   await expect(page.locator(".creator [role=alert]")).toContainText(

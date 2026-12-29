@@ -7,7 +7,10 @@ export const pages = {
     "Feedback",
     "Report a bug, suggest a feature or tell us about your experience.",
   ],
-  contact: ["Contact", "Questions, partnerships and privacy enquiries."],
+  contact: [
+    "Contact",
+    "Say hello, recommend a book or discuss a collaboration.",
+  ],
   about: [
     "About Fuzzy Yeti",
     "A reading workshop for people who like to make a book their own.",

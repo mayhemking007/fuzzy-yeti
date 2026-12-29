@@ -37,7 +37,7 @@ jobs:
           NEXT_PUBLIC_SITE_ORIGIN: ${{ vars.NEXT_PUBLIC_SITE_ORIGIN }}
           NEXT_PUBLIC_API_ORIGIN: ${{ vars.NEXT_PUBLIC_API_ORIGIN }}
           NEXT_PUBLIC_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
-          NEXT_PUBLIC_COFFEE_URL: ${{ vars.NEXT_PUBLIC_COFFEE_URL }}
+          NEXT_PUBLIC_BUY_ME_A_COFFEE_URL: ${{ vars.NEXT_PUBLIC_BUY_ME_A_COFFEE_URL }}
         run: |
           pnpm --filter @fuzzy-yeti/web build
           echo "$GITHUB_SHA" > apps/web/out/revision.txt

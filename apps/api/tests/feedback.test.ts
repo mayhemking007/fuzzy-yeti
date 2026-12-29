@@ -58,6 +58,24 @@ it("bounds feedback, rejects attachments, invalid fields and foreign origins", (
     );
     expect((await send(note)).status).toBe(429);
   }));
+const contact = {
+  id: crypto.randomUUID(),
+  category: "contact",
+  message: "private hello",
+  name: "Reader",
+  subject: "Books",
+};
+it("keeps personal fields separate from product feedback", () =>
+  exercise(async (send) => {
+    for (const data of [
+      { ...note, name: "Reader" },
+      { ...contact, tool: "epub-reader" },
+      { ...contact, subject: "x".repeat(151) },
+      { ...contact, name: "x".repeat(101) },
+      { ...contact, message: " " },
+    ])
+      expect((await send(data)).status).toBe(400);
+  }));
 it.skipIf(process.env.FEEDBACK_DB_TEST !== "1")(
   "persists once and purges old feedback",
   async () => {
@@ -69,6 +87,10 @@ it.skipIf(process.env.FEEDBACK_DB_TEST !== "1")(
       throw Error("Requires isolated local fy_test");
     try {
       await exercise(async (send) => {
+        expect((await send(contact)).status).toBe(201);
+        expect(
+          await db.feedback.findUnique({ where: { id: contact.id } }),
+        ).toMatchObject({ ...contact, email: null, tool: null });
         const response = await send(note);
         expect(response.status).toBe(201);
         expect(await response.text()).not.toContain("private");
@@ -87,7 +109,9 @@ it.skipIf(process.env.FEEDBACK_DB_TEST !== "1")(
         expect(await db.feedback.findUnique({ where })).toBeNull();
       });
     } finally {
-      await db.feedback.deleteMany({ where: { id: note.id } });
+      await db.feedback.deleteMany({
+        where: { id: { in: [note.id, contact.id] } },
+      });
       await db.$disconnect();
     }
   },
