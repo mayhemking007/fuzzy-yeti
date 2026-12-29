@@ -85,3 +85,35 @@ test("search and reader overlays dismiss on backdrop and restore focus", async (
   await page.mouse.click(4, 4);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("a new tab and reload start without the active upload or manuscript", async ({
+  page,
+  context,
+}) => {
+  await selectBook(page);
+  await page.locator("aside").getByText("Create New EPUB").click();
+  await page.getByRole("button", { name: "Start writing" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Private draft");
+  await page.locator(".creator .tiptap").fill("Temporary manuscript");
+  const second = await context.newPage();
+  try {
+    await serve({ page: second });
+    await expect(second.locator(".drop")).toBeVisible();
+    await second.goto(page.url());
+    await expect(
+      second.getByRole("button", { name: "Start writing" }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Title", { exact: true })).toHaveValue(
+      "Private draft",
+    );
+  } finally {
+    await second.close();
+  }
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Start writing" }),
+  ).toBeVisible();
+  await home(page);
+  await expect(page.locator(".drop")).toBeVisible();
+  await expect(page.locator(".selected")).toHaveCount(0);
+});

@@ -36,7 +36,7 @@ Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool or page
 
 1. Open **Article to EPUB**. Paste formatted text directly, or enter a public URL and select **Import article**.
 2. Review the headings, links, and images. You can fetch remote images individually, replace them with local files, or leave them out.
-3. Set the title and author. Upload a cover or choose one of four local templates. You can edit the cover text and turn off the Fuzzy Yeti imprint before applying it. Uploaded artwork stays unchanged.
+3. Set the title and author. Upload a cover or choose one of four local templates. You can edit the cover text and turn off the Fuzzy Yeti imprint before applying it. Uploaded covers receive no imprint. Images above 8 megapixels are resized for export.
 4. Select **Preview** to read the result, then **Export EPUB** to download it. For a Kobo copy, choose **Convert to KEPUB**.
 
 **Save before you leave.** The two creation tools share one draft in the current tab. Download your work before reloading, closing the tab, or clearing local data. If you want both formats, download each separately.
@@ -125,6 +125,18 @@ pnpm exec playwright test apps/web/tests/browser --browser=all
 - **EPUB validation** — Put Java 21 on your path and set `EPUBCHECK_JAR` to the extracted EPUBCheck 5.2.1 JAR. Chromium tests then validate generated downloads.
 - **Database tests** — Set `FEEDBACK_DB_TEST=1` and point `DATABASE_URL` at a migrated, disposable loopback database named `fy_test`. The retention test deletes expired rows.
 - **Fixtures** — The [test collection](apps/web/tests/fixtures) includes intentionally malformed and hostile books. Use these only in isolated tests. Font licenses are included for [Inter](apps/web/tests/fixtures/Inter-LICENSE.txt) and [Literata](apps/web/public/Literata-LICENSE.txt).
+
+### Local acceptance checks
+
+Use the bundled sample or synthetic fixtures. Verify the following before release.
+
+- Open a sample, then repeat with a personal test book selected. Return home and check the upload and any edits. Cancel a replacement, replace the book and remove it. Reload and check that no book or draft is restored.
+- Change reader layout, type and theme. Navigate with the keyboard, resize, enter and exit fullscreen and switch to Device Preview. Check the same passage, rotate the screen, zoom and reset preview settings independently.
+- Paste a long formatted article and try a permitted public URL. Check the fallback after a failed import. Reorder chapters, cancel a deletion, edit metadata and return from preview. Try each cover template with long names, toggle the imprint and try uploaded artwork.
+- Download EPUB and KEPUB copies. Reopen them, check the cover and chapter order, and compare the converted copy on a physical Kobo before claiming device compatibility.
+- Check light and dark themes on desktop, tablet and phone. Test keyboard focus, dialog dismissal, search, footer navigation, feedback categories and the configured coffee profile. Verify that sharing copies only the home address.
+
+Run the static-page tests with the same public contact and coffee environment values used for the build. They check the links without making payments or sending messages. With those variables unset the tests check the local fallbacks.
 
 ## Contributing
 

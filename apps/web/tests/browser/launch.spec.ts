@@ -1,9 +1,19 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { origin, serve } from "./export";
 import { tools } from "../../src/catalogue";
 test.beforeEach(serve);
+async function accessibilityIssues(page: Page) {
+  const scan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  return scan.violations.flatMap((rule) =>
+    rule.nodes.map((node) =>
+      [rule.id, node.target.join(), node.failureSummary].join(" "),
+    ),
+  );
+}
 test("feedback is opt-in, retains failed drafts and retries idempotently", async ({
   page,
 }) => {
@@ -65,7 +75,45 @@ test("static pages and local indexing safeguards", async ({ page }) => {
     expect(html).toContain("<h1");
   }
   await page.goto(origin + "/support/");
-  await expect(page.getByText(/Contributions are closed/)).toBeVisible();
+  const coffee = process.env.NEXT_PUBLIC_COFFEE_URL;
+  if (coffee) {
+    const links = page.getByRole("link", { name: /Buy me a coffee/i });
+    await expect(links).toHaveCount(2);
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute("href", coffee);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noreferrer/);
+    }
+  } else {
+    await expect(page.getByText(/Contributions are closed/)).toBeVisible();
+    await expect(page.locator("aside a[href*='buymeacoffee']")).toHaveCount(0);
+  }
+  const footer = page.locator("footer");
+  for (const slug of [
+    "tools",
+    "about",
+    "help",
+    "changelog",
+    "contact",
+    "feedback",
+    "support",
+    "privacy",
+    "terms",
+    "licenses",
+  ]) {
+    await expect(footer.locator('a[href="/' + slug + '/"]')).toBeVisible();
+  }
+  await page.goto(origin + "/contact/");
+  const general = page
+    .locator("main .directory section")
+    .first()
+    .getByRole("link");
+  await expect(general).toHaveAttribute(
+    "href",
+    process.env.SITE_CONTACT
+      ? "mailto:" + process.env.SITE_CONTACT
+      : "/feedback/",
+  );
   expect(readFileSync("apps/web/out/robots.txt", "utf8")).toContain(
     "Disallow: /",
   );
@@ -107,18 +155,8 @@ test("workshop accessibility and narrow screens", async ({
         "true"
       )
         await page.getByLabel("Dark theme").click();
-      const results = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-        .analyze();
-      for (const v of results.violations)
-        for (const n of v.nodes)
-          failures.add(
-            v.id +
-              " " +
-              n.target.join() +
-              " " +
-              n.failureSummary?.slice(0, 125),
-          );
+      for (const issue of await accessibilityIssues(page))
+        failures.add(slug + " " + issue);
       if (
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
@@ -128,4 +166,40 @@ test("workshop accessibility and narrow screens", async ({
     }
   }
   expect([...failures]).toEqual([]);
+});
+
+test("active workspace controls remain accessible on tablet and desktop", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Run axe once");
+  test.setTimeout(90000);
+  const failures: string[] = [];
+  for (const [slug, selector] of [
+    ["epub-reader", ".reader"],
+    ["ebook-preview", ".preview"],
+    ["edit-epub-metadata", ".editor"],
+    ["text-to-epub", ".writing-desk"],
+  ] as const) {
+    await page.goto(origin + "/" + slug + "/");
+    if (slug === "text-to-epub")
+      await page.getByRole("button", { name: "Start writing" }).click();
+    else await page.locator(".sample button").click();
+    await expect(page.locator(selector)).toBeVisible();
+    if (slug === "epub-reader" || slug === "ebook-preview")
+      await expect(page.frameLocator("iframe").locator("body")).toContainText(
+        "Every morning",
+      );
+    for (const width of [1280, 768, 360]) {
+      await page.setViewportSize({ width, height: 850 });
+      await expect(page.locator("footer.product-footer")).toBeHidden();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+      if (width === 360) continue;
+      for (const issue of await accessibilityIssues(page))
+        failures.push([slug, width, issue].join(" "));
+    }
+  }
+  expect(failures).toEqual([]);
 });

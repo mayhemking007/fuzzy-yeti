@@ -2,7 +2,7 @@ import { test, expect, type Page, type TestInfo } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { openBook } from "@fuzzy-yeti/epub-core";
-import { serve, origin } from "./export";
+import { serve, origin, sample } from "./export";
 test.beforeEach(serve);
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
@@ -46,6 +46,7 @@ test("write chapters, generate a cover, export and preview", async ({
   const imprint = designer.getByLabel("Include Fuzzy Yeti imprint");
   await expect(imprint).toBeChecked();
   await designer.getByLabel("Cover title").fill("A long winter ".repeat(12));
+  await designer.getByLabel("Cover author").fill("Alexandra Green ".repeat(12));
   for (const template of [
     "Classic Library",
     "Mountain Tales",
@@ -57,7 +58,26 @@ test("write chapters, generate a cover, export and preview", async ({
       designer.getByAltText("Generated cover preview"),
     ).toHaveJSProperty("naturalWidth", 1200);
   }
+  // Compare rendered artwork, not object URLs, which change on every render.
+  const imprintArea = () =>
+    designer
+      .getByAltText("Generated cover preview")
+      .evaluate((img: HTMLImageElement) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 360;
+        canvas.height = 90;
+        canvas
+          .getContext("2d")!
+          .drawImage(img, 450, 1600, 360, 90, 0, 0, 360, 90);
+        return canvas.toDataURL();
+      });
+  const branded = await imprintArea();
   await imprint.uncheck();
+  await expect(imprint).not.toBeChecked();
+  await expect(
+    designer.getByAltText("Generated cover preview"),
+  ).toHaveJSProperty("naturalWidth", 1200);
+  expect(await imprintArea()).not.toBe(branded);
   const preview = page.waitForEvent("download");
   await designer.getByRole("link", { name: "Download cover" }).click();
   const bytes = readFileSync(await (await preview).path());
@@ -343,9 +363,10 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
 test("long chapters scroll independently and mobile panels preserve writing", async ({
   page,
 }) => {
-  await page.goto(origin + "/text-to-epub/");
-  await button(page, "Start writing").click();
+  await page.goto(origin + "/article-to-epub/");
   await paste(page, "<p>Long paragraph</p>".repeat(150));
+  await button(page, "Continue to editor").click();
+  await expect(writing(page).locator("p")).toHaveCount(150);
   const region = page.locator(".writing-scroll");
   await region.evaluate((node) => (node.scrollTop = node.scrollHeight));
   expect(await region.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
@@ -359,4 +380,55 @@ test("long chapters scroll independently and mobile panels preserve writing", as
   await page.keyboard.press("Escape");
   await expect(writing(page)).toContainText("Long paragraph");
   await expect(button(page, "Export EPUB")).toBeInViewport();
+});
+
+test("chapter changes and uploaded cover bytes survive export without branding", async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  const original = await openBook(
+    new File([new Uint8Array(sample)], "source.epub"),
+    new AbortController().signal,
+  );
+  const artwork = Buffer.from(original.files.get(original.cover!)!);
+  await page.goto(origin + "/text-to-epub/");
+  await button(page, "Start writing").click();
+  await field(page, "Title").fill("Field notes");
+  await field(page, "Author").fill("Test writer");
+  await field(page, "Chapter title").fill("Summit");
+  await writing(page).fill("Final ascent");
+  await button(page, "Add chapter").click();
+  await field(page, "Chapter title").fill("Valley");
+  await writing(page).fill("First steps");
+  await button(page, "Move chapter up").click();
+  await expect(page.locator(".chapter-choice")).toHaveText([
+    "1. Valley",
+    "2. Summit",
+  ]);
+  await button(page, "Add chapter").click();
+  await button(page, "Remove chapter").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".chapter-choice")).toHaveCount(3);
+  await button(page, "Remove chapter").click();
+  await button(page, "Continue").click();
+  await expect(page.locator(".chapter-choice")).toHaveCount(2);
+  await field(page, "Custom cover").setInputFiles({
+    name: "original.jpg",
+    mimeType: "image/jpeg",
+    buffer: artwork,
+  });
+  const preview = button(page, "Preview cover"),
+    dialog = page.getByRole("dialog", { name: "Cover preview" });
+  for (const dismiss of ["close", "outside", "escape"]) {
+    await preview.click();
+    await expect(dialog).toBeVisible();
+    if (dismiss === "close") await button(page, "Close cover preview").click();
+    else if (dismiss === "outside") await page.mouse.click(2, 2);
+    else await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
+  const book = await download(page, info, "Field notes.epub");
+  expect(book.author).toBe("Test writer");
+  expect(book.toc.map((entry) => entry.label)).toEqual(["Valley", "Summit"]);
+  expect(Buffer.from(book.files.get(book.cover!)!).equals(artwork)).toBe(true);
 });
