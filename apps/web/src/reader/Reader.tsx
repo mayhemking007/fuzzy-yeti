@@ -189,7 +189,9 @@ function ReadingDesk({
   const toc = useRef<HTMLDialogElement>(null),
     settings = useRef<HTMLDialogElement>(null);
   useEffect(() => () => engine.current?.destroy(), []);
+  const wantsFocus = useRef(false);
   function leave() {
+    wantsFocus.current = false;
     if (
       document.fullscreenElement === root.current &&
       document.fullscreenElement
@@ -198,6 +200,7 @@ function ReadingDesk({
     setFocus(false);
   }
   function enter() {
+    wantsFocus.current = true;
     setFocus(true);
     if (document.fullscreenEnabled && root.current?.requestFullscreen)
       void root.current.requestFullscreen().catch(() => {
@@ -206,7 +209,13 @@ function ReadingDesk({
   }
   useEffect(() => {
     function sync() {
-      setFocus(document.fullscreenElement === root.current);
+      if (document.fullscreenElement !== root.current) {
+        wantsFocus.current = false;
+        setFocus(false);
+      } else if (!wantsFocus.current && document.fullscreenElement) {
+        // Escape can precede completion of the browser's fullscreen request.
+        void document.exitFullscreen().catch(() => setFocus(false));
+      }
     }
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
