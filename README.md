@@ -158,6 +158,8 @@ pnpm exec playwright test apps/web/tests/browser --browser=all
 
 ### Local acceptance checks
 
+The API allows four simultaneous retrievals per process, including at most two article imports. Overlapping requests beyond these limits return HTTP 429. The import deadline is 15 seconds. Confirm that manual paste and local book tools remain available when imports are busy or offline.
+
 Use the bundled sample or synthetic fixtures. Verify the following before release.
 
 - Open a sample, then repeat with a personal test book selected. Return home and check the upload and any edits. Cancel a replacement, replace the book and remove it. Reload and check that no book or draft is restored.

@@ -36,6 +36,10 @@ test("palette, history, settings, keyboard and filtered catalogue", async ({
   await query.press("Enter");
   await expect(page).toHaveURL(/text-to-epub/);
   await page.getByLabel("Open settings").click();
+  await expect(page.locator(".preferences")).toBeVisible();
+  await expect(page.locator(".preferences")).not.toContainText(
+    "About Fuzzy Yeti",
+  );
   await page.getByRole("button", { name: "Clear search history" }).click();
   await page
     .getByRole("dialog")

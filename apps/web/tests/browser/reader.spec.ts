@@ -51,6 +51,44 @@ test("sample opens locally and leaves focus mode", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByLabel("Contents", { exact: true })).toBeVisible();
 });
+test("Escape cancels a pending fullscreen request", async ({ page }) => {
+  await page.goto(origin + "/epub-reader/");
+  await page.getByText("Read sample").click();
+  await expect(page.locator(".progress")).toContainText("Page 1 of");
+  await page.evaluate(() => {
+    let active: Element | null = null;
+    Object.defineProperty(document, "fullscreenEnabled", { value: true });
+    Object.defineProperty(document, "fullscreenElement", { get: () => active });
+    const reader = document.querySelector(".reader")!;
+    reader.requestFullscreen = () => {
+      return new Promise<void>((resolve) => {
+        window.addEventListener(
+          "finish-entry",
+          () => {
+            active = reader;
+            resolve();
+            document.dispatchEvent(new Event("fullscreenchange"));
+          },
+          { once: true },
+        );
+      });
+    };
+    document.exitFullscreen = async () => {
+      active = null;
+      document.dispatchEvent(new Event("fullscreenchange"));
+    };
+  });
+  const contents = page.getByLabel("Contents", { exact: true });
+  await page.getByLabel("Distraction-free mode", { exact: true }).click();
+  await expect(page.getByLabel("Exit distraction-free mode")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(contents).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("finish-entry")));
+  expect(await page.evaluate(() => document.fullscreenElement === null)).toBe(
+    true,
+  );
+  await expect(contents).toBeVisible();
+});
 test("page turns, nested contents, reading settings and resume", async ({
   page,
 }) => {

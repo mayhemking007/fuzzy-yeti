@@ -83,7 +83,6 @@ export function SettingsPage() {
         <a href="#appearance">Appearance</a>
         <a href="#reading">Reading preferences</a>
         <a href="#privacy">Privacy and local data</a>
-        <a href="#about">About Fuzzy Yeti</a>
       </nav>
       <section tabIndex={-1} id="appearance">
         <h2>Appearance</h2>
@@ -183,14 +182,6 @@ export function SettingsPage() {
           ? "Browser storage is unavailable. Some changes may last only for this tab."
           : status}
       </div>
-      <section tabIndex={-1} id="about">
-        <h2>About Fuzzy Yeti</h2>
-        <p>
-          Books and drafts stay in this tab until you reload or close it.
-          Article imports send the requested address to our server. Downloads
-          are separate copies.
-        </p>
-      </section>
     </div>
   );
 }

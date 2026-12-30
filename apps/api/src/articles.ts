@@ -62,6 +62,8 @@ export function articles(fetchPage = retrieve) {
     { until: number; articles: number; images: number }
   >();
   let active = 0;
+  // Four simultaneous DOM workers exceeded the 512 MiB launch target.
+  let extracting = 0;
   browserAccess(router);
   router.use(express.json({ limit: "32kb", inflate: false }));
   router.post(["/extract", "/image"], async (req, res) => {
@@ -76,12 +78,17 @@ export function articles(fetchPage = retrieve) {
       articles: 0,
       images: 0,
     };
-    if (active >= 4 || (!clients.has(key) && clients.size >= 1000))
+    if (
+      active >= 4 ||
+      (!image && extracting >= 2) ||
+      (!clients.has(key) && clients.size >= 1000)
+    )
       throw new RetrievalError("RATE_LIMITED");
     clients.set(key, client);
     if (image ? ++client.images > 30 : ++client.articles > 10)
       throw new RetrievalError("RATE_LIMITED");
     active++;
+    if (!image) extracting++;
     const controller = new AbortController(),
       signal = controller.signal;
     const timer = setTimeout(() => controller.abort(), 15000);
@@ -118,6 +125,7 @@ export function articles(fetchPage = retrieve) {
       clearTimeout(timer);
       res.off("close", cancel);
       active--;
+      if (!image) extracting--;
     }
   });
   const handle: express.ErrorRequestHandler = (err, _req, res, _next) => {

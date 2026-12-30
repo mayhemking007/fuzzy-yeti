@@ -19,6 +19,9 @@ export default async function Route({ params }: Props) {
   if (!tool && slug !== "tools") return <Information slug={slug} />;
   return (
     <>
+      {tool && tool.group !== "Create" && (
+        <link rel="preload" as="image" href="/peak.svg" fetchPriority="high" />
+      )}
       <Workshop slug={slug} />
       {tool && <Guide id={tool.id} />}
     </>

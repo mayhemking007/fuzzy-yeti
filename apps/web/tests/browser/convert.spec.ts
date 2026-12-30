@@ -68,7 +68,7 @@ for (const two of [true, false])
           .getByText(two ? "Pine" : "Oak", { exact: true }),
       ).toBeVisible();
       await page.getByLabel("Read book", { exact: true }).click();
-      await expect(page.getByLabel("Back to converter")).toBeVisible();
+      await expect(page.locator(".progress")).toContainText("Page 1 of");
       await page.getByLabel("Back to converter").click();
       await expect(output(page)).toBeVisible();
       await page.getByText("Edit book", { exact: true }).click();

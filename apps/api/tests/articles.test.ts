@@ -4,7 +4,63 @@ import { createServer, type IncomingMessage } from "node:http";
 import { Readable } from "node:stream";
 import express from "express";
 import { articles } from "../src/articles.ts";
-import { retrieve, publicAddress, target } from "../src/retrieve.ts";
+import {
+  retrieve,
+  publicAddress,
+  target,
+  RetrievalError,
+} from "../src/retrieve.ts";
+
+it("bounds concurrent article work, leaves room for images and releases timed-out slots", async () => {
+  let unblock!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    unblock = resolve;
+  });
+  let ready!: () => void;
+  const saturated = new Promise<void>((resolve) => {
+    ready = resolve;
+  });
+  let started = 0;
+  const app = express();
+  app.use(
+    articles(async (_url, image) => {
+      if (image) throw new RetrievalError("NOT_FOUND");
+      if (++started === 2) ready();
+      await hold;
+      throw new RetrievalError("TIMEOUT");
+    }),
+  );
+  const server = createServer(app).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error();
+    const post = async (path = "extract") => {
+      const response = await fetch(
+        "http://127.0.0.1:" + address.port + "/" + path,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: "https://example.org/story" }),
+        },
+      );
+      await response.text();
+      return response.status;
+    };
+    const pending = Promise.all([post(), post()]);
+    await saturated;
+    expect(await post()).toBe(429);
+    expect(await post("image")).toBe(422);
+    expect(started).toBe(2);
+    unblock();
+    expect(await pending).toEqual([504, 504]);
+    expect(await post()).toBe(504);
+    expect(started).toBe(3);
+  } finally {
+    unblock();
+    server.close();
+  }
+});
 
 it.each([
   "127.0.0.1",

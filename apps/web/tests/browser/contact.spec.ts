@@ -159,3 +159,40 @@ test("direct contact, contextual sidebar and privacy-safe defaults", async ({
   await page.goto(origin + "/feedback/");
   await expect(page).toHaveURL(origin + "/contact/?reason=feedback");
 });
+
+test("an expired challenge preserves the draft and requires fresh verification", async ({
+  page,
+}) => {
+  test.skip(
+    !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    "Requires the CI site key",
+  );
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `window.turnstile={
+      render(el,options){
+        options.callback("fresh-test-token");
+        window.addEventListener("expire-test-challenge",options["expired-callback"],{once:true});
+        return "test";
+      },
+      remove(){}
+    }`,
+    }),
+  );
+  await page.goto(origin + "/contact/");
+  const submit = page.getByRole("button", { name: "Send a note" });
+  const message = page.getByRole("textbox", { name: "Message", exact: true });
+  await expect(submit).toBeEnabled();
+  await message.fill("A note to keep");
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("expire-test-challenge")),
+  );
+  await expect(submit).toBeDisabled();
+  await expect(
+    page.getByRole("link", { name: "Send via email" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(submit).toBeEnabled();
+  await expect(message).toHaveValue("A note to keep");
+});

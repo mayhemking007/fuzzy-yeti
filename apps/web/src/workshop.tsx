@@ -27,7 +27,11 @@ const Reader = dynamic(() => import("./reader/Reader"), {
 
 const Creator = dynamic(() => import("./create/Creator"), {
   ssr: false,
-  loading: () => <p role="status">Opening writing desk…</p>,
+  loading: () => (
+    <p className="creator-loading" role="status">
+      Opening writing desk…
+    </p>
+  ),
 });
 const Converter = dynamic(() => import("./convert/Converter"), {
   ssr: false,
@@ -403,6 +407,11 @@ export function Workshop({ slug }: { slug: string }) {
             )?.title
           }
         </h1>
+        <p className="intro creation-intro">
+          {article
+            ? "Import a public page or paste formatted text. Pasted content stays in this tab. Export before refreshing or closing it."
+            : "Write chapters, add images and design a cover. Preview your book and export it as EPUB or KEPUB."}
+        </p>
         <Creator article={article} />
       </>
     );

@@ -494,10 +494,6 @@ export default function Creator({ article }: { article: boolean }) {
   if (!writing && !article)
     return (
       <section className="creator writing-start">
-        <p className="intro">
-          Write chapters, add images and design a cover. Preview your book and
-          export it as EPUB or KEPUB.
-        </p>
         <div className="start-card">
           <div>
             <PenLine />
@@ -548,10 +544,6 @@ export default function Creator({ article }: { article: boolean }) {
   if (!writing)
     return (
       <section className="creator article-start">
-        <p className="intro">
-          Import a public page or paste formatted text. Pasted content stays in
-          this tab. Export before refreshing or closing it.
-        </p>
         {(d.title || d.chapters.length > 1) && (
           <p>
             Editing chapter {active + 1} of your current draft. Importing will
