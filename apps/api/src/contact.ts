@@ -42,6 +42,24 @@ const config = z.object({
   CONTACT_TO_EMAIL: email,
   TURNSTILE_SECRET_KEY: z.string().trim().min(1),
 });
+// Cloudflare's public always-pass fixture has a fixed host and no action.
+const testSecret = "1x0000000000000000000000000000000AA";
+const testToken = "XXXX.DUMMY.TOKEN.XXXX";
+const resultSchema = z.object({
+  success: z.boolean(),
+  hostname: z.string().optional(),
+  action: z.string().optional(),
+  "error-codes": z.array(z.string()).default([]),
+});
+const knownErrors = new Set([
+  "missing-input-secret",
+  "invalid-input-secret",
+  "missing-input-response",
+  "invalid-input-response",
+  "bad-request",
+  "timeout-or-duplicate",
+  "internal-error",
+]);
 function reject(res: express.Response, status: number, reason: string) {
   res.locals.code = "CONTACT_" + reason;
   res.status(status).json({
@@ -82,12 +100,7 @@ export function contact() {
       const parsed = input.safeParse(req.body);
       if (!parsed.success) return reject(res, 400, "VALIDATION_FAILED");
       const settings = config.safeParse(process.env);
-      if (
-        !settings.success ||
-        (process.env.NODE_ENV === "production" &&
-          /^[123]x0{8}/.test(settings.data.TURNSTILE_SECRET_KEY))
-      )
-        return reject(res, 503, "TEMPORARILY_UNAVAILABLE");
+      if (!settings.success) return reject(res, 503, "TEMPORARILY_UNAVAILABLE");
       const {
         RESEND_API_KEY,
         CONTACT_FROM_EMAIL,
@@ -95,8 +108,27 @@ export function contact() {
         TURNSTILE_SECRET_KEY,
       } = settings.data;
       const note = parsed.data;
+      const testMode =
+        process.env.NODE_ENV === "development" ||
+        process.env.NODE_ENV === "test";
+      const testing = /^[123]x0{8}/.test(TURNSTILE_SECRET_KEY);
+      function unavailable(reason: string) {
+        res.locals.turnstile = reason;
+        return reject(res, 503, "TEMPORARILY_UNAVAILABLE");
+      }
+      function invalidToken(reason: string) {
+        res.locals.turnstile = reason;
+        return reject(res, 400, "VERIFICATION_FAILED");
+      }
+      if (testing && !testMode) return unavailable("test_credentials_disabled");
+      const origin = process.env.WEB_ORIGIN;
+      const host =
+        origin && URL.canParse(origin) ? new URL(origin).hostname : undefined;
+      if (!host && (origin || process.env.NODE_ENV === "production"))
+        return unavailable("invalid_configuration");
+      let check: Response;
       try {
-        const check = await fetch(
+        check = await fetch(
           "https://challenges.cloudflare.com/turnstile/v0/siteverify",
           {
             method: "POST",
@@ -108,15 +140,41 @@ export function contact() {
             }),
           },
         );
-        if (!check.ok) return reject(res, 503, "TEMPORARILY_UNAVAILABLE");
-        const verification = await check.json();
+      } catch {
+        return unavailable("network_failure");
+      }
+      if (!check.ok) return unavailable("provider_http_error");
+      const result = resultSchema.safeParse(
+        await check.json().catch(() => null),
+      );
+      if (!result.success) return unavailable("invalid_provider_response");
+      const verification = result.data;
+      const errors = verification["error-codes"];
+      if (!verification.success || errors.length) {
+        const code = errors.find((value) => knownErrors.has(value));
+        return invalidToken(
+          code ? "provider_rejection:" + code : "provider_rejection",
+        );
+      }
+      if (testing) {
         if (
-          verification.success !== true ||
-          verification.action !== "contact" ||
-          (process.env.WEB_ORIGIN &&
-            verification.hostname !== new URL(process.env.WEB_ORIGIN).hostname)
+          TURNSTILE_SECRET_KEY !== testSecret ||
+          note.turnstileToken !== testToken
         )
-          return reject(res, 400, "VERIFICATION_FAILED");
+          return invalidToken("test_credential_mismatch");
+        if (verification.hostname !== "example.com")
+          return invalidToken("hostname_mismatch");
+        if (verification.action !== undefined)
+          return invalidToken("action_mismatch");
+      } else {
+        if (note.turnstileToken === testToken)
+          return invalidToken("dummy_token_disabled");
+        if (verification.action !== "contact")
+          return invalidToken("action_mismatch");
+        if (host && verification.hostname !== host)
+          return invalidToken("hostname_mismatch");
+      }
+      try {
         const { data, error } = await new Resend(RESEND_API_KEY).emails.send(
           {
             from: CONTACT_FROM_EMAIL,
