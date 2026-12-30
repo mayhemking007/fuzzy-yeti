@@ -6,7 +6,7 @@ import {
   existsSync,
   realpathSync,
 } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { createRequire } from "node:module";
 const sharp = createRequire(import.meta.resolve("next"))("sharp");
 const env = process.env,
@@ -31,6 +31,16 @@ if (
 )
   throw Error("Incomplete release configuration");
 const urls = [];
+// Use the export's actual hashed font URLs so the first heading needn't wait for CSS discovery.
+const fontHints = readdirSync("out/_next/static/media")
+  .filter((name) =>
+    /^(inter|fraunces)-latin-wght-normal\.[\w-]+\.woff2$/.test(name),
+  )
+  .map(
+    (name) =>
+      `<link rel="preload" href="/_next/static/media/${name}" as="font" type="font/woff2" crossorigin>`,
+  )
+  .join("");
 for (const file of readdirSync("out", { recursive: true }).filter((f) =>
   f.endsWith(".html"),
 )) {
@@ -63,7 +73,8 @@ for (const file of readdirSync("out", { recursive: true }).filter((f) =>
       "<head>",
       '<head><meta http-equiv="Content-Security-Policy" content="' +
         policy +
-        '"/>',
+        '"/>' +
+        fontHints,
     ),
   );
   if (
@@ -120,6 +131,12 @@ function notice(dir) {
     (f) =>
       /^(license|licence|notice|ofl)([-.].*)?$/i.test(f) && !f.endsWith(".js"),
   );
+  // These npm archives omit the license files. Keep the export build offline.
+  // https://github.com/lddubeau/saxes/blob/v6.0.0/LICENSE
+  if (id === "saxes@6.0.0")
+    files.push(join(process.cwd(), "saxes-6.0.0-LICENSE.txt"));
+  if (id === "client-only@0.0.1")
+    files.push(join(process.cwd(), "node_modules/react/LICENSE"));
   notices.set(
     id,
     [
@@ -127,7 +144,7 @@ function notice(dir) {
       pkg.license,
       ...files
         .filter((f) => !f.includes("licenses"))
-        .map((f) => readFileSync(join(dir, f), "utf8")),
+        .map((f) => readFileSync(resolve(dir, f), "utf8")),
     ].join("\n"),
   );
   for (const name of Object.keys(pkg.dependencies ?? {})) {

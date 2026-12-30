@@ -199,7 +199,7 @@ nav section:nth-last-child(2) {
 .mobilebrand,
 .mobilemenu,
 .shell:has(.writing-desk) > aside,
-.content:has(.writing-desk) .creation-title,
+.content:has(.writing-desk) :is(.creation-title, .creation-intro),
 .content:has(.reader, .preview, .writing-desk) > .topbar,
 .content:has(.reader, .preview, .writing-desk, .editor) > .product-footer,
 .content:has(.reader, .preview, .editor, .writing-desk, .converter) .guide {
@@ -303,6 +303,12 @@ nav section:nth-last-child(2) {
   h2 {
     font-size: 23px;
   }
+}
+.creation-intro {
+  margin-bottom: 18px;
+}
+.creator-loading {
+  min-height: 75svh;
 }
 .welcome h1 {
   font-size: clamp(34px, 3.5vw, 48px);

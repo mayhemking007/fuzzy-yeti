@@ -16,6 +16,22 @@ async function accessibilityIssues(page: Page) {
   );
 }
 test("static pages and local indexing safeguards", async ({ page }) => {
+  const notices = readFileSync("apps/web/out/notices.txt", "utf8");
+  expect(notices).toMatch(/saxes@[^\n]+\nISC\nThe ISC License/);
+  expect(notices).toMatch(/client-only@[^\n]+\nMIT\nMIT License/);
+  const home = readFileSync("apps/web/out/index.html", "utf8");
+  for (const family of ["inter", "fraunces"]) {
+    expect(home).toContain(
+      'href="/_next/static/media/' + family + "-latin-wght-normal.",
+    );
+  }
+  const article = readFileSync(
+    "apps/web/out/article-to-epub/index.html",
+    "utf8",
+  );
+  expect(article).toContain(
+    '<p class="intro creation-intro">Import a public page',
+  );
   for (const slug of [
     ...tools.map((t) => t.id),
     "privacy",
