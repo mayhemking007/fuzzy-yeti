@@ -74,9 +74,13 @@ async function post(fields: Record<string, unknown> = {}, count = 1) {
       );
       const body = await response.json();
       expect(logs + JSON.stringify(body)).not.toMatch(
-        /Private name|example.org|Secret text|private-token|re_mock|provider detail/,
+        /Private name|example.org|Secret text|private-token|re_mock|provider detail|DUMMY|1x00000000/,
       );
-      responses.push({ status: response.status, code: body.error?.code });
+      responses.push({
+        status: response.status,
+        code: body.error?.code,
+        diagnostic: JSON.parse(logs.trim().split("\n").at(-1)!).turnstile,
+      });
     }
     return responses.at(-1)!;
   } finally {
@@ -170,4 +174,73 @@ it("rejects oversized bodies and production test credentials before verification
   expect((await post()).status).toBe(503);
   expect(verify).not.toHaveBeenCalled();
   expect(send).not.toHaveBeenCalled();
+});
+
+const alwaysPass = "1x0000000000000000000000000000000AA";
+const dummy = { turnstileToken: "XXXX.DUMMY.TOKEN.XXXX" };
+const answer = { success: true, hostname: "example.com", "error-codes": [] };
+it.each(["development", "test"])(
+  "requires Siteverify for Cloudflare's exact fixture in %s",
+  async (mode) => {
+    vi.stubEnv("NODE_ENV", mode)
+      .stubEnv("TURNSTILE_SECRET_KEY", alwaysPass)
+      .stubEnv(
+        "WEB_ORIGIN",
+        mode === "development" ? undefined : "http://localhost:3000",
+      );
+    verify.mockResolvedValueOnce(Response.json(answer));
+    expect((await post(dummy)).status).toBe(201);
+    expect(verify).toHaveBeenCalledOnce();
+    expect(verify.mock.calls[0]![0]).toBe(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    );
+    expect(send).toHaveBeenCalledOnce();
+  },
+);
+it.each(["production", "staging", undefined])(
+  "fails closed for test keys in %s",
+  async (mode) => {
+    vi.stubEnv("NODE_ENV", mode).stubEnv("TURNSTILE_SECRET_KEY", alwaysPass);
+    expect((await post(dummy)).diagnostic).toBe("test_credentials_disabled");
+    expect(verify).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  },
+);
+it("rejects arbitrary tokens, wrong dummy metadata and provider failures in test mode", async () => {
+  vi.stubEnv("TURNSTILE_SECRET_KEY", alwaysPass).stubEnv(
+    "NODE_ENV",
+    "development",
+  );
+  verify.mockResolvedValueOnce(Response.json(answer));
+  expect((await post()).diagnostic).toBe("test_credential_mismatch");
+  for (const [response, reason] of [
+    [{ ...answer, action: "other" }, "action_mismatch"],
+    [{ ...answer, hostname: "localhost" }, "hostname_mismatch"],
+    [
+      { success: false, "error-codes": ["timeout-or-duplicate"] },
+      "provider_rejection:timeout-or-duplicate",
+    ],
+    [
+      { success: false, "error-codes": ["provider detail"] },
+      "provider_rejection",
+    ],
+  ] as const) {
+    verify.mockResolvedValueOnce(Response.json(response));
+    expect((await post(dummy)).diagnostic).toBe(reason);
+  }
+  verify.mockRejectedValueOnce(Error("provider detail"));
+  expect((await post(dummy)).diagnostic).toBe("network_failure");
+  expect(send).not.toHaveBeenCalled();
+});
+it("requires exact contact action and hostname with live credentials", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  verify.mockResolvedValueOnce(Response.json(answer));
+  expect((await post()).diagnostic).toBe("action_mismatch");
+  verify.mockResolvedValueOnce(Response.json({ ...answer, action: "contact" }));
+  expect((await post()).diagnostic).toBe("hostname_mismatch");
+  expect((await post(dummy)).diagnostic).toBe("dummy_token_disabled");
+  expect((await post()).status).toBe(201);
+  vi.stubEnv("WEB_ORIGIN", undefined);
+  expect((await post()).diagnostic).toBe("invalid_configuration");
+  expect(send).toHaveBeenCalledOnce();
 });

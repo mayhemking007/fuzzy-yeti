@@ -31,6 +31,7 @@ export function createApp(log: Logger) {
         status: res.statusCode,
         durationMs: Math.round(performance.now() - start),
         code: res.locals.code,
+        turnstile: res.locals.turnstile,
       }),
     );
     next();

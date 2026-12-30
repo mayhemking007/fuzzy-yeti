@@ -87,7 +87,17 @@ Contact and Feedback open one adaptive Contact form. The API validates and rate-
 
 Use **Contact** for a greeting or partnership enquiry and **Feedback** for product feedback, bugs and ideas. The old feedback route redirects to the corresponding category. Only partnership enquiries require a reply email. A successful submission means the provider accepted the request. Inbox delivery can still fail.
 
-#### Configuration and verification
+#### Local Turnstile verification
+
+Use the [official Cloudflare test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) for local contact submissions. In the repository root `.env`, set `NODE_ENV=development` and `TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA`. In `apps/web/.env.local`, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA`. Leave `WEB_ORIGIN` unset for the default local origins or set the exact browser origin including port. Restart `pnpm dev` after changes. The API dev script reads the root file. The web app reads its own environment. Existing shell variables take precedence over both files.
+
+The API still calls Siteverify. Only explicit development or test mode accepts the published always-pass secret with the exact dummy token, a successful result, hostname `example.com` and no action. Test keys do not mock Resend. A manual successful submission with working mail credentials sends real email. Automated tests mock both providers.
+
+Use the request ID to find the API log's `turnstile` diagnostic. A provider rejection with `timeout-or-duplicate` means the real token expired or was already used. Retry with a fresh widget challenge. Hostname and action mismatches, network failures and disabled test credentials are logged separately. Never paste credentials or tokens into logs.
+
+#### Production configuration and verification
+
+Use `NODE_ENV=production`, the exact HTTPS `WEB_ORIGIN` without a trailing slash, and a real matching site key and secret. The compiled API reads the hosting environment. Production rejects test credentials and requires the exact origin hostname and `contact` action. Set web variables before building and keep secrets on the API.
 
 1. Copy the public settings in [.env.example](.env.example) into `apps/web/.env.local` or the web build environment. Set `NEXT_PUBLIC_CONTACT_EMAIL=hello@fuzzyyeti.site` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Rebuild after changes. Without a widget key, the form still supports direct email and copying.
 2. For incoming mail, verify the destination inbox in [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/get-started/enable-email-routing/). Review any existing mail service before changing root MX records. Add the routing MX and SPF TXT records shown by Cloudflare, avoid duplicate SPF policies, and route hello@fuzzyyeti.site to that verified inbox. Check forwarding from an independent mailbox.
