@@ -38,3 +38,10 @@ jobs:
           unzip -q "$RUNNER_TEMP/check.zip" -d "$RUNNER_TEMP"
           echo "EPUBCHECK_JAR=$RUNNER_TEMP/epubcheck-5.2.1/epubcheck.jar" >> "$GITHUB_ENV"
       - run: pnpm test:e2e
+      - name: Verify analytics consent with intercepted requests
+        env:
+          NEXT_PUBLIC_SITE_ORIGIN: https://workshop.example.org
+          NEXT_PUBLIC_POSTHOG_KEY: phc_fixture
+        run: |
+          pnpm --filter @fuzzy-yeti/web build
+          pnpm exec playwright test apps/web/tests/analytics

@@ -1,54 +1,56 @@
-import { useState, useEffect } from "react";
-import { configured, consent, record } from "./events";
+import { useSyncExternalStore } from "react";
+import Link from "next/link";
+import {
+  available,
+  choose,
+  isTemporary,
+  preference,
+  subscribe,
+  watchConsent,
+} from "./analyticsConsent";
+import { record } from "./events";
 export function monitor() {
-  if (!configured) return;
-  try {
-    if (localStorage.getItem("fy-metrics") === "yes") {
-      consent(true);
-      record("return_visit");
-    }
-  } catch {
-    /* No persistent consent. */
-  }
+  if (!available()) return;
+  const stop = watchConsent();
   const error = () => record("runtime_error"),
     rejection = () => record("unhandled_rejection");
   window.addEventListener("error", error);
   window.addEventListener("unhandledrejection", rejection);
   return () => {
+    stop();
     window.removeEventListener("error", error);
     window.removeEventListener("unhandledrejection", rejection);
   };
 }
+export function useChoice() {
+  return useSyncExternalStore(subscribe, preference, () => "off" as const);
+}
 export function TelemetrySettings() {
-  const [checked, set] = useState(false);
-  useEffect(() => {
-    try {
-      set(localStorage.getItem("fy-metrics") === "yes");
-    } catch {
-      /* No persistent consent. */
-    }
-  }, []);
-  if (!configured)
+  const state = useChoice();
+  if (state === "off")
     return <p>Event counts stay in this tab. External analytics are off.</p>;
   return (
-    <label>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => {
-          const on = e.target.checked;
-          consent(on);
-          set(on);
-          try {
-            if (on) localStorage.setItem("fy-metrics", "yes");
-            else localStorage.removeItem("fy-metrics");
-          } catch {
-            /* Tab only. */
-          }
-        }}
-      />{" "}
-      Share tool usage and coarse error codes with PostHog (US). Includes a
-      random page-session ID and repeat visits. No book data or recording.
-    </label>
+    <div className="analytics-setting">
+      <label>
+        <input
+          type="checkbox"
+          checked={state === "accepted"}
+          onChange={(e) => choose(e.target.checked)}
+        />{" "}
+        Product analytics
+      </label>
+      <p>
+        Share tool usage, performance and error categories with PostHog (US). A
+        random browser ID recognizes return visits for up to 180 days. Turning
+        this off removes the ID and stops future reports. No books, writing,
+        filenames or contact messages are included.{" "}
+        <Link href="/privacy/">Privacy Policy</Link>
+      </p>
+      {isTemporary() && (
+        <p role="status">
+          Storage is unavailable. This choice applies to this page only.
+        </p>
+      )}
+    </div>
   );
 }

@@ -82,13 +82,22 @@ export function Information({ slug }: { slug: string }) {
           </p>
           <h2>Optional measurement</h2>
           <p>
-            With your permission in Settings, PostHog in the US receives a
-            random per-page ID, repeat visit indication, tool, actions, formats,
-            timing ranges and error categories. Network requests expose
-            connection details. No book names, text, article addresses,
-            feedback, stack traces or recordings are included. Turn this off in
-            Settings to stop future reports. External support links follow the
-            destination’s own privacy policy.
+            If you allow analytics, PostHog (US) receives predefined page and
+            tool names, actions, formats, timing ranges and error categories. A
+            random browser ID links visits for up to 180 days. A separate
+            session ID changes after 30 minutes of inactivity. These IDs are
+            pseudonymous. Network requests expose connection details. We exclude
+            book names, text, filenames, article addresses, feedback, stack
+            traces and recordings.
+          </p>
+          <p>
+            We remember either choice in this browser for 180 days. Rejection
+            stores no analytics ID. If storage is blocked, your choice may last
+            only for the current page. Change your choice under Settings →
+            Privacy and local data. Turning analytics off removes the IDs and
+            stops future reports. It does not erase reports already received by
+            PostHog. Contact us about deletion. External support links follow
+            the destination’s own privacy policy.
           </p>
         </>
       )}

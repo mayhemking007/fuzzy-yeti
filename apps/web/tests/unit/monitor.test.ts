@@ -14,7 +14,8 @@ it("sends only opted-in allowlisted diagnostics on the configured origin", async
   });
   vi.stubEnv("NEXT_PUBLIC_SITE_ORIGIN", "https://site.invalid");
   vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
-  const { consent, record, clearEvents } = await import("../../src/events");
+  const { choose: consent } = await import("../../src/analyticsConsent");
+  const { record, clearEvents } = await import("../../src/events");
   record("tool_entry");
   expect(fetch).not.toHaveBeenCalled();
   consent(true);
@@ -24,6 +25,9 @@ it("sends only opted-in allowlisted diagnostics on the configured origin", async
   record("runtime_error");
   clearEvents();
   record("manual_paste");
+  expect(JSON.parse(fetch.mock.calls.shift()![1].body).event).toBe(
+    "session_started",
+  );
   expect(fetch).toHaveBeenCalledTimes(3);
   expect(JSON.stringify(fetch.mock.calls)).not.toContain("private");
   expect(fetch.mock.calls[0]![1]).toMatchObject({
@@ -54,14 +58,15 @@ it("records contact actions without mail links, query strings or personal fields
   });
   vi.stubEnv("NEXT_PUBLIC_SITE_ORIGIN", "https://site.invalid");
   vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
-  const { consent, record, eventNames } = await import("../../src/events");
+  const { choose: consent } = await import("../../src/analyticsConsent");
+  const { record, eventNames } = await import("../../src/events");
   for (const event of eventNames.filter((n) => n.startsWith("contact_")))
     record(event);
   expect(fetch).not.toHaveBeenCalled();
   consent(true);
   for (const event of eventNames.filter((n) => n.startsWith("contact_")))
     record(event, "private");
-  expect(fetch).toHaveBeenCalledTimes(6);
+  expect(fetch).toHaveBeenCalledTimes(7);
   expect(JSON.stringify(fetch.mock.calls)).not.toMatch(
     /private|mailto|reason=|example.org/,
   );

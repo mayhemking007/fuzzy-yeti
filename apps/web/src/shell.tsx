@@ -32,6 +32,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { tools, groups } from "./catalogue";
+import { ConsentBanner } from "./ConsentBanner";
 import { monitor } from "./monitor";
 import type { Creation } from "./create/draft";
 import type { Session } from "./editor/session";
@@ -332,6 +333,7 @@ export function Shell({ children }: { children: ReactNode }) {
     }
     drawer.current?.close();
     setHint(undefined);
+    if (!path || active || Object.hasOwn(labels, path)) record("page_viewed");
     if (active) record("tool_entry");
 
     // Initial hydration can finish between pointer down and up on a deep link.
@@ -563,6 +565,12 @@ export function Shell({ children }: { children: ReactNode }) {
               update={updateHistory}
             />
             <ConfirmDialog />
+            {!transfer &&
+              !(inTool && book) &&
+              (active ||
+                ["", "tools", "about", "help", "support"].includes(path)) && (
+                <ConsentBanner />
+              )}
           </div>
         </History.Provider>
       </Appearance.Provider>

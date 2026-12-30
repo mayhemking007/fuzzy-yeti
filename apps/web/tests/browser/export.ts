@@ -5,6 +5,9 @@ export const origin = "http://localhost";
 const out = resolve("apps/web/out");
 export const sample = readFileSync(resolve(out, "the-quiet-peak.epub"));
 export async function serve({ page }: { page: Page }) {
+  await serveOrigin(page, origin);
+}
+export async function serveOrigin(page: Page, origin: string) {
   // Serve the actual export from disk and reject all requests outside it.
   await page.context().route("**/*", async (route) => {
     const url = new URL(route.request().url());
