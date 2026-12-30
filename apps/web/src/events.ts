@@ -1,5 +1,18 @@
+import { measurement, resetConsent, subscribe } from "./analyticsConsent";
 import { tools } from "./catalogue";
+import { pages } from "./pages";
+function safePage() {
+  const slug = location.pathname.replace(/\/$/, "").slice(1);
+  return !slug
+    ? "home"
+    : slug === "tools" || Object.hasOwn(pages, slug)
+      ? slug
+      : undefined;
+}
+
 export const eventNames = [
+  "page_viewed",
+  "session_started",
   "tool_entry",
   "support_click",
   "runtime_error",
@@ -62,22 +75,20 @@ export const eventNames = [
 type EventName = (typeof eventNames)[number];
 const counts = new Map<EventName, number>();
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-export const configured = Boolean(key && process.env.NEXT_PUBLIC_SITE_ORIGIN);
-let session = "",
-  enabled = false;
-export function consent(value: boolean) {
-  enabled =
-    value &&
-    configured &&
-    location.origin === process.env.NEXT_PUBLIC_SITE_ORIGIN;
-  session = enabled ? crypto.randomUUID() : "";
-}
+
 const starts = new Map<string, number>();
+subscribe(() => starts.clear());
 export function record(name: EventName, format?: string) {
-  if (!eventNames.includes(name)) return;
+  if (
+    !eventNames.includes(name) ||
+    name === "return_visit" ||
+    name === "session_started"
+  )
+    return;
   counts.set(name, (counts.get(name) ?? 0) + 1);
-  if (!enabled) return;
   try {
+    const session = measurement();
+    if (!session) return;
     const tool = tools.find(
       (t) => "/" + t.id === location.pathname.replace(/\/$/, ""),
     )?.id;
@@ -95,6 +106,8 @@ export function record(name: EventName, format?: string) {
     const exception =
       name === "runtime_error" || name === "unhandled_rejection";
     const properties = {
+      analytics_session: session.id,
+      page: name === "page_viewed" ? (tool ?? safePage()) : undefined,
       tool,
       format: format === "EPUB" || format === "KEPUB" ? format : undefined,
       processing: /^(article_|image_requested|server_retrieval)/.test(name)
@@ -125,20 +138,32 @@ export function record(name: EventName, format?: string) {
           ]
         : undefined,
     };
-    void fetch("https://us.i.posthog.com/i/v0/e/", {
-      method: "POST",
-      referrerPolicy: "no-referrer",
-      credentials: "omit",
-      redirect: "error",
-      keepalive: true,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        api_key: key,
-        distinct_id: session,
-        event: exception ? "$exception" : name,
-        properties,
-      }),
-    }).catch(() => {});
+    const send = (event: string, data: object) => {
+      void fetch("https://us.i.posthog.com/i/v0/e/", {
+        method: "POST",
+        referrerPolicy: "no-referrer",
+        credentials: "omit",
+        redirect: "error",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: key,
+          distinct_id: session.browserId,
+          event,
+          properties: data,
+        }),
+      }).catch(() => {});
+    };
+    if (session.fresh) {
+      const props = {
+        analytics_session: session.id,
+        $process_person_profile: false,
+        $geoip_disable: true,
+      };
+      send("session_started", props);
+      if (session.returning) send("return_visit", props);
+    }
+    send(exception ? "$exception" : name, properties);
   } catch {
     /* Telemetry is optional. */
   }
@@ -149,7 +174,7 @@ export function eventCounts() {
 export function clearEvents() {
   counts.clear();
   starts.clear();
-  consent(false);
+  resetConsent();
 }
 export function durationSince(start: number) {
   const elapsed = performance.now() - start;

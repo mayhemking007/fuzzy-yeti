@@ -196,6 +196,15 @@ export const questions: Question[] = [
     keywords: "keyboard shortcut",
   },
   {
+    id: "analytics",
+    category: "privacy",
+    question: "How do I change my analytics choice?",
+    answer:
+      "Open Settings, then Privacy and local data. Product analytics is optional. If you allow it, PostHog (US) receives limited usage and error events linked by a random browser ID for up to 180 days. Turn it off to remove that ID and stop future reports. Your books and messages are excluded.",
+    keywords: "consent measurement tracking",
+    related: "settings",
+  },
+  {
     id: "free",
     category: "privacy",
     question: "Is Fuzzy Yeti free? Do I need an account?",

@@ -121,6 +121,16 @@ The opt-in event names are contact_form_opened, contact_submitted, contact_faile
 
 The development API also reads the root `.env` file. See [the example configuration](.env.example). For custom ports, set `NEXT_PUBLIC_API_ORIGIN` for the web app and `WEB_ORIGIN` for the API to the corresponding exact origins without trailing slashes.
 
+### Product analytics
+
+On the configured site, visitors can allow or decline analytics in a non-blocking banner, or change their choice in **Settings → Privacy and local data → Product analytics**. Dismissing the banner with Escape or the close button defers it for this tab. There is no upload of earlier activity. Legacy page-only consent requires a fresh choice.
+
+Either decision lasts 180 days without automatic renewal. Only acceptance creates a pseudonymous browser ID. A separate session ID changes after 30 minutes without a measured event. Tabs on the same origin share the decision and session when browser storage is available. With blocked storage an explicit choice can last only for the current page. Turning analytics off removes the IDs, remembers the rejection and stops future reporting. Clearing all local data forgets the decision as well. Previously received reports remain subject to the provider's retention policy.
+
+Use the public US PostHog project token only. Disable IP capture, replay, autocapture and unnecessary enrichment in the project. Verify these settings before launch. The app sends allowlisted events directly, without a tracking SDK. Count distinct browser IDs for consenting browsers and use `analytics_session` for session breakdowns. A refresh can generate a page view without creating a new session. Browser IDs cannot measure unique people or total site traffic. Cloudflare Web Analytics is disabled pending a separate review. Leave automatic beacon injection off.
+
+To verify the banner without contacting PostHog, build the web app with `NEXT_PUBLIC_SITE_ORIGIN=https://workshop.example.org` and `NEXT_PUBLIC_POSTHOG_KEY=phc_fixture` supplied to the build process only. Run `pnpm exec playwright test apps/web/tests/analytics`. The fixture serves that export locally under the synthetic origin and intercepts network requests. Rebuild with your normal local environment before running the standard browser suite.
+
 ## Workshop pages
 
 The shell centres the workspace beside the sidebar. Use `editorial` for information pages, adding `journal` for introductions with divided sections. Use `focused` for a single form and `preferences` for Settings. Full-screen tools keep their own layout.

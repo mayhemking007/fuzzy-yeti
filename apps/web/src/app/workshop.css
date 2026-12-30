@@ -1376,3 +1376,85 @@ html[data-theme="dark"] .product-footer .coffee-link {
 .feedback #contact-message {
   margin-bottom: 14px;
 }
+html:has(.analytics-banner) {
+  scroll-padding-bottom: min(360px, 50svh);
+}
+.shell:has(.analytics-banner) .product-footer {
+  margin-bottom: min(360px, 50svh);
+}
+.analytics-banner {
+  position: fixed;
+  z-index: 6;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: 18px;
+  width: min(472px, calc(100% - 36px));
+  max-height: min(85dvh, 520px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 10px 36px #0002;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.analytics-banner header,
+.analytics-banner > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.analytics-banner header button {
+  margin-left: auto;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.analytics-banner h2 {
+  font: 550 22px/1.15 var(--serif);
+}
+.analytics-banner p,
+.analytics-setting p {
+  margin: 10px 0;
+}
+.analytics-banner a,
+.analytics-setting a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.analytics-banner > div {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.analytics-banner > div button {
+  flex: 1 1 120px;
+  padding: 10px;
+  min-height: 44px;
+}
+.shell:has(
+    .writing-desk,
+    .reader,
+    .preview,
+    .editor,
+    .converter,
+    dialog[open],
+    :fullscreen
+  )
+  .analytics-banner {
+  display: none;
+}
+@media (max-width: 540px) {
+  .analytics-banner {
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    padding: 14px;
+    font-size: 14px;
+  }
+  .analytics-banner h2 {
+    font-size: 19px;
+    text-wrap: balance;
+  }
+}
