@@ -97,6 +97,12 @@ Use the request ID to find the API log's `turnstile` diagnostic. A provider reje
 
 #### Production configuration and verification
 
+Treat every domain and address below as an example. Verify ownership and test the public mailbox before publishing. The default contact address in the app does not establish ownership.
+
+For the static release build set `RELEASE=true`. Use bare HTTPS origins for `NEXT_PUBLIC_SITE_ORIGIN` and `NEXT_PUBLIC_API_ORIGIN`. Supply the approved public `SITE_OPERATOR`, `SITE_JURISDICTION`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and US project `NEXT_PUBLIC_POSTHOG_KEY`. Only the public project key belongs in the bundle. Verify that measurement starts only after consent on the exact website origin and stops on withdrawal. Keep local and CI builds separate from production analytics.
+
+Check that the widget key is nonempty and belongs to the approved hostname before releasing. A successful build and a healthy API alone do not establish that the contact form can deliver mail. Verify a real challenge and inbox receipt using a synthetic note during the approved release.
+
 Use `NODE_ENV=production`, the exact HTTPS `WEB_ORIGIN` without a trailing slash, and a real matching site key and secret. The compiled API reads the hosting environment. Production rejects test credentials and requires the exact origin hostname and `contact` action. Set web variables before building and keep secrets on the API.
 
 1. Copy the public settings in [.env.example](.env.example) into `apps/web/.env.local` or the web build environment. Set `NEXT_PUBLIC_CONTACT_EMAIL=hello@fuzzyyeti.site` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Rebuild after changes. Without a widget key, the form still supports direct email and copying.
