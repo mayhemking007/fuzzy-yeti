@@ -1146,8 +1146,7 @@ html[data-theme="dark"] .product-footer .coffee-link {
 .preferences nav a:hover,
 .preferences:has(#appearance:target) a[href="#appearance"],
 .preferences:has(#reading:target) a[href="#reading"],
-.preferences:has(#privacy:target) a[href="#privacy"],
-.preferences:has(#about:target) a[href="#about"] {
+.preferences:has(#privacy:target) a[href="#privacy"] {
   border-color: currentColor;
 }
 .preferences section {
