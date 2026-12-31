@@ -53,6 +53,17 @@
   display: grid;
   grid-template-columns: 1fr minmax(0, 2fr) 1fr;
 }
+.reading-return {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reading-return a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.preview-head .reading-return a,
 .preview-head > a {
   min-height: 38px;
   justify-self: start;
@@ -433,14 +444,14 @@
 @media (max-width: 650px) {
   .preview-head {
     padding: 8px 12px;
-    grid-template-columns: 40px 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px;
   }
-  .preview-head > a:first-child {
+  .preview-head .reading-return a {
     min-width: 36px;
     justify-content: center;
   }
-  .preview-head > a:first-child span {
+  .preview-head .reading-return a span {
     display: none;
   }
   .preview-head > a:last-child {

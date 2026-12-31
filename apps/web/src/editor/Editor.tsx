@@ -4,6 +4,7 @@ import { useUrl, coverArt } from "../summary";
 import { ask } from "../dialog";
 import { useState, useMemo, useEffect, useContext, useRef } from "react";
 import Link from "next/link";
+import { workspaceUrl } from "../workflowNavigation";
 import {
   ArrowUp,
   ArrowDown,
@@ -42,7 +43,7 @@ export default function Editor({
   selection: Selection;
   slug: string;
 }) {
-  const { edit, setEdit, setBook } = useContext(Workspace);
+  const { edit, setEdit } = useContext(Workspace);
   const [error, fail] = useState("");
   useEffect(() => {
     if (edit) return;
@@ -81,9 +82,9 @@ export default function Editor({
         <p role={error ? "alert" : "status"}>
           {error || "Checking this edition…"}
         </p>
-        <button className="primary" onClick={() => setBook(null)}>
+        <Link className="primary" href={"/" + slug + "/"}>
           {error ? "Choose another book" : "Cancel"}
-        </button>
+        </Link>
       </section>
     );
   return <Desk session={edit} selection={selection} slug={slug} />;
@@ -185,6 +186,9 @@ function Desk({
     <section className="editor">
       <header>
         <div>
+          <Link href={"/" + slug + "/"}>
+            ← {tools.find((t) => t.id === slug)?.title}
+          </Link>
           <span className="eyebrow">
             {selection.source === "sample"
               ? "Sample book editor"
@@ -246,7 +250,7 @@ function Desk({
               key={id}
               prefetch={false}
               aria-current={slug === id ? "page" : undefined}
-              href={"/" + id + "/"}
+              href={workspaceUrl(id, selection.source)}
             >
               <Icon />
               {title}
@@ -479,7 +483,10 @@ function Desk({
             Device Preview
           </ReadingLink>
           {selection.format === "EPUB" && (
-            <Link prefetch={false} href="/epub-to-kepub/">
+            <Link
+              prefetch={false}
+              href={workspaceUrl("epub-to-kepub", selection.source)}
+            >
               Convert to KEPUB
             </Link>
           )}

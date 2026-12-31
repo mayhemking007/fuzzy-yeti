@@ -353,7 +353,7 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   await button(page, "Start writing").click();
   await field(page, "Title").fill("Keep this");
   await writing(page).fill("Before");
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to Create New EPUB").click();
   await page.getByLabel("Open settings").click();
   await page
     .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
@@ -361,6 +361,7 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   await expect(page.getByRole("dialog")).toContainText("unsaved work");
   await page.keyboard.press("Escape");
   await page.locator("aside").getByText("Create New EPUB").click();
+  await page.getByRole("button", { name: "Resume draft" }).click();
   await button(page, "Preview").click();
   await expect(page.frameLocator("iframe").getByText("Before")).toBeVisible();
   await page.getByLabel("Return to writing").click();

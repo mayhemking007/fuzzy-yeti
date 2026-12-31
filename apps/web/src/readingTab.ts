@@ -10,7 +10,7 @@ type Snapshot = {
 
 // Only the tab opened by this click can request its in-memory snapshot.
 export function openReadingTab(href: string, book: Selection, edit?: Session) {
-  const tab = window.open(href.replace(/\/?$/, "/") + "#reading", "_blank");
+  const tab = window.open(href + "#reading", "_blank");
   if (!tab) return false;
   const timer = setTimeout(cleanup, 30000);
   function cleanup() {

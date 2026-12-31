@@ -195,7 +195,7 @@ if (profile)
     await page.goto(origin + "/text-to-epub/");
     await page.getByRole("button", { name: "Start writing" }).click();
     await page.locator(".creator .tiptap").fill("Keep this chapter");
-    await page.getByLabel("Back to workshop").click();
+    await page.getByLabel("Back to Create New EPUB").click();
     await page.getByLabel("Collapse navigation").click();
     const coffee = page.locator("aside .coffee-link");
     await coffee.focus();
@@ -208,6 +208,7 @@ if (profile)
     await tab.close();
     await page.getByLabel("Expand navigation").click();
     await page.locator("aside").getByText("Create New EPUB").click();
+    await page.getByRole("button", { name: "Resume draft" }).click();
     await expect(page.locator(".creator .tiptap")).toContainText(
       "Keep this chapter",
     );

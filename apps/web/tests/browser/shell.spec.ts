@@ -45,7 +45,7 @@ test("local file, error recovery, cancellation and workspace continuity", async 
   ).toBeVisible();
   await expect(preview.getByText("private.kepub.epub")).toBeVisible();
   await expect(page.locator(".selected")).toBeVisible();
-  await returnFromView(preview, "Back to workshop");
+  await returnFromView(preview, "Close reading tab");
 
   await page.getByText("Remove Book").click();
   await expect(page.getByText("private.kepub.epub")).toHaveCount(0);
@@ -53,7 +53,8 @@ test("local file, error recovery, cancellation and workspace continuity", async 
 });
 test("sample, drag and drop, and theme persistence", async ({ page }) => {
   await page.getByText("Open Sample").click();
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to EPUB Reader").click();
+  await page.locator("aside").getByText("Home", { exact: true }).click();
   await expect(page.locator(".selected")).toHaveCount(0);
   await expect(page.locator(".drop")).toBeVisible();
   await expect(page.locator(".sample")).toBeVisible();
@@ -132,6 +133,6 @@ test("a blocked reading tab falls back to the selected book in place", async ({
   });
   await page.getByText("Read Book").click();
   await expect(page.locator(".reader")).toBeVisible();
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to EPUB Reader").click();
   await expect(page.locator(".selected")).toContainText("fallback.epub");
 });

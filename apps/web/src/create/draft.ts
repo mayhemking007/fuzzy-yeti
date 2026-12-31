@@ -7,7 +7,6 @@ export function chapter(n: number) {
   };
 }
 export type Creation = {
-  desk?: "article-to-epub" | "text-to-epub";
   draft: Manuscript;
   active: number;
   past: Manuscript[];

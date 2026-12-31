@@ -12,7 +12,9 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Suspense } from "react";
+import { workspaceUrl, viewFor } from "./workflowNavigation";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
   House,
   LayoutGrid,
@@ -52,7 +54,9 @@ const Appearance = createContext<{
 export const History = createContext({ clear: () => {}, count: 0 });
 export const useAppearance = () => useContext(Appearance);
 export const Workspace = createContext<{
-  resumeSample?: () => void;
+  resumeSample?: boolean;
+  sampleDirty?: boolean;
+  workspace?: boolean;
   discardSample: () => void;
   creation?: Creation;
   setCreation: (next?: Creation) => void;
@@ -83,7 +87,7 @@ export function ReadingLink({
   const { book, edit } = useContext(Workspace);
   return (
     <Link
-      href={href}
+      href={workspaceUrl(href, book?.source)}
       prefetch={false}
       className={className}
       title="Opens in a new tab"
@@ -124,24 +128,52 @@ function useBookSession() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<SessionShell>{children}</SessionShell>}>
+      <RoutedShell>{children}</RoutedShell>
+    </Suspense>
+  );
+}
+function RoutedShell({ children }: { children: ReactNode }) {
+  const params = useSearchParams();
+  return (
+    <SessionShell source={params.get("session")} view={params.get("view")}>
+      {children}
+    </SessionShell>
+  );
+}
+function SessionShell({
+  children,
+  source,
+  view,
+}: {
+  children: ReactNode;
+  source?: string | null;
+  view?: string | null;
+}) {
+  const router = useRouter();
+
   const [transfer, setTransfer] = useState<"waiting" | "failed">();
   const [creation, storeCreation] = useState<Creation>();
   const uploaded = useBookSession();
   const sample = useBookSession();
   const generated = useBookSession();
-  const [temporary, open] = useState<"sample" | "generated">();
+
   const path = usePathname().replace(/\/$/, "").slice(1);
   const previousPath = useRef(path);
   const active = tools.find((t) => t.id === path);
   const inTool = active && active.group !== "Create";
   // The dashboard always shows the user's selection, even during a sample launch.
+  const workspace = !!active && !!view;
+  const primary = uploaded.book ? uploaded : generated;
   const session =
-    inTool && temporary === "sample"
-      ? sample
-      : (inTool && temporary === "generated") ||
-          (!uploaded.book && generated.book)
-        ? generated
-        : uploaded;
+    !workspace || !inTool
+      ? primary
+      : source === "sample"
+        ? sample
+        : source === "generated"
+          ? generated
+          : uploaded;
   const { book, edit, setEdit, converted, setConverted, dirty } = session;
   useEffect(() => {
     if (
@@ -161,12 +193,28 @@ export function Shell({ children }: { children: ReactNode }) {
               : uploaded;
         target.replace({ ...selection, readingTab: true });
         target.setEdit(snapshot);
-        if (selection.source !== "upload") open(selection.source);
+
         setTransfer(undefined);
       },
       () => setTransfer("failed"),
     );
   }, []);
+  const available =
+    active?.group === "Create"
+      ? !!creation
+      : !!book &&
+        source === book.source &&
+        (!book.creator || active?.group !== "Edit");
+  const valid = available && view === viewFor(path);
+  useEffect(() => {
+    if (
+      workspace &&
+      !valid &&
+      transfer !== "waiting" &&
+      !(location.hash === "#reading" && window.opener && !transfer)
+    )
+      router.replace("/" + path + "/");
+  }, [workspace, valid, path, router, transfer]);
   const draftDirty = creation?.draft !== creation?.saved;
   const unsaved = uploaded.dirty || sample.dirty || draftDirty;
   function setCreation(next?: Creation) {
@@ -175,17 +223,14 @@ export function Shell({ children }: { children: ReactNode }) {
   }
   function discardSample() {
     sample.replace(null);
-    open(undefined);
   }
   async function setBook(next: Selection | null, confirmed = false) {
     if (next?.source === "sample") {
       sample.replace(next);
-      open("sample");
       return;
     }
     if (next?.source === "generated") {
       if (next.file !== generated.book?.file) generated.replace(next);
-      open("generated");
       return;
     }
     if (
@@ -203,7 +248,6 @@ export function Shell({ children }: { children: ReactNode }) {
       generated.replace(null);
       uploaded.replace(next);
     }
-    open(undefined);
   }
   useEffect(() => {
     if (!unsaved) return;
@@ -327,7 +371,6 @@ export function Shell({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (!active || active.group === "Create") {
-      open(undefined);
       // Keep unfinished sample edits available for explicit resume or discard.
       if (!sample.dirty) sample.replace(null);
     }
@@ -454,7 +497,9 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <Workspace.Provider
       value={{
-        resumeSample: sample.dirty ? () => open("sample") : undefined,
+        resumeSample: !!sample.book,
+        sampleDirty: sample.dirty,
+        workspace: workspace && valid,
         discardSample,
         creation,
         setCreation,
@@ -566,7 +611,7 @@ export function Shell({ children }: { children: ReactNode }) {
             />
             <ConfirmDialog />
             {!transfer &&
-              !(inTool && book) &&
+              !workspace &&
               (active ||
                 ["", "tools", "about", "help", "support"].includes(path)) && (
                 <ConsentBanner />
