@@ -8,6 +8,14 @@ test.beforeEach(serve);
 const signal = new AbortController().signal;
 const decode = (bytes?: Uint8Array) => new TextDecoder().decode(bytes);
 const editor = (p: Page) => p.locator(".editor");
+async function selectBook(
+  page: Page,
+  file: string | Awaited<ReturnType<typeof fixture>>,
+) {
+  // The export contains the hidden input before React attaches its change handler.
+  await expect(page.getByRole("button", { name: "Choose File" })).toBeEnabled();
+  await page.getByLabel("Book file").setInputFiles(file);
+}
 async function download(p: Page) {
   const pending = p.waitForEvent("download", { timeout: 10000 });
   await editor(p).getByText("Export copy").click();
@@ -37,7 +45,7 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
           outside.push(r.method() + " " + r.url());
       });
       const source = await fixture(two, false, kobo);
-      await page.getByLabel("Book file").setInputFiles(source);
+      await selectBook(page, source);
       const e = editor(page);
       await expect(e.getByRole("region", { name: "Live preview" })).toHaveCSS(
         "position",
@@ -102,9 +110,12 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
         editor(page).getByLabel("Title", { exact: true }),
       ).toHaveValue("Leaves & Light");
       await page.goto(origin + "/epub-reader/");
-      await page
-        .getByLabel("Book file")
-        .setInputFiles({ name, mimeType: source.mimeType, buffer: bytes });
+      await selectBook(page, {
+        name,
+        mimeType: source.mimeType,
+        buffer: bytes,
+      });
+      await expect(page.locator(".reader")).toBeVisible();
       await expect(
         page.frameLocator("iframe").getByText("Pines"),
       ).toBeVisible();
@@ -151,7 +162,7 @@ test("mobile undo, reset, cover removal and last chapter", async ({ page }) => {
 });
 test("refuses unsafe deletion and ambiguous reordering", async ({ page }) => {
   await page.goto(origin + "/manage-epub-chapters/");
-  await page.getByLabel("Book file").setInputFiles(await fixture(false, true));
+  await selectBook(page, await fixture(false, true));
   const e = editor(page);
   await e.getByLabel("Remove chapter 2").click();
   await page
@@ -162,18 +173,14 @@ test("refuses unsafe deletion and ambiguous reordering", async ({ page }) => {
   await expect(e.getByRole("alert")).toContainText("links to this chapter");
   await e.getByRole("button", { name: "Undo", exact: true }).click();
   await page.goto(origin + "/manage-epub-chapters/");
-  await page
-    .getByLabel("Book file")
-    .setInputFiles("apps/web/tests/fixtures/three.epub");
+  await selectBook(page, "apps/web/tests/fixtures/three.epub");
   await expect(e.getByLabel("Move chapter 1 down")).toBeDisabled();
 });
 test("unsaved edits survive a cancelled replacement and local validation errors", async ({
   page,
 }) => {
   await page.goto(origin + "/edit-epub-metadata/");
-  await page
-    .getByLabel("Book file")
-    .setInputFiles("apps/web/public/the-quiet-peak.epub");
+  await selectBook(page, "apps/web/public/the-quiet-peak.epub");
   const e = editor(page);
   await e.getByLabel("Language code").fill("invalid code");
   await expect(e.getByRole("alert")).toContainText("language");
