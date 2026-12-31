@@ -376,8 +376,8 @@ test("long chapters scroll independently and mobile panels preserve writing", as
   await page.goto(origin + "/article-to-epub/");
   await paste(page, "<p>Long paragraph</p>".repeat(150));
   await button(page, "Continue to editor").click();
-  await expect(writing(page).locator("p")).toHaveCount(150);
-  const region = page.locator(".writing-scroll");
+  const region = page.locator(".writing-desk .writing-scroll");
+  await expect(region.locator(".tiptap p")).toHaveCount(150);
   await region.evaluate((node) => (node.scrollTop = node.scrollHeight));
   expect(await region.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
   await expect(page.locator(".formatbar")).toBeInViewport();
