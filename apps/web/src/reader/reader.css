@@ -49,7 +49,6 @@
 }
 .readerbar a {
   font-size: 14px;
-  min-width: 120px;
 }
 .identity {
   text-align: center;
@@ -240,7 +239,7 @@
   .readerbar .flex {
     justify-self: end;
   }
-  .readerbar > a {
+  .readerbar > .reading-return {
     justify-self: start;
   }
 }

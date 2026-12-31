@@ -264,7 +264,16 @@ test("URL import requires replacement confirmation and image consent", async ({
     .getByRole("dialog")
     .getByRole("button", { name: "Continue" })
     .click();
-  await expect(writing(page)).toContainText("A long walk");
+  await expect(page.locator(".writing-desk")).toContainText("A long walk");
+  await expect(page.getByText(/Article imported\./)).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("Continue editing")).toBeVisible();
+  await expect(
+    page.getByText(/Importing will ask|Article imported\./),
+  ).toHaveCount(0);
+  await button(page, "Continue editing").click();
+  await expect(page.locator(".writing-desk")).toContainText("A long walk");
+  await expect(page.getByText(/Article imported\./)).toHaveCount(0);
 
   await expect(field(page, "Author")).toHaveValue("Ada");
   await button(page, "Export EPUB").click();
@@ -353,7 +362,7 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   await button(page, "Start writing").click();
   await field(page, "Title").fill("Keep this");
   await writing(page).fill("Before");
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to Create New EPUB").click();
   await page.getByLabel("Open settings").click();
   await page
     .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
@@ -361,6 +370,7 @@ test("a draft survives navigation and cancelled clearing, and edits invalidate t
   await expect(page.getByRole("dialog")).toContainText("unsaved work");
   await page.keyboard.press("Escape");
   await page.locator("aside").getByText("Create New EPUB").click();
+  await page.getByRole("button", { name: "Resume draft" }).click();
   await button(page, "Preview").click();
   await expect(page.frameLocator("iframe").getByText("Before")).toBeVisible();
   await page.getByLabel("Return to writing").click();
@@ -375,8 +385,8 @@ test("long chapters scroll independently and mobile panels preserve writing", as
   await page.goto(origin + "/article-to-epub/");
   await paste(page, "<p>Long paragraph</p>".repeat(150));
   await button(page, "Continue to editor").click();
-  await expect(writing(page).locator("p")).toHaveCount(150);
-  const region = page.locator(".writing-scroll");
+  const region = page.locator(".writing-desk .writing-scroll");
+  await expect(region.locator(".tiptap p")).toHaveCount(150);
   await region.evaluate((node) => (node.scrollTop = node.scrollHeight));
   expect(await region.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
   await expect(page.locator(".formatbar")).toBeInViewport();

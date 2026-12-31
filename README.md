@@ -14,6 +14,8 @@ Switch to **Device Preview** to see how the passage reflows on a smaller screen.
 
 To work on your own book, drop a DRM-free EPUB or KEPUB onto the reading desk. The selected book follows you between tools. Use the Workshop link to return home. Select the cover to inspect it or use the Read, Edit and Convert actions available for your file.
 
+Sidebar links open each tool’s start page. Use its resume action to reopen your work. Browser Back and Forward follow the steps you visited in this tab. In Article to EPUB, choose **Continue editing** to resume your draft or **Start new article** to replace it. You’ll be asked before unsaved changes are discarded.
+
 Choose **Open Sample** on Home to try the reader without replacing your book. Return to Home to pick up where you left off. If you edited the sample, choose **Resume sample** to continue or **Discard sample edits** to start fresh. Sample edits and sample reading progress are temporary.
 
 Use **Ctrl K** on Windows or Linux and **⌘ K** on macOS to find a tool or page. Search for “Kobo”, “author”, or “write”. The last ten searches you use to open a tool or page stay in this browser. Remove them in the search panel or clear them in Settings.

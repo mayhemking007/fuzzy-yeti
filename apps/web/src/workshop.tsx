@@ -2,6 +2,7 @@
 import { YetiMascot } from "./brand";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { workspaceUrl } from "./workflowNavigation";
 import { useRouter } from "next/navigation";
 import {
   FileUp,
@@ -109,7 +110,11 @@ function Selected({
                 <Action
                   key={t.id}
                   prefetch={false}
-                  href={t.route}
+                  href={
+                    group === "Read"
+                      ? t.route
+                      : workspaceUrl(t.route, book.source)
+                  }
                   className={t.id.endsWith("reader") ? "primary" : ""}
                 >
                   <t.Icon />
@@ -117,15 +122,7 @@ function Selected({
                 </Action>
               ))}
               {group === "Edit" && book.creator && (
-                <Link
-                  href={
-                    book.creator.startsWith("/")
-                      ? book.creator
-                      : "/" + book.creator
-                  }
-                >
-                  Continue writing
-                </Link>
+                <Link href={workspaceUrl(book.creator)}>Continue writing</Link>
               )}
             </div>
           );
@@ -154,8 +151,15 @@ function Selected({
   );
 }
 function Entry({ tool }: { tool?: Tool }) {
-  const { book, setBook, edit, creation, resumeSample, discardSample } =
-    useContext(Workspace);
+  const {
+    book,
+    setBook,
+    edit,
+    creation,
+    resumeSample,
+    sampleDirty,
+    discardSample,
+  } = useContext(Workspace);
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [drag, hover] = useState(false);
@@ -194,8 +198,9 @@ function Entry({ tool }: { tool?: Tool }) {
   async function choose(files?: FileList) {
     if (pending.current) return;
     if (!files && resumeSample) {
-      resumeSample();
-      if (!tool) router.push("/edit-epub-metadata/");
+      router.push(
+        workspaceUrl(tool?.route ?? "/edit-epub-metadata/", "sample"),
+      );
       return;
     }
     if (files && files.length !== 1) {
@@ -226,7 +231,13 @@ function Entry({ tool }: { tool?: Tool }) {
       if (controller.signal.aborted)
         throw Error("Opening took too long. Try a smaller book.");
       setBook({ ...next, source: files ? "upload" : "sample" }, true);
-      if (!files && !tool) router.push("/epub-reader/");
+      if (tool || !files)
+        router.push(
+          workspaceUrl(
+            tool?.route ?? "/epub-reader/",
+            files ? "upload" : "sample",
+          ),
+        );
       record(
         files ? "local_selection_succeeded" : "sample_selected",
         next.format,
@@ -265,19 +276,29 @@ function Entry({ tool }: { tool?: Tool }) {
           </Link>
         </p>
       )}
-      <input
-        hidden
-        aria-label="Book file"
-        type="file"
-        ref={input}
-        accept=".epub,.kepub,application/epub+zip"
-        onChange={(e) => {
-          if (e.target.files?.length) void choose(e.target.files);
-          e.target.value = "";
-        }}
-      />
+      {ready && (
+        <input
+          hidden
+          aria-label="Book file"
+          type="file"
+          ref={input}
+          accept=".epub,.kepub,application/epub+zip"
+          onChange={(e) => {
+            if (e.target.files?.length) void choose(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      )}
       {book ? (
         <>
+          {tool && !(book.creator && tool.group === "Edit") && (
+            <Link
+              className="primary"
+              href={workspaceUrl(tool.route, book.source)}
+            >
+              Resume {tool.title}
+            </Link>
+          )}
           <Selected replace={replace} busy={busy} />
           {!resumeSample && (
             <button disabled={!ready || busy} onClick={() => void choose()}>
@@ -364,7 +385,7 @@ function Entry({ tool }: { tool?: Tool }) {
       )}
       {resumeSample && (
         <div className="book-actions">
-          <span>Sample book · Unsaved edits</span>
+          <span>Sample book{sampleDirty && " · Unsaved edits"}</span>
           <button
             className="secondary"
             disabled={busy}
@@ -372,32 +393,32 @@ function Entry({ tool }: { tool?: Tool }) {
           >
             Resume sample
           </button>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              if (
-                await ask(
-                  "Discard unsaved sample edits? Export a copy first to keep them.",
+          {sampleDirty && (
+            <button
+              disabled={busy}
+              onClick={async () => {
+                if (
+                  await ask(
+                    "Discard unsaved sample edits? Export a copy first to keep them.",
+                  )
                 )
-              )
-                discardSample();
-            }}
-          >
-            Discard sample edits
-          </button>
+                  discardSample();
+              }}
+            >
+              Discard sample edits
+            </button>
+          )}
         </div>
       )}
     </>
   );
 }
 export function Workshop({ slug }: { slug: string }) {
-  const { book, setBook } = useContext(Workspace);
+  const { book, workspace } = useContext(Workspace);
   const tool = tools.find((t) => t.id === slug);
   const preview = slug === "ebook-preview";
-  if (tool?.group === "Create" || (tool?.group === "Edit" && book?.creator)) {
-    const article =
-      (book?.creator && tool.group === "Edit" ? book.creator : slug) ===
-      "article-to-epub";
+  if (tool?.group === "Create") {
+    const article = slug === "article-to-epub";
     return (
       <>
         <h1 className="creation-title">
@@ -412,12 +433,12 @@ export function Workshop({ slug }: { slug: string }) {
             ? "Import a public page or paste formatted text. Pasted content stays in this tab. Export before refreshing or closing it."
             : "Write chapters, add images and design a cover. Preview your book and export it as EPUB or KEPUB."}
         </p>
-        <Creator article={article} />
+        <Creator article={article} writing={!!workspace} />
       </>
     );
   }
   if (tool) {
-    if (!book)
+    if (!workspace || !book)
       return (
         <>
           <h1>{tool.title}</h1>
@@ -438,7 +459,7 @@ export function Workshop({ slug }: { slug: string }) {
         key={slug + book.source}
         preview={preview}
         file={book.file}
-        clear={() => setBook(null)}
+        landing={tool.route + "/"}
       />
     );
   }

@@ -122,7 +122,7 @@ test("page turns, nested contents, reading settings and resume", async ({
   await expect(
     frame(page).getByText("The reply", { exact: true }),
   ).toBeInViewport();
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to EPUB Reader").click();
   await page.getByLabel("Open settings").click();
   await page
     .getByRole("button", { name: "Clear all Fuzzy Yeti local data" })
@@ -181,6 +181,7 @@ test("a passage inside one long paragraph survives reflow and workspace changes"
     .setInputFiles(await fixture(false, false, false, text));
   await expect(page.locator(".selected")).toBeVisible();
   await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
+  await page.getByText("Resume EPUB Reader", { exact: true }).click();
   const para = frame(page).locator("p").filter({ hasText: "Passage 1299" });
   await expect(para).toBeAttached();
   const progress = page.getByLabel("Reading progress");
@@ -299,7 +300,7 @@ test("reader migrates old preferences and clears the active position", async ({
   await expect(page.locator(".reader")).toHaveAttribute("data-layout", "Paper");
   await expect(page.locator(".reader")).toHaveAttribute("data-paper", "Sepia");
   await page.getByLabel("Next chapter").click();
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to EPUB Reader").click();
   await page.getByLabel("Open settings").click();
   await page
     .getByRole("button", { name: "Clear saved reading progress" })
@@ -309,6 +310,7 @@ test("reader migrates old preferences and clears the active position", async ({
     .getByRole("button", { name: "Clear saved reading progress" })
     .click();
   await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
+  await page.getByText("Resume EPUB Reader", { exact: true }).click();
   await expect(page.locator(".progress")).toContainText("Page 1 of");
   await expect(frame(page).getByText("First snow")).toBeInViewport();
 });
@@ -319,9 +321,10 @@ test("the passage follows a reordered chapter and falls back after removal", asy
   await page.getByLabel("Book file").setInputFiles(await fixture(false));
   await expect(page.locator(".selected")).toBeVisible();
   await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
+  await page.getByText("Resume EPUB Reader", { exact: true }).click();
   await page.getByLabel("Next chapter").click();
   await expect(page.locator(".running")).toHaveText("Oak");
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to EPUB Reader").click();
   await page.locator(".selected").getByText("Manage Book Chapters").click();
   const editor = page.locator(".editor");
   await editor.getByLabel("Move chapter 2 down").click();
@@ -329,7 +332,7 @@ test("the passage follows a reordered chapter and falls back after removal", asy
   await expect(reordered.locator(".running")).toHaveText("Oak");
   await expect(reordered.getByLabel("Next chapter")).toBeDisabled();
   await returnFromView(reordered, "Return to edits");
-  await editor.getByText("Manage Book Chapters").click();
+  await editor.getByText("Manage Book Chapters", { exact: true }).click();
   await editor.getByLabel("Remove chapter 3").click();
   await page
     .getByRole("dialog")

@@ -23,7 +23,7 @@ test("sample reading and generated preview preserve the edited upload", async ({
   await home(page);
   await page.getByText("Open Sample").click();
   await expect(page.locator(".identity h2")).toHaveText("The Quiet Peak");
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to EPUB Reader").click();
   const selected = page.locator(".selected");
   await expect(selected).toContainText("My edition");
   await expect(selected).toContainText("original.epub");
@@ -37,7 +37,8 @@ test("sample reading and generated preview preserve the edited upload", async ({
   ).toBeVisible();
   await page.getByLabel("Return to writing").click();
   await expect(page.locator(".tiptap")).toContainText("Only in the draft");
-  await page.getByLabel("Back to workshop").click();
+  await page.getByLabel("Back to Create New EPUB").click();
+  await home(page);
   await expect(selected).toContainText("My edition");
   await page.reload();
   await expect(page.locator(".drop")).toBeVisible();

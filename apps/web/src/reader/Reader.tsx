@@ -3,9 +3,10 @@ import { Dialog } from "../dialog";
 import { Workspace } from "../shell";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ReadingReturn } from "../ReadingReturn";
+import { workspaceUrl } from "../workflowNavigation";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
   MonitorSmartphone,
   List,
   Minimize,
@@ -45,11 +46,11 @@ import "./reader.css";
 export default function Reader({
   file: source,
   preview = false,
-  clear,
+  landing,
 }: {
   file: File;
   preview?: boolean;
-  clear: () => void;
+  landing: string;
 }) {
   const { edit, book: selection, converted: output } = useContext(Workspace);
   const requested = useSearchParams().get("converted") === "1";
@@ -108,7 +109,10 @@ export default function Reader({
     return (
       <section className="notice">
         <h2>This conversion is no longer available.</h2>
-        <Link href="/epub-to-kepub/" className="primary">
+        <Link
+          href={workspaceUrl("epub-to-kepub", selection?.source)}
+          className="primary"
+        >
           Convert current book
         </Link>
       </section>
@@ -121,17 +125,23 @@ export default function Reader({
           {error || "Checking the archive on this device."}
         </p>
         {converted ? (
-          <Link className="primary" href="/epub-to-kepub/">
+          <Link
+            className="primary"
+            href={workspaceUrl("epub-to-kepub", selection?.source)}
+          >
             Back to converter
           </Link>
         ) : edited ? (
-          <Link className="primary" href="/edit-epub-metadata/">
+          <Link
+            className="primary"
+            href={workspaceUrl("edit-epub-metadata", selection?.source)}
+          >
             Return to edits
           </Link>
         ) : (
-          <button className="primary" onClick={clear}>
+          <Link className="primary" href={landing}>
             {error ? "Choose another book" : "Cancel"}
-          </button>
+          </Link>
         )}
       </section>
     );
@@ -525,55 +535,11 @@ function ReadingDesk({
       data-paper={prefs.appearance}
     >
       <div className="readerbar">
-        <Link
-          onClick={
-            selection?.readingTab
-              ? (e) => {
-                  e.preventDefault();
-                  window.close();
-                }
-              : undefined
-          }
-          href={
-            converted
-              ? "/epub-to-kepub/"
-              : creator
-                ? "/" + creator + "/"
-                : original
-                  ? "/edit-epub-metadata/"
-                  : "/"
-          }
-          title={
-            converted
-              ? "Back to converter"
-              : creator
-                ? "Return to writing"
-                : original
-                  ? "Return to edits"
-                  : "Back to workshop"
-          }
-          prefetch={false}
-          aria-label={
-            converted
-              ? "Back to converter"
-              : creator
-                ? "Return to writing"
-                : original
-                  ? "Return to edits"
-                  : "Back to workshop"
-          }
-        >
-          <ArrowLeft />
-          <span>
-            {converted
-              ? "Converter"
-              : creator
-                ? "Write"
-                : original
-                  ? "Editor"
-                  : "Workshop"}
-          </span>
-        </Link>
+        <ReadingReturn
+          converted={converted}
+          creator={creator}
+          edited={!!original}
+        />
         <div className="identity">
           <h2 title={book.title}>{book.title}</h2>
           {book.author && <span title={book.author}>{book.author}</span>}
@@ -582,7 +548,10 @@ function ReadingDesk({
           <Link
             className="to-preview"
             prefetch={false}
-            href={converted ? "/ebook-preview/?converted=1" : "/ebook-preview/"}
+            href={workspaceUrl(
+              converted ? "/ebook-preview/?converted=1" : "/ebook-preview/",
+              selection?.source,
+            )}
             aria-label="Device Preview"
             title="Device Preview"
           >

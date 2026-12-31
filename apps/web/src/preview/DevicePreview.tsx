@@ -2,8 +2,9 @@ import { Workspace } from "../shell";
 import { Dialog } from "../dialog";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ReadingReturn } from "../ReadingReturn";
+import { workspaceUrl } from "../workflowNavigation";
 import {
-  ArrowLeft,
   BookOpen,
   BookMarked,
   Tablet,
@@ -73,7 +74,7 @@ export function DevicePreview({
   warning,
   reset,
 }: Props) {
-  const readingTab = useContext(Workspace).book?.readingTab;
+  const selection = useContext(Workspace).book;
   const [left, setLeft] = useState(true),
     [right, setRight] = useState(true);
   const [view, setView] = useState(session.view);
@@ -202,58 +203,24 @@ export function DevicePreview({
   return (
     <div className="preview" data-paper={session.settings.appearance}>
       <header className="preview-head">
-        <Link
-          onClick={
-            readingTab
-              ? (e) => {
-                  e.preventDefault();
-                  window.close();
-                }
-              : undefined
-          }
-          href={
-            converted
-              ? "/epub-to-kepub/"
-              : creator
-                ? "/" + creator + "/"
-                : edited
-                  ? "/edit-epub-metadata/"
-                  : "/"
-          }
-          prefetch={false}
-          aria-label={
-            converted
-              ? "Back to converter"
-              : creator
-                ? "Return to writing"
-                : edited
-                  ? "Return to edits"
-                  : "Back to workshop"
-          }
-        >
-          <ArrowLeft />
-          <span>
-            {converted
-              ? "Converter"
-              : creator
-                ? "Write"
-                : edited
-                  ? "Editor"
-                  : "Workshop"}
-          </span>
-        </Link>
+        <ReadingReturn
+          converted={converted}
+          creator={creator}
+          edited={edited}
+        />
         <div>
           <h2>{book.title}</h2>
           <span>{file.name}</span>
         </div>
         <Link
-          href={
+          href={workspaceUrl(
             converted
               ? "/kepub-reader/?converted=1"
               : /\.kepub(\.epub)?$/i.test(file.name)
                 ? "/kepub-reader/"
-                : "/epub-reader/"
-          }
+                : "/epub-reader/",
+            selection?.source,
+          )}
           prefetch={false}
           aria-label="Read book"
         >

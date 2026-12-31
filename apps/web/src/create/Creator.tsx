@@ -30,24 +30,30 @@ import { articleData, retrieveImage } from "./article";
 import { cleanHTML } from "./content";
 import { prepareCover } from "../editor/cover";
 import { Writing } from "./Writing";
+import { workspaceUrl } from "../workflowNavigation";
 import "./creator.css";
 
-export default function Creator({ article }: { article: boolean }) {
+export default function Creator({
+  article,
+  writing,
+}: {
+  article: boolean;
+  writing: boolean;
+}) {
   const { creation, setCreation, book, setBook } = useContext(Workspace);
   const editor = useRef<Editor | null>(null);
   const [initial] = useState(blank);
+  const [returning, setReturning] = useState(!!creation);
   const state = creation ?? initial;
   const { draft: d, active, past, future } = state,
     c = d.chapters[active];
-  const route: NonNullable<Creation["desk"]> = article
-    ? "article-to-epub"
-    : "text-to-epub";
+  const route = article ? "article-to-epub" : "text-to-epub";
   const router = useRouter();
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [notice, tell] = useState("");
   const cover = useUrl(d.cover);
-  const writing = state.desk === route;
+  const landing = "/" + route + "/";
   const [left, setLeft] = useState(true),
     [right, setRight] = useState(true);
   const [compact, setCompact] = useState(false);
@@ -71,10 +77,14 @@ export default function Creator({ article }: { article: boolean }) {
     else setRight(!right);
   }
   function enter() {
-    setCreation({ ...state, desk: route });
+    tell("");
+    setCreation(state);
+    setReturning(true);
+    router.push(workspaceUrl(route));
   }
   function resetDraft() {
-    setCreation({ ...blank(), desk: route });
+    setCreation(blank());
+    if (!writing) router.push(workspaceUrl(route));
     last.current.key = "";
     fail("");
     tell("");
@@ -191,6 +201,7 @@ export default function Creator({ article }: { article: boolean }) {
           ))
         )
           return;
+        if (signal.aborted || instance.isDestroyed) return;
         if (
           !change(
             {
@@ -204,10 +215,12 @@ export default function Creator({ article }: { article: boolean }) {
             },
             "",
             active,
-            { failed: false, desk: route },
+            { failed: false },
           )
         )
           return;
+        setReturning(true);
+        router.push(workspaceUrl(route));
         record("article_succeeded");
         tell("Article imported. Review the text and any pending images.");
       } catch (e) {
@@ -261,7 +274,7 @@ export default function Creator({ article }: { article: boolean }) {
           });
       } else {
         setBook({ source: "generated", file, format: "EPUB", creator: route });
-        router.push("/" + destination + "/");
+        router.push(workspaceUrl(destination, "generated"));
       }
     });
   }
@@ -463,7 +476,7 @@ export default function Creator({ article }: { article: boolean }) {
         onError={fail}
         undo={undo}
       />
-      {!writing && (
+      {!writing && !(creation && returning) && (
         <button className="primary continue" onClick={enter}>
           Continue to editor
         </button>
@@ -477,7 +490,7 @@ export default function Creator({ article }: { article: boolean }) {
           {error}
         </p>
       )}
-      {(busy || notice) && (
+      {(busy || (writing && notice)) && (
         <div role="status" className="desk-message">
           {busy ? (
             <>
@@ -513,7 +526,10 @@ export default function Creator({ article }: { article: boolean }) {
               <button
                 onClick={async () => {
                   if (
-                    await ask("Discard the current draft and start a new book?")
+                    d === state.saved ||
+                    (await ask(
+                      "Discard the current draft and start a new book?",
+                    ))
                   )
                     resetDraft();
                 }}
@@ -544,10 +560,37 @@ export default function Creator({ article }: { article: boolean }) {
   if (!writing)
     return (
       <section className="creator article-start">
-        {(d.title || d.chapters.length > 1) && (
+        {creation && returning && (
+          <section className="book-actions" aria-label="Existing draft">
+            <strong>Existing draft</strong>
+            <button className="primary" disabled={busy} onClick={enter}>
+              Continue editing
+            </button>
+            <button
+              disabled={busy}
+              onClick={async () => {
+                if (
+                  d !== state.saved &&
+                  !(await ask(
+                    "Discard unsaved changes and start a new article?",
+                    "Discard and start new",
+                  ))
+                )
+                  return;
+                last.current.key = "";
+                setReturning(false);
+                setCreation(undefined);
+                fail("");
+                tell("");
+              }}
+            >
+              Start new article
+            </button>
+          </section>
+        )}
+        {d.chapters.length > 1 && (
           <p>
-            Editing chapter {active + 1} of your current draft. Importing will
-            ask before replacing your work.
+            Current chapter {active + 1} of {d.chapters.length} · {c.title}
           </p>
         )}
         {status}
@@ -562,12 +605,13 @@ export default function Creator({ article }: { article: boolean }) {
       <div className="desk-head">
         <Link
           prefetch={false}
-          href="/"
-          aria-label="Back to workshop"
-          title="Back to workshop"
+          href={landing}
+          aria-label={
+            article ? "Back to Article to EPUB" : "Back to Create New EPUB"
+          }
         >
           <ArrowLeft />
-          <span>Workshop</span>
+          <span>{article ? "Article to EPUB" : "Create New EPUB"}</span>
         </Link>
         <div className="draft-identity">
           <h1 title={d.title}>{d.title.trim() || "Untitled book"}</h1>
@@ -631,7 +675,7 @@ export default function Creator({ article }: { article: boolean }) {
           <button
             disabled={busy}
             onClick={() => {
-              setCreation({ ...state, desk: undefined });
+              router.push(landing);
               tell("");
               fail("");
             }}

@@ -1,5 +1,6 @@
 import { useMemo, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { workspaceUrl } from "../workflowNavigation";
 import {
   ArrowRight,
   BookOpen,
@@ -19,7 +20,7 @@ import "./convert.css";
 
 import { size, useUrl, coverArt } from "../summary";
 export default function Converter({ selection }: { selection: Selection }) {
-  const { edit, setBook, converted, setConverted } = useContext(Workspace);
+  const { edit, converted, setConverted } = useContext(Workspace);
   const edited = edit && edit.current !== edit.initial ? edit : undefined;
   const [input, ready] = useState<Input>(),
     [cover, art] = useState<Blob>(),
@@ -108,6 +109,7 @@ export default function Converter({ selection }: { selection: Selection }) {
   return (
     <section className="converter">
       <div className="eyebrow">Kobo edition</div>
+      <Link href="/epub-to-kepub/">← Back to EPUB to KEPUB</Link>
       <h1>EPUB to KEPUB</h1>
       <p className="intro">
         Prepare a separate copy for your Kobo. Your original stays unchanged.
@@ -135,8 +137,8 @@ export default function Converter({ selection }: { selection: Selection }) {
               <Link
                 href={
                   selection.creator
-                    ? "/" + selection.creator + "/"
-                    : "/edit-epub-metadata/"
+                    ? workspaceUrl(selection.creator)
+                    : workspaceUrl("edit-epub-metadata", selection.source)
                 }
                 prefetch={false}
               >
@@ -177,7 +179,10 @@ export default function Converter({ selection }: { selection: Selection }) {
                 )}
                 <Link
                   className="secondary"
-                  href="/ebook-preview/?converted=1"
+                  href={workspaceUrl(
+                    "/ebook-preview/?converted=1",
+                    selection.source,
+                  )}
                   prefetch={false}
                 >
                   <MonitorSmartphone />
@@ -223,8 +228,8 @@ export default function Converter({ selection }: { selection: Selection }) {
         <Link
           href={
             selection.creator
-              ? "/" + selection.creator + "/"
-              : "/edit-epub-metadata/"
+              ? workspaceUrl(selection.creator)
+              : workspaceUrl("edit-epub-metadata", selection.source)
           }
           prefetch={false}
         >
@@ -232,9 +237,7 @@ export default function Converter({ selection }: { selection: Selection }) {
         </Link>
       )}
       <div className="convert-foot">
-        <button disabled={!!status} onClick={() => setBook(null)}>
-          Choose another book
-        </button>
+        <Link href="/epub-to-kepub/">Choose another book</Link>
         <small>
           Local conversion with{" "}
           <a href="/kepubify/LICENSE.txt" target="_blank" rel="noreferrer">
