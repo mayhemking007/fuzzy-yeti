@@ -470,19 +470,19 @@ nav section:nth-last-child(2) {
   min-height: 40px;
 }
 .filters button[aria-pressed="true"],
-.book-actions a.primary,
-.book-actions a.primary:hover {
+.book-actions .primary,
+.book-actions .primary:hover {
   background: var(--action);
   color: var(--contrast);
   font-weight: 600;
 }
-.book-actions button {
+.book-actions button:not(.primary) {
   border: none;
   padding: 8px 4px;
   color: var(--muted);
   margin-right: 10px;
 }
-.book-actions button:hover,
+.book-actions button:not(.primary):hover,
 .product-footer a:hover {
   text-decoration: underline;
 }

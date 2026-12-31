@@ -1,7 +1,30 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { origin, serve, sample } from "./export";
 test.beforeEach(serve);
 const article = "/article-to-epub/";
+test("Continue editing stays readable in light and dark themes", async ({
+  page,
+}) => {
+  await page.goto(origin + article);
+  await page.locator(".tiptap").fill("Keep this draft");
+  await page.getByRole("button", { name: "Continue to editor" }).click();
+  await page.getByLabel("Back to Article to EPUB").click();
+  const resume = page.getByRole("button", { name: "Continue editing" });
+  await expect(resume).toBeEnabled();
+  const toggle = page.getByLabel("Dark theme");
+  for (const dark of [false, true]) {
+    if ((await toggle.getAttribute("aria-checked")) !== String(dark))
+      await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", String(dark));
+    const scan = await new AxeBuilder({ page })
+      .include(".article-start .book-actions .primary")
+      .withRules(["color-contrast"])
+      .analyze();
+    expect(scan.violations).toEqual([]);
+    expect(scan.passes.map((rule) => rule.id)).toContain("color-contrast");
+  }
+});
 test("Home and All Tools retain their own browser history", async ({
   page,
 }) => {
