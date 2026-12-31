@@ -264,7 +264,16 @@ test("URL import requires replacement confirmation and image consent", async ({
     .getByRole("dialog")
     .getByRole("button", { name: "Continue" })
     .click();
-  await expect(writing(page)).toContainText("A long walk");
+  await expect(page.locator(".writing-desk")).toContainText("A long walk");
+  await expect(page.getByText(/Article imported\./)).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("Continue editing")).toBeVisible();
+  await expect(
+    page.getByText(/Importing will ask|Article imported\./),
+  ).toHaveCount(0);
+  await button(page, "Continue editing").click();
+  await expect(page.locator(".writing-desk")).toContainText("A long walk");
+  await expect(page.getByText(/Article imported\./)).toHaveCount(0);
 
   await expect(field(page, "Author")).toHaveValue("Ada");
   await button(page, "Export EPUB").click();

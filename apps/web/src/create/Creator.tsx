@@ -77,6 +77,7 @@ export default function Creator({
     else setRight(!right);
   }
   function enter() {
+    tell("");
     setCreation(state);
     setReturning(true);
     router.push(workspaceUrl(route));
@@ -489,7 +490,7 @@ export default function Creator({
           {error}
         </p>
       )}
-      {(busy || notice) && (
+      {(busy || (writing && notice)) && (
         <div role="status" className="desk-message">
           {busy ? (
             <>
@@ -587,10 +588,9 @@ export default function Creator({
             </button>
           </section>
         )}
-        {(d.title || d.chapters.length > 1) && (
+        {d.chapters.length > 1 && (
           <p>
-            Editing chapter {active + 1} of your current draft. Importing will
-            ask before replacing your work.
+            Current chapter {active + 1} of {d.chapters.length} · {c.title}
           </p>
         )}
         {status}
