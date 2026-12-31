@@ -276,17 +276,19 @@ function Entry({ tool }: { tool?: Tool }) {
           </Link>
         </p>
       )}
-      <input
-        hidden
-        aria-label="Book file"
-        type="file"
-        ref={input}
-        accept=".epub,.kepub,application/epub+zip"
-        onChange={(e) => {
-          if (e.target.files?.length) void choose(e.target.files);
-          e.target.value = "";
-        }}
-      />
+      {ready && (
+        <input
+          hidden
+          aria-label="Book file"
+          type="file"
+          ref={input}
+          accept=".epub,.kepub,application/epub+zip"
+          onChange={(e) => {
+            if (e.target.files?.length) void choose(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      )}
       {book ? (
         <>
           {tool && !(book.creator && tool.group === "Edit") && (
