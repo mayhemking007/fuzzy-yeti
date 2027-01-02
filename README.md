@@ -6,6 +6,8 @@ Read a book, fix its cover or chapter order, and prepare a copy for Kobo. You ca
 
 ## Try the workshop
 
+Open [Fuzzy Yeti](https://fuzzyyeti.site) in your browser. The public site runs the last approved release. Changes merged into `main` can be newer.
+
 Open **EPUB Reader** and choose **Read sample** to start _The Quiet Peak_, a short story included with Fuzzy Yeti. Use the arrow keys to turn pages and **Aa** to adjust the type, spacing, and reading mode.
 
 Use the theme button to cycle through Paper, Sepia, and Dark. Under **Aa**, choose a Paper, Seamless, or Framed layout and adjust the reading width. Drag the progress slider to move through the book. Fullscreen keeps the theme and navigation controls within reach. Press **Escape** to return.
@@ -99,7 +101,7 @@ Use the request ID to find the API log's `turnstile` diagnostic. A provider reje
 
 #### Production configuration and verification
 
-Treat every domain and address below as an example. Verify ownership and test the public mailbox before publishing. The default contact address in the app does not establish ownership.
+For a separate installation, use your own verified domain and mailbox. The examples below include Fuzzy Yeti’s contact address. Verify forwarding and delivery after configuration changes.
 
 For the static release build set `RELEASE=true`. Use bare HTTPS origins for `NEXT_PUBLIC_SITE_ORIGIN` and `NEXT_PUBLIC_API_ORIGIN`. Supply the approved public `SITE_OPERATOR`, `SITE_JURISDICTION`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and US project `NEXT_PUBLIC_POSTHOG_KEY`. Only the public project key belongs in the bundle. Verify that measurement starts only after consent on the exact website origin and stops on withdrawal. Keep local and CI builds separate from production analytics.
 
@@ -129,7 +131,7 @@ On the configured site, visitors can allow or decline analytics in a non-blockin
 
 Either decision lasts 180 days without automatic renewal. Only acceptance creates a pseudonymous browser ID. A separate session ID changes after 30 minutes without a measured event. Tabs on the same origin share the decision and session when browser storage is available. With blocked storage an explicit choice can last only for the current page. Turning analytics off removes the IDs, remembers the rejection and stops future reporting. Clearing all local data forgets the decision as well. Previously received reports remain subject to the provider's retention policy.
 
-Use the public US PostHog project token only. Disable IP capture, replay, autocapture and unnecessary enrichment in the project. Verify these settings before launch. The app sends allowlisted events directly, without a tracking SDK. Count distinct browser IDs for consenting browsers and use `analytics_session` for session breakdowns. A refresh can generate a page view without creating a new session. Browser IDs cannot measure unique people or total site traffic. Cloudflare Web Analytics is disabled pending a separate review. Leave automatic beacon injection off.
+Use the public US PostHog project token only. Disable IP capture, replay, autocapture and unnecessary enrichment in the project. Verify these settings after releases and configuration changes. The app sends allowlisted events directly, without a tracking SDK. Count distinct browser IDs for consenting browsers and use `analytics_session` for session breakdowns. A refresh can generate a page view without creating a new session. Browser IDs cannot measure unique people or total site traffic. Cloudflare Web Analytics is disabled pending a separate review. Leave automatic beacon injection off.
 
 To verify the banner without contacting PostHog, build the web app with `NEXT_PUBLIC_SITE_ORIGIN=https://workshop.example.org` and `NEXT_PUBLIC_POSTHOG_KEY=phc_fixture` supplied to the build process only. Run `pnpm exec playwright test apps/web/tests/analytics`. The fixture serves that export locally under the synthetic origin and intercepts network requests. Rebuild with your normal local environment before running the standard browser suite.
 
@@ -191,3 +193,5 @@ Run the static-page tests with the same public contact and coffee environment va
 ## Contributing
 
 Create a `feature/*` or `fix/*` branch from an up-to-date `main`. Run the checks above, verify the affected workflow locally, and open a pull request against `main`. The [CI workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`.
+
+Production uses a separate [owner-triggered workflow](.github/workflows/production.yml). It requires the latest approved `main` SHA and successful push CI. It deploys the API to Render, checks health, publishes the static export to Cloudflare Pages and verifies the web revision.
