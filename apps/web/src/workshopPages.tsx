@@ -20,7 +20,7 @@ const principles = [
 
 export function About() {
   return (
-    <article className="editorial journal brand-story">
+    <article className="editorial journal brand-story about-page">
       <header className="yeti-intro">
         <div>
           <h1>
@@ -71,7 +71,7 @@ export function About() {
           can&apos;t stop thinking about?
         </p>
         <p>There&apos;s always room for a conversation.</p>
-        <div className="journal-actions">
+        <div className="journal-actions about-actions">
           <Link
             prefetch={false}
             className="primary"
