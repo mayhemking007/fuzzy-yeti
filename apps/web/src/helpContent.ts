@@ -28,7 +28,7 @@ export const questions: Question[] = [
     category: "reading",
     question: "How do I change the text size or switch to scrolling?",
     answer:
-      "Open Aa in the reader to adjust type, line spacing and margins or switch between pages and scrolling. Set reading defaults in Settings. Reader appearance is independent of the workshop theme.",
+      "Open Aa in the reader to adjust type, line spacing and margins or switch between pages and scrolling. Set reading defaults in Settings. Reader appearance is independent of the app theme.",
     keywords: "font preferences pagination dark mode",
     related: "settings",
   },
@@ -209,7 +209,7 @@ export const questions: Question[] = [
     category: "privacy",
     question: "Is Fuzzy Yeti free? Do I need an account?",
     answer:
-      "All tools are free to use without an account. Supporting the workshop is optional.",
+      "All tools are free to use without an account. Contributions are optional.",
     keywords: "price login cost",
     related: "support",
   },

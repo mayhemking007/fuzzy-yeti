@@ -16,7 +16,7 @@ export function describe(slug: string) {
     ? [tool.title, tool.seoDescription]
     : (pages[slug as keyof typeof pages] ?? [
         "Page missing",
-        "Return to the workshop.",
+        "Return to the home page.",
       ]);
   const canonicalSlug = slug === "feedback" ? "contact" : slug;
   const url = site && site + "/" + (canonicalSlug ? canonicalSlug + "/" : "");

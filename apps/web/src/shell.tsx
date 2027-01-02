@@ -452,7 +452,7 @@ function SessionShell({
             </button>
           )}
         </div>
-        <nav aria-label="Workshop" onScroll={() => setHint(undefined)}>
+        <nav aria-label="Main navigation" onScroll={() => setHint(undefined)}>
           {item("Home", House, "")}
           {item("All Tools", LayoutGrid, "tools")}
           {groups.map((group) => {
@@ -551,7 +551,7 @@ function SessionShell({
                 <div className="crumb">
                   <span>
                     <Link prefetch={false} href="/">
-                      Workshop
+                      Home
                     </Link>{" "}
                     &nbsp; / &nbsp;
                   </span>

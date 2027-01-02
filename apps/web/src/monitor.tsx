@@ -31,21 +31,27 @@ export function TelemetrySettings() {
     return <p>Event counts stay in this tab. External analytics are off.</p>;
   return (
     <div className="analytics-setting">
-      <label>
-        <input
-          type="checkbox"
+      <div className="analytics-setting-row">
+        <div>
+          <strong id="usage-analytics-label">Usage analytics</strong>
+          <p id="usage-analytics-description">
+            Help improve Fuzzy Yeti by sharing information about tool usage,
+            performance and errors. Your books, writing and personal messages
+            are not included.
+          </p>
+          <Link href="/privacy/">Learn more in our Privacy Policy</Link>
+        </div>
+        <button
+          type="button"
           role="switch"
+          aria-checked={state === "accepted"}
+          aria-labelledby="usage-analytics-label"
           aria-describedby="usage-analytics-description"
-          checked={state === "accepted"}
-          onChange={(e) => choose(e.target.checked)}
-        />{" "}
-        Usage analytics
-      </label>
-      <p id="usage-analytics-description">
-        Help improve Fuzzy Yeti by sharing limited usage and performance data.
-        Your books, filenames and writing are never included.
-      </p>
-      <Link href="/privacy/">Learn more in our Privacy Policy</Link>.
+          onClick={() => choose(state !== "accepted")}
+        >
+          <span aria-hidden="true">{state === "accepted" ? "On" : "Off"}</span>
+        </button>
+      </div>
       {isTemporary() && (
         <p role="status">
           Storage is unavailable. This choice applies to this page only.

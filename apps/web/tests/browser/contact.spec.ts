@@ -98,9 +98,7 @@ test("failed attempts keep content and reuse identity until a change or acceptan
   const submit = page.locator(".feedback .primary");
   await submit.click();
   await expect(submit).toBeDisabled();
-  await expect(
-    page.getByText("Need another way to send your message?"),
-  ).toBeVisible();
+  await expect(page.getByText("Something went wrong")).toBeVisible();
   const href = await page.getByText("Send via email").getAttribute("href");
   const params = new URL(href!).searchParams;
   expect(params.get("subject")).toBe("[Fuzzy Yeti · Feedback] Device Preview");

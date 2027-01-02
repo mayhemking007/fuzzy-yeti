@@ -28,29 +28,24 @@ export function ConsentBanner() {
     <section className="analytics-banner" aria-labelledby="analytics-title">
       <header>
         <YetiMascot size={48} variant="friendly" />
-        <h2 id="analytics-title">Help make Fuzzy Yeti better.</h2>
+        <h2 id="analytics-title">Help improve Fuzzy Yeti</h2>
         <button aria-label="Dismiss for this session" onClick={dismiss}>
           <X size={18} />
         </button>
       </header>
       <p>
-        We&apos;d love to know which tools you find useful and where things
-        could work better.
+        We use optional analytics to understand which tools are useful and where
+        things could work better.
       </p>
-      <p>
-        With your permission, we collect limited usage and performance data.
-        Your books, filenames and writing are never included in analytics.
-      </p>
-      <p>
-        You can change your choice anytime in Settings.{" "}
-        <Link href="/privacy/">Read our Privacy Policy</Link>.
-      </p>
+      <p>Your books, files and writing are never included in analytics.</p>
+      <p>You can change your preference anytime in Settings.</p>
+      <Link href="/privacy/">Privacy Policy</Link>
       <div>
         <button className="secondary" onClick={() => choose(false)}>
-          Decline
+          No thanks
         </button>
         <button
-          className="primary"
+          className="secondary"
           onClick={() => {
             choose(true);
             record("page_viewed");

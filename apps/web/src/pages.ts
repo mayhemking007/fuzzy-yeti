@@ -13,7 +13,7 @@ export const pages = {
   ],
   about: [
     "About Fuzzy Yeti",
-    "Meet Sarthak and learn why he built Fuzzy Yeti.",
+    "Meet Fuzzy Yeti, an independent project for people who love books.",
   ],
   changelog: [
     "What’s New",

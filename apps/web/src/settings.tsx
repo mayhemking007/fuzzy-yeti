@@ -40,7 +40,7 @@ export function SettingsPage() {
       () => history.clear(),
     ],
     [
-      "Clear reading progress",
+      "Clear saved reading progress",
       "Forget saved reading positions.",
       () => {
         for (const file of [book?.file, converted])

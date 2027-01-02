@@ -2,23 +2,23 @@ import Link from "next/link";
 import { publicEmail } from "./publicEmail";
 
 const operator = process.env.SITE_OPERATOR ?? "Sarthak Chaturvedi";
-// Set to the date this revision is first published, using YYYY-MM-DD.
-const privacyPublishedOn: string | undefined = undefined;
+const revisedOn = "2027-01-02";
 
 const privacySections = [
   ["books", "Your books and files"],
-  ["browser", "What we save in your browser"],
-  ["servers", "When we use our servers"],
+  ["browser", "Information we process"],
   ["feedback", "Contact and feedback"],
   ["analytics", "Optional analytics"],
   ["choices", "Your privacy choices"],
   ["services", "Third-party services"],
-  ["contact", "Contact"],
+  ["contact", "Contact us"],
 ] as const;
 
 function PolicyContact() {
   return (
     <p>
+      Fuzzy Yeti
+      <br />
       {operator}
       <br />
       <a href={"mailto:" + publicEmail}>{publicEmail}</a>
@@ -34,12 +34,7 @@ export function PrivacyPolicy() {
         Your books are yours. Here&apos;s what Fuzzy Yeti keeps on your device,
         what it needs to process online, and what you can choose to share.
       </p>
-      {privacyPublishedOn && (
-        <p>
-          Last updated{" "}
-          <time dateTime={privacyPublishedOn}>{privacyPublishedOn}</time>
-        </p>
-      )}
+      <RevisionDate />
       <nav aria-label="Privacy Policy contents">
         <ul>
           {privacySections.map(([id, heading]) => (
@@ -61,7 +56,7 @@ export function PrivacyPolicy() {
         refreshing or closing the tab. Files you download stay on your device.
       </p>
       <h2 id="browser" tabIndex={-1}>
-        What we save in your browser
+        Information we process
       </h2>
       <p>
         Fuzzy Yeti remembers your reading settings, app appearance, sidebar
@@ -69,10 +64,7 @@ export function PrivacyPolicy() {
         searches you submit. You can manage or clear this information in
         Settings.
       </p>
-      <h2 id="servers" tabIndex={-1}>
-        When we use our servers
-      </h2>
-      <p>
+      <p id="servers" tabIndex={-1}>
         If you import a public article, our server receives the link and fetches
         the page. It also fetches remote images when you request them. Use
         public links and avoid links that include passwords, access tokens or
@@ -89,42 +81,41 @@ export function PrivacyPolicy() {
         Contact and feedback
       </h2>
       <p>
-        When you submit the contact form, Resend delivers your message and the
-        information you provide to my inbox. Cloudflare Turnstile helps protect
-        the form from spam. Messages may be retained by the delivery provider
-        and in my inbox to respond to enquiries, investigate problems and
-        improve Fuzzy Yeti.
+        When you submit the contact form, we process your message and the
+        information you provide to deliver it and prevent spam. The delivery
+        provider may retain messages. We may keep them in the inbox to respond,
+        investigate problems and improve Fuzzy Yeti.
       </p>
       <p>
         A message and a contact reason are required. Your name and, where
         offered, the tool you used are optional. A reply email is optional
-        except for partnership enquiries. If you email me directly, you use your
+        except for partnership enquiries. If you email us directly, you use your
         own email provider.
       </p>
       <h2 id="analytics" tabIndex={-1}>
         Optional analytics
       </h2>
       <p>
-        With your permission, Fuzzy Yeti uses PostHog in the United States to
-        understand which pages and tools people use and where things go wrong.
-        Reports can include actions, file formats, performance ranges and error
-        categories. They exclude book titles and contents, filenames, personal
-        writing, article URLs, contact messages, stack traces and recordings.
+        With your permission, we use analytics to understand which pages and
+        tools people use and where things go wrong. Reports can include actions,
+        file formats, performance ranges and error categories. They exclude book
+        titles and contents, filenames, personal writing, article URLs, contact
+        messages, stack traces and recordings.
       </p>
       <p>
         A random browser identifier lets us recognize return visits for up to
         180 days. A separate session identifier groups actions during a visit
         and expires after 30 minutes of inactivity. These identifiers are
         pseudonymous, meaning they link activity without using your name.
-        Analytics requests also expose connection details to PostHog.
+        Analytics requests also expose connection details to the analytics
+        provider.
       </p>
       <p>
         Your browser remembers either consent choice for 180 days. Declining
         does not store an analytics identifier. If browser storage is
-        unavailable, your choice may only last for the current page. PostHog
-        stores reports separately, so they may remain after the identifiers
-        expire in your browser. Analytics is processed in the United States,
-        which may be outside your country.
+        unavailable, your choice may only last for the current page. The
+        analytics provider stores reports separately, so they may remain after
+        the identifiers expire in your browser.
       </p>
       <h2 id="choices" tabIndex={-1}>
         Your privacy choices
@@ -141,12 +132,16 @@ export function PrivacyPolicy() {
       </p>
       <p>
         Clearing local data or withdrawing consent does not automatically delete
-        information already held by a provider or in my inbox. Email me to ask
-        about access to or deletion of personal information.
+        information already held by a provider or in the contact inbox. Email us
+        to ask about access to or deletion of personal information.
       </p>
       <h2 id="services" tabIndex={-1}>
         Third-party services
       </h2>
+      <p>
+        Fuzzy Yeti uses third-party services to operate the website, deliver
+        messages, prevent abuse and understand how the tools are used.
+      </p>
       <ul>
         <li>
           <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>{" "}
@@ -167,24 +162,36 @@ export function PrivacyPolicy() {
           contact form messages.
         </li>
         <li>
-          <a href="https://posthog.com/privacy">PostHog</a> processes analytics
-          when you opt in.
+          <a href="https://posthog.com/privacy">PostHog</a> processes optional
+          usage analytics in the United States.
         </li>
       </ul>
       <p>
+        These providers process information necessary to provide their services.
+        Some information may be processed outside your country of residence.
+      </p>
+      <p>
         <a href="https://buymeacoffee.com/privacy-policy">Buy Me a Coffee</a> is
         a separate website you can choose to visit through a support link. Its
-        own privacy policy applies when you visit or donate.
+        own terms and privacy policy apply when you visit or contribute.
       </p>
       <h2 id="contact" tabIndex={-1}>
-        Contact
+        Contact us
       </h2>
       <p>
-        For questions about privacy or personal information, contact me at the
-        address below.
+        For questions about this policy or your personal information, please
+        contact:
       </p>
       <PolicyContact />
     </article>
+  );
+}
+
+function RevisionDate() {
+  return (
+    <p>
+      Last updated <time dateTime={revisedOn}>January 2, 2027</time>
+    </p>
   );
 }
 
@@ -196,6 +203,7 @@ export function TermsOfUse() {
         Fuzzy Yeti gives you tools to read, edit, create, preview and convert
         ebooks.
       </p>
+      <RevisionDate />
       <h2>Your books and writing</h2>
       <p>
         You keep any rights you hold in the books and writing you bring to Fuzzy
@@ -210,7 +218,7 @@ export function TermsOfUse() {
         public articles you have permission to use, and follow the source
         website’s terms. Do not bypass paywalls or DRM.
       </p>
-      <h2>Saving and checking your work</h2>
+      <h2>Your files and work</h2>
       <p>
         Working files and drafts are temporary. Keep your original files and
         export your work before refreshing or closing the tab. Check the
@@ -218,18 +226,18 @@ export function TermsOfUse() {
         and a device preview only approximates how the result will look on a
         real device.
       </p>
-      <h2>Using the service responsibly</h2>
+      <h2>Acceptable use</h2>
       <p>
         Use Fuzzy Yeti lawfully. Do not interfere with the service, evade its
         limits, misuse the import tools or submit harmful content.
       </p>
-      <h2>Donations and other websites</h2>
+      <h2>Voluntary support and external services</h2>
       <p>
-        Donations are voluntary. You can use the tools without donating.
-        External websites, including any donation provider, set their own terms
-        and privacy policies.
+        Contributions are voluntary. Everyone can use the tools for free.
+        External services, including Buy Me a Coffee, have their own terms and
+        privacy policies.
       </p>
-      <h2>Availability and limitations</h2>
+      <h2>Service availability and limitations</h2>
       <p>
         Tools may change or become unavailable. Fuzzy Yeti does not guarantee
         uninterrupted access, conversion accuracy or compatibility with a
@@ -237,7 +245,7 @@ export function TermsOfUse() {
         mandatory consumer rights.
       </p>
       {process.env.SITE_JURISDICTION && <p>{process.env.SITE_JURISDICTION}</p>}
-      <h2>Contact</h2>
+      <h2>Contact us</h2>
       <PolicyContact />
     </article>
   );

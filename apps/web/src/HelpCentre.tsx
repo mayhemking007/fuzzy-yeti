@@ -43,7 +43,7 @@ export function HelpCentre() {
       <header className="yeti-intro">
         <div>
           <h1>How can we help?</h1>
-          <p className="intro">Find your way around the workshop.</p>
+          <p className="intro">Find answers about Fuzzy Yeti and its tools.</p>
         </div>
         <YetiMascot variant="curious" size={112} />
       </header>

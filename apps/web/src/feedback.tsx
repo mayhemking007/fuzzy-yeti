@@ -404,7 +404,7 @@ export function Contact() {
         {fallback && !busy && (
           <section className="contact-fallback">
             <div role="alert">
-              <h3>Need another way to send your message?</h3>
+              <h3>Something went wrong</h3>
               <p>
                 {failureMessage(failure, Boolean(!token && siteKey))} Your
                 message is still here, and you can send it directly by email

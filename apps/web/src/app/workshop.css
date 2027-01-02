@@ -1463,58 +1463,46 @@ html:has(.analytics-banner) {
 .analytics-banner > p:last-of-type {
   color: var(--muted);
 }
-.analytics-setting label {
+.analytics-setting-row {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  flex-direction: row-reverse;
   gap: 12px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
 }
-.analytics-setting input[role="switch"] {
-  appearance: none;
+.analytics-setting-row div {
+  min-width: 0;
+}
+.analytics-setting-row button {
   flex: none;
-  width: 48px;
-  height: 28px;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 6px 10px;
+  gap: 7px;
   border: 1px solid var(--muted);
   border-radius: 999px;
   background: var(--paper);
-  cursor: pointer;
-  display: inline-grid;
-  align-items: center;
-  padding: 3px;
 }
-.analytics-setting input[role="switch"]:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-.analytics-setting input[role="switch"]::before {
+.analytics-setting-row button::before {
   content: "";
-  width: 20px;
-  height: 20px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
   border-radius: 50%;
-  background: var(--muted);
 }
-.analytics-setting input[role="switch"]:checked {
+.analytics-setting-row button[aria-checked="true"] {
+  color: var(--contrast);
   background: var(--action);
-  justify-items: end;
+  flex-direction: row-reverse;
 }
-.analytics-setting input[role="switch"]:checked::before {
-  background: var(--contrast);
-}
-@media (forced-colors: active) {
-  .analytics-setting input[role="switch"] {
-    appearance: auto;
-  }
-  .analytics-setting input[role="switch"]::before {
-    content: none;
-  }
+.analytics-setting-row button[aria-checked="true"]::before {
+  background: currentColor;
 }
 .policy {
   max-width: 66ch;
   line-height: 1.65;
+}
+.policy #servers {
+  scroll-margin-block-start: 88px;
 }
 .policy h2 {
   margin-block: 1.6em 0.4em;
@@ -1566,5 +1554,40 @@ html:has(.analytics-banner) {
   .policy nav ul,
   .about-principles {
     grid-template-columns: 1fr;
+  }
+}
+
+.brand-story {
+  max-width: 760px;
+}
+.brand-story > section {
+  border-top: 1px solid var(--rule);
+  padding-block: 22px;
+}
+.brand-story > section > p {
+  max-width: 62ch;
+}
+.brand-story .support-feature {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 28px);
+  margin-bottom: 20px;
+}
+.brand-story .about-principles dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-story .about-principles dt svg {
+  color: var(--action);
+}
+.analytics-banner > div button {
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .brand-story .support-feature img {
+    width: 82px;
+    height: auto;
   }
 }

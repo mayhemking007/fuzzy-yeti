@@ -22,14 +22,14 @@ test("no collection until consent, same browser across tabs, immediate withdrawa
     });
   });
   const banner = page.getByRole("region", {
-    name: "Help make Fuzzy Yeti better.",
+    name: "Help improve Fuzzy Yeti",
   });
   await expect(banner).toBeVisible();
   await page.evaluate(() => localStorage.setItem("fy-metrics", "yes"));
   await page.goto(site + "/epub-reader/?private=Secret#secret");
   await expect(banner).toBeVisible();
   expect(reports).toHaveLength(0);
-  await banner.getByText("Decline").click();
+  await banner.getByRole("button", { name: "No thanks" }).click();
   await page.reload();
   await expect(banner).toHaveCount(0);
   expect(
@@ -54,7 +54,8 @@ test("no collection until consent, same browser across tabs, immediate withdrawa
   expect(new Set(reports.map((e) => e.distinct_id))).toEqual(new Set([id]));
   expect(reports.filter((e) => e.event === "session_started")).toHaveLength(1);
   expect(reports.some((e) => e.event === "return_visit")).toBe(false);
-  await toggle.uncheck();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
   const stopped = reports.length;
   await page.goto(site + "/settings/");
   await expect(
@@ -64,7 +65,7 @@ test("no collection until consent, same browser across tabs, immediate withdrawa
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     id,
   );
-  await toggle.check();
+  await toggle.click();
   await expect(
     page.getByRole("switch", { name: "Usage analytics" }),
   ).toBeChecked();
