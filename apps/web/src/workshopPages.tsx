@@ -9,82 +9,80 @@ export function About() {
     <article className="editorial journal">
       <header className="yeti-intro">
         <div>
-          <div className="eyebrow">About Fuzzy Yeti</div>
           <h1>
             Meet <em>Fuzzy Yeti.</em>
           </h1>
-          <p>
-            Read an ebook, mend its cover, turn an essay into an EPUB or prepare
-            a copy for your Kobo. Fuzzy Yeti brings those small jobs together in
-            your browser.
-          </p>
+          <p>A little corner of the internet for people who love books.</p>
         </div>
         <YetiMascot variant="friendly" size={176} />
       </header>
       <section className="essay">
-        <h2>Why a workshop?</h2>
+        <h2>How it started</h2>
         <div>
           <p>
-            Sometimes all you want is to fix a misspelled author name. Other
-            days you’ve saved a long article and would rather read it in a
-            chair, away from a dozen open tabs.
+            Hi, I&apos;m Sarthak. I&apos;m a software engineer who enjoys
+            reading and building things.
           </p>
           <p>
-            Each task is simple. Finding a different program for each one,
-            learning it and moving files between them can take longer than the
-            work itself. Here, you can carry a book from one tool to the next.
+            As someone who reads on a Kobo, I often find myself wanting to turn
+            an interesting article into an ebook, fix a book cover or make a
+            small change to an EPUB. Simple tasks that somehow end up involving
+            several different tools.
           </p>
+          <p>So I decided to build a place where I could do all of them.</p>
+          <p>That&apos;s how Fuzzy Yeti came to be.</p>
         </div>
       </section>
       <section className="essay">
-        <h2>What matters here</h2>
-        <div>
-          <p>
-            Your books belong to you. Work on a copy, keep the original and
-            choose what to take away. You can start without an account.
-          </p>
-          <p>
-            When it’s time to read, the workshop steps aside. Set the type and
-            spacing you like, then give the page your full attention.
-          </p>
-        </div>
-      </section>
-      <section className="essay">
-        <h2>What leaves your browser?</h2>
-        <div>
-          <p>
-            Book files, pasted text and drafts stay in this tab. Export your
-            work before closing or refreshing it. If you ask to import a public
-            article, our server receives its address and fetches the page.
-          </p>
-          <Link prefetch={false} href="/privacy">
-            Read the privacy policy <ArrowRight />
-          </Link>
-        </div>
+        <h2>A few things that matter here</h2>
+        <dl className="about-principles">
+          <div>
+            <dt>Your books are yours.</dt>
+            <dd>Most tools work directly in your browser.</dd>
+          </div>
+          <div>
+            <dt>No accounts needed.</dt>
+            <dd>Just open a book and get started.</dd>
+          </div>
+          <div>
+            <dt>Made for readers.</dt>
+            <dd>Useful tools without unnecessary complexity.</dd>
+          </div>
+          <div>
+            <dt>Independently built.</dt>
+            <dd>Made with curiosity and a love for reading.</dd>
+          </div>
+        </dl>
       </section>
       <section className="essay">
         <h2>Still taking shape</h2>
         <div>
           <p>
-            What slowed you down? What would make your next book easier to
-            prepare?{" "}
-            <Link prefetch={false} href="/contact/?reason=bug">
-              Report a problem
-            </Link>{" "}
-            or{" "}
-            <Link prefetch={false} href="/contact/?reason=feature">
-              suggest a feature
-            </Link>{" "}
-            to help guide the next improvement.
+            Fuzzy Yeti is a small, growing project. There are more tools
+            I&apos;d like to build, things I&apos;d like to improve and probably
+            a few problems I haven&apos;t discovered yet.
+          </p>
+          <p>
+            If you have an idea, found something that doesn&apos;t work, or just
+            want to recommend a good book, I&apos;d love to hear from you.
           </p>
           <div className="journal-actions">
-            <Link prefetch={false} className="primary" href="/tools">
-              Explore all tools <ArrowRight />
+            <Link
+              prefetch={false}
+              className="primary"
+              href="/contact/?reason=hello"
+            >
+              Say hello <ArrowRight aria-hidden="true" />
             </Link>
-            <Link prefetch={false} href="/support">
-              Support the workshop
+            <Link prefetch={false} href="/support/">
+              Support Fuzzy Yeti
             </Link>
           </div>
+          <p>
+            <Link prefetch={false} href="/privacy/">
+              Privacy Policy
+            </Link>
+          </p>
         </div>
       </section>
     </article>
@@ -96,14 +94,13 @@ export function Support() {
     <article className="editorial journal">
       <header className="yeti-intro">
         <div>
-          <div className="eyebrow">Support Fuzzy Yeti</div>
           <h1>
-            Keep the workshop <em>going.</em>
+            Support <em>Fuzzy Yeti.</em>
           </h1>
           <p>
             Fuzzy Yeti is an independent collection of tools for readers and
-            writers. Every tool is free to use. If the workshop has been useful
-            to you, here are a few ways to help keep it going.
+            writers. Every tool is free to use. If Fuzzy Yeti has been useful to
+            you, here are a few ways to support it.
           </p>
         </div>
         <YetiMascot variant="coffee-lover" size={160} />
@@ -117,7 +114,7 @@ export function Support() {
         <div>
           <p>
             Know someone who reads on a Kobo or saves essays for later? Share
-            the workshop with them. The link includes no book or draft.
+            Fuzzy Yeti with them. The link includes no book or draft.
           </p>
           <Share />
         </div>

@@ -105,12 +105,10 @@ test("system theme and independent reader settings, scoped resets", async ({
   });
   await page.reload();
   await expect(page.getByLabel("Reading theme")).toHaveValue("Sepia");
-  await page
-    .getByRole("button", { name: "Clear saved reading progress" })
-    .click();
+  await page.getByRole("button", { name: "Clear reading progress" }).click();
   await page
     .getByRole("dialog")
-    .getByText("Clear saved reading progress", { exact: true })
+    .getByText("Clear reading progress", { exact: true })
     .last()
     .click();
   await expect
@@ -278,7 +276,7 @@ test("footer opens support and shares only the workshop root when clipboard is b
     .getByRole("link", { name: "Support Fuzzy Yeti" })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Keep the workshop going.",
+    "Support Fuzzy Yeti.",
   );
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {

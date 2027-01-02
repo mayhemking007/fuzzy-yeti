@@ -34,18 +34,18 @@ export function TelemetrySettings() {
       <label>
         <input
           type="checkbox"
+          role="switch"
+          aria-describedby="usage-analytics-description"
           checked={state === "accepted"}
           onChange={(e) => choose(e.target.checked)}
         />{" "}
-        Product analytics
+        Usage analytics
       </label>
-      <p>
-        Share tool usage, performance and error categories with PostHog (US). A
-        random browser ID recognizes return visits for up to 180 days. Turning
-        this off removes the ID and stops future reports. No books, writing,
-        filenames or contact messages are included.{" "}
-        <Link href="/privacy/">Privacy Policy</Link>
+      <p id="usage-analytics-description">
+        Help improve Fuzzy Yeti by sharing limited usage and performance data.
+        Your books, filenames and writing are never included.
       </p>
+      <Link href="/privacy/">Learn more in our Privacy Policy</Link>.
       {isTemporary() && (
         <p role="status">
           Storage is unavailable. This choice applies to this page only.

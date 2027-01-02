@@ -45,7 +45,7 @@ const entries = [
     keywords: "kobo kindle screen grayscale",
     inputs: ["EPUB", "KEPUB"],
     Icon: Tablet,
-    detail: "Approximate the layout on different screen sizes.",
+    detail: "Preview your book on different screen sizes.",
   },
   {
     group: "Edit",
@@ -89,7 +89,7 @@ const entries = [
     keywords: "blog web url paste",
     inputs: ["URL", "Text"],
     Icon: Newspaper,
-    detail: "Paste an article or import a public page.",
+    detail: "Turn a public article or pasted text into an ebook.",
   },
   {
     group: "Create",
@@ -105,7 +105,7 @@ const entries = [
     keywords: "write text manuscript",
     inputs: ["Text"],
     Icon: PenLine,
-    detail: "Turn your writing into a book.",
+    detail: "Turn your writing into an ebook.",
   },
   {
     group: "Convert",
@@ -116,14 +116,13 @@ const entries = [
     keywords: "kobo convert",
     inputs: ["EPUB"],
     Icon: ArrowLeftRight,
-    detail: "Prepare an EPUB for a Kobo reader.",
+    detail: "Convert an EPUB to KEPUB for Kobo.",
   },
 ] as const;
 export const tools = entries.map((t) => ({
   ...t,
   route: "/" + t.id,
-  seoDescription:
-    t.detail + " Work with ebooks in Fuzzy Yeti’s browser workshop.",
+  seoDescription: t.detail + " Use this tool in your browser with Fuzzy Yeti.",
   processing:
     t.id === "article-to-epub" ? "Local paste · Server import" : "On device",
 }));

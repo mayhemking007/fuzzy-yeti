@@ -28,7 +28,7 @@ const choices = {
     icon: Hand,
     option: "Just saying hello",
     label: "Just saying hello",
-    heading: "Send a little hello.",
+    heading: "Say hello.",
     placeholder: "What's on your mind?",
     submit: "Send a note",
   },
@@ -61,7 +61,7 @@ const choices = {
     option: "Want to work together?",
     label: "Partnership or sponsorship",
     heading: "Let's work together.",
-    placeholder: "Tell me a little about your idea.",
+    placeholder: "Tell me about your idea.",
     submit: "Get in touch",
   },
 };
@@ -404,7 +404,7 @@ export function Contact() {
         {fallback && !busy && (
           <section className="contact-fallback">
             <div role="alert">
-              <h3>A little hiccup.</h3>
+              <h3>Need another way to send your message?</h3>
               <p>
                 {failureMessage(failure, Boolean(!token && siteKey))} Your
                 message is still here, and you can send it directly by email

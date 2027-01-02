@@ -302,7 +302,7 @@ function Entry({ tool }: { tool?: Tool }) {
           <Selected replace={replace} busy={busy} />
           {!resumeSample && (
             <button disabled={!ready || busy} onClick={() => void choose()}>
-              <BookOpen /> Open Sample
+              <BookOpen /> Try a sample book
             </button>
           )}
         </>
@@ -348,8 +348,9 @@ function Entry({ tool }: { tool?: Tool }) {
               </button>
               <small>
                 <LockKeyhole />
-                Your book stays on this device
+                Your book stays on this device.
               </small>
+              {!tool && <small>No account required.</small>}
             </section>
           </div>
           <section className="sample">
@@ -377,7 +378,7 @@ function Entry({ tool }: { tool?: Tool }) {
                 onClick={() => void choose()}
               >
                 <BookOpen />
-                {tool?.sampleAction ?? "Open Sample"}
+                {tool?.sampleAction ?? "Try a sample book"}
               </button>
             )}
           </section>

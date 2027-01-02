@@ -11,7 +11,7 @@ export const labels: Record<string, string> = {
   support: "Support Fuzzy Yeti",
   privacy: "Privacy Policy",
   terms: "Terms",
-  licenses: "Licenses",
+  licenses: "Open Source & Licenses",
   changelog: "What’s New",
 };
 function links(...ids: string[]) {
@@ -33,7 +33,7 @@ export function Footer() {
           <BrandMark size={26} loading="lazy" />
           Fuzzy Yeti
         </Link>
-        <p>Thoughtfully crafted tools for people who love reading.</p>
+        <p>A collection of tools for people who love books.</p>
         <p>Books stay on your device. Public URL imports use our server.</p>
       </div>
       <div>

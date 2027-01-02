@@ -139,7 +139,7 @@ test("sample history never substitutes the upload", async ({ page }) => {
     buffer: sample,
   });
   await expect(page.locator(".selected")).toContainText("upload.epub");
-  await page.getByText("Open Sample").click();
+  await page.getByText("Try a sample book").click();
   await expect(page.locator(".reader")).toBeVisible();
   await page.getByLabel("Back to EPUB Reader").click();
   await expect(page.locator(".selected")).toContainText("upload.epub");

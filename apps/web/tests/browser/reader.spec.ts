@@ -302,12 +302,10 @@ test("reader migrates old preferences and clears the active position", async ({
   await page.getByLabel("Next chapter").click();
   await page.getByLabel("Back to EPUB Reader").click();
   await page.getByLabel("Open settings").click();
-  await page
-    .getByRole("button", { name: "Clear saved reading progress" })
-    .click();
+  await page.getByRole("button", { name: "Clear reading progress" }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Clear saved reading progress" })
+    .getByRole("button", { name: "Clear reading progress" })
     .click();
   await page.locator("aside").getByText("EPUB Reader", { exact: true }).click();
   await page.getByText("Resume EPUB Reader", { exact: true }).click();

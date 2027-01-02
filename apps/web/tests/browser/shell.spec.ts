@@ -52,7 +52,7 @@ test("local file, error recovery, cancellation and workspace continuity", async 
   expect(leaks).toEqual([]);
 });
 test("sample, drag and drop, and theme persistence", async ({ page }) => {
-  await page.getByText("Open Sample").click();
+  await page.getByText("Try a sample book").click();
   await page.getByLabel("Back to EPUB Reader").click();
   await page.locator("aside").getByText("Home", { exact: true }).click();
   await expect(page.locator(".selected")).toHaveCount(0);

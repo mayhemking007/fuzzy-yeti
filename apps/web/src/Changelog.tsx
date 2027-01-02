@@ -5,7 +5,7 @@ export function Changelog() {
     <article className="editorial journal releases">
       <header>
         <h1>What’s new.</h1>
-        <p>Little improvements from the workshop.</p>
+        <p>New tools, small improvements and everything in between.</p>
       </header>
       {releases.map((release) => (
         <section key={release.version ?? release.title} className="essay">
@@ -25,7 +25,7 @@ export function Changelog() {
             )}
             {(
               [
-                ["New features", release.features],
+                [release.featuresHeading ?? "New features", release.features],
                 ["Improvements", release.improvements],
                 ["Bug fixes", release.fixes],
               ] as const

@@ -21,7 +21,7 @@ test("sample reading and generated preview preserve the edited upload", async ({
     .getByLabel("Title", { exact: true })
     .fill("My edition");
   await home(page);
-  await page.getByText("Open Sample").click();
+  await page.getByText("Try a sample book").click();
   await expect(page.locator(".identity h2")).toHaveText("The Quiet Peak");
   await page.getByLabel("Back to EPUB Reader").click();
   const selected = page.locator(".selected");
@@ -69,7 +69,7 @@ test("sample edits can be resumed and discarded independently of uploads", async
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(discard).toHaveCount(0);
   await expect(page.locator(".selected")).toContainText("original.epub");
-  await page.getByText("Open Sample").click();
+  await page.getByText("Try a sample book").click();
   await expect(page.locator(".identity h2")).toHaveText("The Quiet Peak");
 });
 test("search and reader overlays dismiss on backdrop and restore focus", async ({
@@ -80,7 +80,7 @@ test("search and reader overlays dismiss on backdrop and restore focus", async (
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.mouse.click(4, 4);
   await expect(search).toBeFocused();
-  await page.getByText("Open Sample").click();
+  await page.getByText("Try a sample book").click();
   await page.getByLabel("Contents", { exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.mouse.click(4, 4);

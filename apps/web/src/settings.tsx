@@ -36,12 +36,12 @@ export function SettingsPage() {
   const actions = [
     [
       "Clear search history",
-      "Remove recent tool and page searches.",
+      "Remove your recent searches.",
       () => history.clear(),
     ],
     [
-      "Clear saved reading progress",
-      "Forget saved book positions in this browser.",
+      "Clear reading progress",
+      "Forget saved reading positions.",
       () => {
         for (const file of [book?.file, converted])
           if (file) delete previewFor(file).mark;
@@ -50,7 +50,7 @@ export function SettingsPage() {
     ],
     [
       "Reset reading preferences",
-      "Restore reading appearance, type and layout defaults.",
+      "Restore default reading settings.",
       () => {
         clearReader("preferences");
         update(defaults);
@@ -58,7 +58,7 @@ export function SettingsPage() {
     ],
     [
       "Reset application preferences",
-      "Restore light mode and expanded navigation.",
+      "Restore default appearance and navigation.",
       () => reset(false),
     ],
     [
