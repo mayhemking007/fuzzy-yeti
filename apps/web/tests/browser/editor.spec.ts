@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page, type Request } from "@playwright/test";
 import { returnFromView, openView, serve, origin } from "./export";
 import { fixture } from "./fixture";
 import { openBook } from "@fuzzy-yeti/epub-core";
@@ -35,6 +35,12 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
         kobo = kind === "KEPUB";
       await page.goto(origin + "/edit-epub-metadata/");
       const outside: string[] = [];
+      const reloads: string[] = [];
+      const trackReloads = (r: Request) => {
+        if (r.isNavigationRequest() && r.frame() === page.mainFrame())
+          reloads.push(r.url());
+      };
+      page.on("request", trackReloads);
       page.on("request", (r) => {
         if (
           new URL(r.url()).origin !== origin ||
@@ -109,6 +115,8 @@ for (const kind of ["EPUB2", "EPUB3", "KEPUB"])
       await expect(
         editor(page).getByLabel("Title", { exact: true }),
       ).toHaveValue("Leaves & Light");
+      expect(reloads).toEqual([]);
+      page.off("request", trackReloads);
       await page.goto(origin + "/epub-reader/");
       await selectBook(page, {
         name,

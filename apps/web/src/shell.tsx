@@ -176,8 +176,11 @@ function SessionShell({
           : uploaded;
   const { book, edit, setEdit, converted, setConverted, dirty } = session;
   useEffect(() => {
+    // The Suspense fallback has no route parameters and can unmount during
+    // hydration. Only the routed workspace may consume the one-time snapshot.
     if (
       active?.group !== "Read" ||
+      view !== viewFor(path) ||
       location.hash !== "#reading" ||
       !window.opener
     )
