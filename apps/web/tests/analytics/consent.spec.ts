@@ -21,13 +21,15 @@ test("no collection until consent, same browser across tabs, immediate withdrawa
       body: "{}",
     });
   });
-  const banner = page.getByRole("region", { name: "Help improve Fuzzy Yeti" });
+  const banner = page.getByRole("region", {
+    name: "Help improve Fuzzy Yeti",
+  });
   await expect(banner).toBeVisible();
   await page.evaluate(() => localStorage.setItem("fy-metrics", "yes"));
   await page.goto(site + "/epub-reader/?private=Secret#secret");
   await expect(banner).toBeVisible();
   expect(reports).toHaveLength(0);
-  await banner.getByText("No thanks").click();
+  await banner.getByRole("button", { name: "No thanks" }).click();
   await page.reload();
   await expect(banner).toHaveCount(0);
   expect(
@@ -36,8 +38,10 @@ test("no collection until consent, same browser across tabs, immediate withdrawa
   expect(reports).toHaveLength(0);
   const settings = await context.newPage();
   await settings.goto(site + "/settings/");
-  const toggle = settings.getByRole("checkbox", { name: "Product analytics" });
-  await toggle.check();
+  const toggle = settings.getByRole("switch", { name: "Usage analytics" });
+  await expect(toggle).not.toBeChecked();
+  await toggle.press("Space");
+  await expect(toggle).toBeChecked();
   await page.reload();
   await expect
     .poll(() => reports.some((e) => e.event === "tool_entry"))
@@ -50,19 +54,20 @@ test("no collection until consent, same browser across tabs, immediate withdrawa
   expect(new Set(reports.map((e) => e.distinct_id))).toEqual(new Set([id]));
   expect(reports.filter((e) => e.event === "session_started")).toHaveLength(1);
   expect(reports.some((e) => e.event === "return_visit")).toBe(false);
-  await toggle.uncheck();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
   const stopped = reports.length;
   await page.goto(site + "/settings/");
   await expect(
-    page.getByRole("checkbox", { name: "Product analytics" }),
+    page.getByRole("switch", { name: "Usage analytics" }),
   ).not.toBeChecked();
   expect(reports).toHaveLength(stopped);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(
     id,
   );
-  await toggle.check();
+  await toggle.click();
   await expect(
-    page.getByRole("checkbox", { name: "Product analytics" }),
+    page.getByRole("switch", { name: "Usage analytics" }),
   ).toBeChecked();
   expect(
     await page.evaluate(() => localStorage.getItem("fy-analytics")),
@@ -95,7 +100,7 @@ test("narrow dark layout, opt in and analytics outage", async ({
 }, info) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.getByRole("switch", { name: "Dark theme" }).first().click();
-  const button = page.getByRole("button", { name: "Allow analytics" });
+  const button = page.getByRole("button", { name: "Accept" });
   await expect(button).toBeInViewport();
   await page.screenshot({ path: info.outputPath("mobile.png") });
   if (info.project.name === "chromium" || !info.project.name) {

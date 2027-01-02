@@ -160,6 +160,11 @@ function notice(dir) {
   }
 }
 notice(process.cwd());
+notice(realpathSync("node_modules/tailwindcss"));
+notices.set(
+  "Literata",
+  "Literata\n" + readFileSync("public/Literata-LICENSE.txt", "utf8"),
+);
 writeFileSync(
   "out/notices.txt",
   [...notices.entries()]

@@ -5,7 +5,7 @@ export const pages = {
   ],
   feedback: [
     "Feedback",
-    "Help make Fuzzy Yeti a little better. Report a bug, suggest a feature or tell me about your experience.",
+    "Help improve Fuzzy Yeti. Report a bug, suggest a feature or tell me about your experience.",
   ],
   contact: [
     "Contact",
@@ -13,9 +13,12 @@ export const pages = {
   ],
   about: [
     "About Fuzzy Yeti",
-    "A reading workshop for people who like to make a book their own.",
+    "Meet Fuzzy Yeti, an independent project for people who love books.",
   ],
-  changelog: ["What’s New", "Updates from the workshop."],
+  changelog: [
+    "What’s New",
+    "New tools, small improvements and everything in between.",
+  ],
   help: [
     "Help & FAQ",
     "Choose a starting point, protect a draft or troubleshoot a book.",
@@ -24,13 +27,16 @@ export const pages = {
     "Privacy Policy",
     "What stays on your device and what you choose to share.",
   ],
-  terms: ["Terms of use", "Using the workshop and handling books responsibly."],
+  terms: [
+    "Terms of Use",
+    "How to use Fuzzy Yeti and handle books responsibly.",
+  ],
   support: [
     "Support Fuzzy Yeti",
-    "Help keep the reading workshop open to everyone.",
+    "Support Fuzzy Yeti or share it with someone who loves books.",
   ],
   licenses: [
-    "Licenses",
+    "Open Source & Licenses",
     "Acknowledgements for the software, fonts and conversion tools.",
   ],
   tools: [
@@ -38,7 +44,7 @@ export const pages = {
     "Read, edit, preview, write and convert DRM-free ebooks.",
   ],
   "": [
-    "Reading workshop",
+    "Ebook tools",
     "Read EPUB and KEPUB books, edit chapters and covers, or make an ebook from an article in your browser.",
   ],
 };

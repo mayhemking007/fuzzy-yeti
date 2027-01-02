@@ -1,6 +1,7 @@
 import { coffeeUrl } from "./coffee";
 import { BrandMark } from "./brand";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 export const labels: Record<string, string> = {
   tools: "All Tools",
   settings: "Settings",
@@ -11,7 +12,7 @@ export const labels: Record<string, string> = {
   support: "Support Fuzzy Yeti",
   privacy: "Privacy Policy",
   terms: "Terms",
-  licenses: "Licenses",
+  licenses: "Open Source & Licenses",
   changelog: "What’s New",
 };
 function links(...ids: string[]) {
@@ -33,12 +34,12 @@ export function Footer() {
           <BrandMark size={26} loading="lazy" />
           Fuzzy Yeti
         </Link>
-        <p>Thoughtfully crafted tools for people who love reading.</p>
-        <p>Books stay on your device. Public URL imports use our server.</p>
+        <p>Little tools for the love of books.</p>
+        <p>Independently built. Made for readers.</p>
       </div>
       <div>
-        <strong>Workshop</strong>
-        {links("tools", "about", "help", "changelog")}
+        <strong>Explore</strong>
+        {links("tools", "about", "changelog", "help")}
       </div>
       <div>
         <strong>Connect</strong>
@@ -50,7 +51,7 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Buy me a coffee
+            Buy me a coffee <ExternalLink size={13} aria-hidden="true" />
           </a>
         )}
       </div>

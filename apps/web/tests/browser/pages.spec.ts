@@ -75,6 +75,59 @@ test("settings links respect the toolbar, contact validates reply addresses", as
   await expect(page.locator("form input:visible")).toHaveCount(2);
   await page.getByLabel("Email for a reply (optional)").fill("invalid");
   await page.getByLabel("Message", { exact: true }).fill("Hi");
-  await expect(page.getByText("A little hiccup.")).toBeVisible();
+  await expect(page.getByText("Something went wrong")).toBeVisible();
   await expect(page.locator("form input:invalid")).toHaveCount(1);
+});
+
+test("privacy section links and complete software notices are reachable", async ({
+  page,
+}) => {
+  await page.goto(origin + "/privacy/");
+  await page
+    .getByRole("navigation", { name: "Privacy Policy contents" })
+    .getByRole("link", { name: "Optional analytics" })
+    .press("Enter");
+  const section = page.getByRole("heading", { name: "Optional analytics" });
+  await expect(page).toHaveURL(/#analytics$/);
+  await expect(section).toBeFocused();
+  expect((await section.boundingBox())!.y).toBeGreaterThanOrEqual(60);
+
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Open Source & Licenses" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Built with open source." }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Read the complete software and font notices" })
+    .click();
+  await expect(page).toHaveURL(/\/notices\.txt$/);
+  await expect(page.locator("body")).toContainText("OFL");
+});
+
+test("About and legal pages use their intended identity and headings", async ({
+  page,
+}) => {
+  await page.goto(origin + "/about/");
+  const main = page.locator("main");
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+    "It started with a book.",
+    "Good things should be simple.",
+    "There are more pages to turn.",
+  ]);
+  await expect(main).not.toContainText("Sarthak");
+  await expect(main.getByRole("link", { name: "Privacy Policy" })).toHaveCount(
+    0,
+  );
+  for (const slug of ["privacy", "terms"]) {
+    await page.goto(origin + "/" + slug + "/");
+    await expect(
+      main.getByRole("heading", { name: "Contact us" }),
+    ).toBeVisible();
+    await expect(main.locator("time")).toHaveAttribute(
+      "datetime",
+      /^\d{4}-\d{2}-\d{2}$/,
+    );
+  }
 });

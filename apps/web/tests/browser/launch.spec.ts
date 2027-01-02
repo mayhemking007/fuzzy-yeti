@@ -65,7 +65,9 @@ test("static pages and local indexing safeguards", async ({ page }) => {
       await expect(link).toHaveAttribute("rel", /noreferrer/);
     }
   } else {
-    await expect(page.getByText(/Contributions are closed/)).toBeVisible();
+    await expect(
+      page.getByText("Contributions are unavailable right now."),
+    ).toBeVisible();
     await expect(page.locator("aside a[href*='buymeacoffee']")).toHaveCount(0);
   }
   const footer = page.locator("footer");

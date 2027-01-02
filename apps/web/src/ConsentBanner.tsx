@@ -34,25 +34,24 @@ export function ConsentBanner() {
         </button>
       </header>
       <p>
-        May we send tool usage and error categories to PostHog (US)? A random ID
-        recognizes this browser for up to 180 days. Books and writing stay
-        private.
+        We use optional analytics to understand which tools are useful and where
+        things could work better.
       </p>
-      <p>
-        Change anytime in Settings. <Link href="/privacy/">Privacy Policy</Link>
-      </p>
+      <p>Your books, files and writing are never included in analytics.</p>
+      <p>You can change your preference anytime in Settings.</p>
+      <Link href="/privacy/">Privacy Policy</Link>
       <div>
         <button className="secondary" onClick={() => choose(false)}>
           No thanks
         </button>
         <button
-          className="primary"
+          className="secondary"
           onClick={() => {
             choose(true);
             record("page_viewed");
           }}
         >
-          Allow analytics
+          Accept
         </button>
       </div>
     </section>

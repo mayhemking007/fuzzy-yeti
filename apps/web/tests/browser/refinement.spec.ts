@@ -216,7 +216,7 @@ test("grouped actions and workshop breadcrumb retain the selected file", async (
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator("aside").getByText("All Tools", { exact: true }).click();
   await expect(page).toHaveURL(/tools/);
-  await page.locator(".crumb a").click();
+  await page.locator(".crumb").getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL(origin + "/");
   await expect(panel).toContainText(filename);
 });
@@ -246,7 +246,7 @@ test("page search navigates across groups and keeps the selected upload", async 
   await input.fill("coffee");
   await input.press("Enter");
   await expect(page).toHaveURL(/support/);
-  await page.locator(".crumb a").click();
+  await page.locator(".crumb").getByRole("link", { name: "Home" }).click();
   await expect(page.locator(".selected")).toContainText("my-book.epub");
 });
 test("support routes suggestions and bugs to editable feedback categories", async ({
@@ -255,6 +255,9 @@ test("support routes suggestions and bugs to editable feedback categories", asyn
   for (const [action, category] of [
     ["Report a bug", "bug"],
     ["Suggest a feature", "feature"],
+    ["Share feedback", "feedback"],
+    ["Get in touch", "partnership"],
+    ["Say hello", "hello"],
   ] as const) {
     await page.goto(origin + "/support/");
     await page.getByRole("link", { name: action }).click();
@@ -268,7 +271,7 @@ test("support routes suggestions and bugs to editable feedback categories", asyn
     "feedback",
   );
 });
-test("footer opens support and shares only the workshop root when clipboard is blocked", async ({
+test("footer opens support and copies the canonical website URL when clipboard is blocked", async ({
   page,
 }) => {
   await expect(page.getByRole("button", { name: "Choose File" })).toBeEnabled();
@@ -278,7 +281,7 @@ test("footer opens support and shares only the workshop root when clipboard is b
     .getByRole("link", { name: "Support Fuzzy Yeti" })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Keep the workshop going.",
+    "Keep the Yeti going.",
   );
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -286,8 +289,32 @@ test("footer opens support and shares only the workshop root when clipboard is b
       configurable: true,
     }),
   );
-  await page.getByRole("button", { name: "Copy workshop link" }).click();
+  await page.getByRole("button", { name: "Copy website link" }).click();
   await expect(page.locator("main [role=status]")).toHaveText(
-    "Copy this link to share the workshop — " + origin + "/",
+    "Copy this link to share Fuzzy Yeti: https://fuzzyyeti.site/",
+  );
+});
+
+test("sharing sends the canonical website URL to the clipboard", async ({
+  page,
+}) => {
+  await page.goto(origin + "/support/?reason=example#share");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.testClipboard = value;
+        },
+      },
+    });
+  });
+  await page.getByRole("button", { name: "Copy website link" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-test-clipboard",
+    "https://fuzzyyeti.site/",
+  );
+  await expect(page.locator("main [role=status]")).toHaveText(
+    "Website link copied.",
   );
 });

@@ -31,21 +31,27 @@ export function TelemetrySettings() {
     return <p>Event counts stay in this tab. External analytics are off.</p>;
   return (
     <div className="analytics-setting">
-      <label>
-        <input
-          type="checkbox"
-          checked={state === "accepted"}
-          onChange={(e) => choose(e.target.checked)}
-        />{" "}
-        Product analytics
-      </label>
-      <p>
-        Share tool usage, performance and error categories with PostHog (US). A
-        random browser ID recognizes return visits for up to 180 days. Turning
-        this off removes the ID and stops future reports. No books, writing,
-        filenames or contact messages are included.{" "}
-        <Link href="/privacy/">Privacy Policy</Link>
-      </p>
+      <div className="analytics-setting-row">
+        <div>
+          <strong id="usage-analytics-label">Usage analytics</strong>
+          <p id="usage-analytics-description">
+            Help improve Fuzzy Yeti by sharing information about tool usage,
+            performance and errors. Your books, writing and personal messages
+            are not included.
+          </p>
+          <Link href="/privacy/">Learn more in our Privacy Policy</Link>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={state === "accepted"}
+          aria-labelledby="usage-analytics-label"
+          aria-describedby="usage-analytics-description"
+          onClick={() => choose(state !== "accepted")}
+        >
+          <span aria-hidden="true">{state === "accepted" ? "On" : "Off"}</span>
+        </button>
+      </div>
       {isTemporary() && (
         <p role="status">
           Storage is unavailable. This choice applies to this page only.

@@ -14,7 +14,7 @@ export const metadata = {
     })),
   },
   title: {
-    default: "Fuzzy Yeti | Reading workshop",
+    default: "Fuzzy Yeti | Ebook tools",
     template: "%s | Fuzzy Yeti",
   },
 };

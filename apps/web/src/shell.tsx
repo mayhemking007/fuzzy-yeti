@@ -176,8 +176,11 @@ function SessionShell({
           : uploaded;
   const { book, edit, setEdit, converted, setConverted, dirty } = session;
   useEffect(() => {
+    // The Suspense fallback has no route parameters and can unmount during
+    // hydration. Only the routed workspace may consume the one-time snapshot.
     if (
       active?.group !== "Read" ||
+      view !== viewFor(path) ||
       location.hash !== "#reading" ||
       !window.opener
     )
@@ -452,7 +455,7 @@ function SessionShell({
             </button>
           )}
         </div>
-        <nav aria-label="Workshop" onScroll={() => setHint(undefined)}>
+        <nav aria-label="Main navigation" onScroll={() => setHint(undefined)}>
           {item("Home", House, "")}
           {item("All Tools", LayoutGrid, "tools")}
           {groups.map((group) => {
@@ -551,7 +554,7 @@ function SessionShell({
                 <div className="crumb">
                   <span>
                     <Link prefetch={false} href="/">
-                      Workshop
+                      Home
                     </Link>{" "}
                     &nbsp; / &nbsp;
                   </span>

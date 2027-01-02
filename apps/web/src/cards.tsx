@@ -21,9 +21,9 @@ function Card({ tool, group }: { tool: Tool; group?: string }) {
         </strong>
         <p>
           {group === "Read"
-            ? "Open an EPUB or KEPUB and adjust the type."
+            ? "Read an ebook with your preferred fonts and layout."
             : group === "Edit"
-              ? "Update details, change the cover or arrange chapters."
+              ? "Update book details, change covers or organize chapters."
               : tool.detail}
         </p>
         {!group && tool.group === "Create" && tool.id === "article-to-epub" && (
